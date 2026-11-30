@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IELTS 루틴</title>
+<meta name="theme-color" content="#eceef6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111528" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* 레이아웃: night-routine과 같은 한 손 조작용 한 줄 목록. 위에는 진행 상황, 아래에는 타이머 패널이 고정된다. */
+:root {
+  --bg: #eceef6;
+  --surface: #ffffff;
+  --ink: #1c2340;
+  --muted: #5f6682;
+  --line: #d6d9e8;
+  --accent: #a85a14;
+  --accent-soft: #f7e6d0;
+  --done: #2b7556;
+  --done-soft: #dff1e8;
+  --warn: #a8321c;
+  --font-display: "Gowun Batang", "Noto Serif KR", serif;
+  --font-body: "IBM Plex Sans KR", "Noto Sans KR", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111528;
+    --surface: #1a2040;
+    --ink: #e8eaf5;
+    --muted: #9ba2be;
+    --line: #2d3459;
+    --accent: #f0b46a;
+    --accent-soft: #3b3048;
+    --done: #7ed0a9;
+    --done-soft: #1d3a3a;
+    --warn: #f08a72;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.wrap {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: calc(20px + env(safe-area-inset-top)) 16px calc(170px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+header { display: flex; flex-direction: column; gap: 4px; }
+.date { color: var(--muted); font-size: 14px; }
+h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.25;
+}
+.basis { color: var(--muted); font-size: 14px; margin: 2px 0 0; }
+.basis b { color: var(--ink); font-weight: 600; }
+
+.progress {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--bg);
+  padding: calc(8px + env(safe-area-inset-top)) 0 8px;
+  margin-top: calc(-1 * env(safe-area-inset-top));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.progress-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.progress-count { font-weight: 600; font-variant-numeric: tabular-nums; }
+.progress-count b { font-size: 22px; font-family: var(--font-display); }
+.week { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.week b { color: var(--ink); }
+.track { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.track i { display: block; height: 100%; width: 0; background: var(--done); transition: width .25s ease; }
+
+.banner {
+  background: var(--done-soft);
+  color: var(--done);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-weight: 600;
+}
+.banner.info { background: var(--accent-soft); color: var(--accent); }
+.banner[hidden] { display: none; }
+
+h2 {
+  margin: 10px 0 0;
+  font-family: var(--font-display);
+  font-size: 21px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+h2 small { font-family: var(--font-body); font-size: 13px; color: var(--muted); font-weight: 400; }
+h3 {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+  display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+}
+h3 b { color: var(--ink); }
+.note { color: var(--muted); font-size: 13px; margin: 0; }
+.note.warn { color: var(--warn); font-weight: 600; }
+
+ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.item { display: flex; flex-direction: column; gap: 0; }
+.row { display: flex; align-items: stretch; gap: 8px; }
+.main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 34px 1fr 30px;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  min-height: 64px;
+  cursor: pointer;
+}
+.item.has-sub .main { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.num {
+  font-family: var(--font-display);
+  font-size: 17px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  line-height: 1.15;
+}
+.body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.name { font-weight: 600; font-size: 17px; overflow-wrap: anywhere; }
+.amt { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.hint { color: var(--accent); font-size: 13px; }
+.check {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--line);
+  display: grid; place-items: center;
+  color: transparent; font-size: 16px; font-weight: 700;
+}
+.item.done .main { background: var(--done-soft); border-color: transparent; }
+.item.done .check { background: var(--done); border-color: var(--done); color: var(--surface); }
+.item.done .name { text-decoration: line-through; text-decoration-color: var(--muted); }
+.item.done .num { color: var(--done); }
+
+.tbtn {
+  flex: none;
+  width: 68px;
+  border-radius: 14px;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.25;
+  cursor: pointer;
+  padding: 6px 4px;
+}
+
+/* 아래 칸: 틀린 개수, 걸린 시간 입력 */
+.sub {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 1px dashed var(--line);
+  border-radius: 0 0 14px 14px;
+  padding: 8px 10px 10px 56px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: var(--muted);
+}
+.item.has-sub.with-timer .sub { margin-right: 76px; }
+.item.done .sub { background: var(--done-soft); border-color: transparent; border-top-color: var(--line); }
+.sub label { display: flex; align-items: center; gap: 6px; }
+.sub .meta { font-size: 13px; }
+.num-in {
+  width: 64px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.days { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; }
+.day { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.day i { width: 100%; max-width: 22px; aspect-ratio: 1; border-radius: 6px; background: var(--line); }
+.day.half i { background: linear-gradient(135deg, var(--done) 50%, var(--line) 50%); }
+.day.on i { background: var(--done); }
+.day.today { color: var(--ink); font-weight: 600; }
+.day.today i { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* 전체 진도 */
+details.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0 12px;
+}
+details.panel > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 14px 2px;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+  font-weight: 600;
+}
+details.panel > summary::-webkit-details-marker { display: none; }
+details.panel > summary::after { content: "펼치기 ▾"; font-size: 13px; color: var(--muted); font-weight: 400; }
+details.panel[open] > summary::after { content: "접기 ▴"; }
+details.panel > summary span { color: var(--muted); font-weight: 400; font-size: 14px; font-variant-numeric: tabular-nums; }
+.panel-in { display: flex; flex-direction: column; gap: 12px; padding-bottom: 14px; }
+
+.grid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; }
+.cell {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 4px 0 5px;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted);
+  cursor: pointer;
+}
+.cell .rv { display: flex; gap: 2px; }
+.cell .rv span { width: 4px; height: 4px; border-radius: 2px; background: var(--line); }
+.cell .rv span.on { background: var(--done); }
+.cell.learned { background: var(--done-soft); color: var(--ink); border-color: transparent; }
+.cell.all { background: var(--done); color: var(--surface); }
+.cell.all .rv span.on { background: var(--surface); }
+.cell.now { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cell.sel { border-color: var(--accent); border-width: 2px; }
+
+.editor {
+  border-top: 1px dashed var(--line);
+  padding-top: 12px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.editor-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.editor-head b { font-family: var(--font-display); font-size: 18px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.chip.on { background: var(--done-soft); border-color: var(--done); color: var(--done); font-weight: 600; }
+.stepper { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.sbtn {
+  width: 36px; height: 32px; flex: none;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+.sbtn:disabled { opacity: .35; cursor: default; }
+
+.units { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.unit {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  gap: 8px;
+  align-items: baseline;
+  text-align: left;
+  border: 1px solid transparent;
+  background: none;
+  border-radius: 10px;
+  padding: 8px 6px;
+  cursor: pointer;
+}
+.unit .un { font-family: var(--font-display); color: var(--muted); text-align: center; }
+.unit .ut { overflow-wrap: anywhere; }
+.unit .us { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.unit.part { cursor: default; padding: 10px 6px 2px; font-size: 13px; color: var(--muted); font-weight: 600; display: block; }
+.unit.fin .ut { color: var(--done); }
+.unit.now { border-color: var(--accent); }
+.unit.sel { background: var(--accent-soft); }
+
+.backup { display: flex; gap: 8px; flex-wrap: wrap; }
+.bbtn {
+  flex: 1 1 140px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 12px 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bbtn.armed { border-color: var(--warn); color: var(--warn); }
+.bbtn[hidden] { display: none; }
+
+.timer {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 10;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
+  box-shadow: 0 -6px 20px rgba(0,0,0,.08);
+}
+.timer[hidden] { display: none; }
+.timer-in { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.timer-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.timer-name { font-size: 14px; color: var(--muted); }
+.timer-phase { font-weight: 600; font-size: 17px; }
+.timer-sec {
+  font-family: var(--font-display);
+  font-size: 48px; line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  text-align: right;
+}
+.timer-sec.over { color: var(--warn); }
+.timer-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.timer-bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+.timer-btns { display: flex; gap: 8px; }
+.timer-btns button {
+  flex: 1;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.timer-btns .go { background: var(--done); border-color: var(--done); color: var(--surface); flex: 2; }
+@media (prefers-reduced-motion: reduce) {
+  .track i { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="date" id="date"></div>
+    <h1>IELTS 하루 루틴</h1>
+    <p class="basis" id="basis"></p>
+  </header>
+
+  <div class="progress">
+    <div class="progress-row">
+      <div class="progress-count"><b id="doneN">0</b> / <span id="totalN">0</span> 완료</div>
+      <div class="week">이번 주 <b id="weekN">0</b>일 다 함</div>
+    </div>
+    <div class="track"><i id="bar"></i></div>
+  </div>
+
+  <div class="banner info" id="preBanner" hidden></div>
+  <div class="banner" id="banner" hidden>오늘 할 일을 마쳤습니다.</div>
+
+  <h2>낮 <small>새 단어</small></h2>
+  <ol class="list" id="g-new"></ol>
+  <p class="note">단어 50개를 외우고 기본 테스트까지 본 뒤 누르세요. 틀린 개수는 아래 칸에 적습니다. 못 한 날은 다음 날 같은 DAY가 다시 나옵니다.</p>
+
+  <h2>밤 <small>라이팅 + 단어 복습</small></h2>
+  <h3 id="wHead"></h3>
+  <ol class="list" id="g-write"></ol>
+  <p class="note" id="wNote">C·D 중 하나라도 끝내면 오늘 라이팅은 한 것으로 칩니다. 시간은 타이머로 재거나 칸에 직접 적습니다.</p>
+
+  <h3>단어 복습 <span id="revSub"></span></h3>
+  <ol class="list" id="g-rev"></ol>
+  <p class="note" id="revNote"></p>
+  <details class="panel" id="lateBox" hidden>
+    <summary>밀린 복습 <span id="lateN"></span></summary>
+    <div class="panel-in">
+      <p class="note">지난 밤에 못 한 복습입니다. 오늘 할 일 수에는 들어가지 않습니다.</p>
+      <ol class="list" id="g-late"></ol>
+    </div>
+  </details>
+
+  <h2>최근 2주</h2>
+  <div class="days" id="days"></div>
+  <p class="note">낮·밤을 모두 마친 날은 칠해지고, 일부만 한 날은 반만 칠해집니다.</p>
+
+  <h2>전체 진도</h2>
+  <details class="panel" id="vPanel">
+    <summary>단어 66 DAY <span id="vSum"></span></summary>
+    <div class="panel-in">
+      <p class="note">칸 아래 점 3개 = 1일·3일·7일 후 복습. 칸을 누르면 그 DAY 기록을 고칠 수 있습니다.</p>
+      <div class="grid" id="vGrid"></div>
+      <div class="editor" id="vEdit" hidden></div>
+    </div>
+  </details>
+  <details class="panel" id="uPanel">
+    <summary>라이팅 워크북 16 Unit <span id="uSum"></span></summary>
+    <div class="panel-in">
+      <ul class="units" id="uList"></ul>
+      <div class="editor" id="uEdit" hidden></div>
+    </div>
+  </details>
+
+  <h2>기록 지키기</h2>
+  <p class="note" id="saveNote"></p>
+  <div class="backup">
+    <button type="button" class="bbtn" id="exportBtn">백업 파일 저장</button>
+    <button type="button" class="bbtn" id="importBtn">백업에서 되살리기</button>
+    <button type="button" class="bbtn armed" id="importGo" hidden></button>
+  </div>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <p class="note" id="backupNote"></p>
+</div>
+
+<div class="timer" id="timer" hidden aria-live="polite">
+  <div class="timer-in">
+    <div class="timer-row">
+      <div>
+        <div class="timer-name" id="tName"></div>
+        <div class="timer-phase" id="tPhase"></div>
+      </div>
+      <div class="timer-sec" id="tSec">0:00</div>
+    </div>
+    <div class="timer-bar"><i id="tBar"></i></div>
+    <div class="timer-btns">
+      <button type="button" id="tCancel">취소</button>
+      <button type="button" class="go" id="tDone">끝 · 시간 기록</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ===== 고정 자료 =====
+  var START = "2026-12-01";          // 단어 DAY 01 시작일 (화)
+  var NDAY = 66;
+  var TOPICS = ["성장·가족·관계","성장·가족·관계","심리·성격·발달","심리·성격·발달","심리·성격·발달","심리·성격·발달","건강·의료·운동","건강·의료·운동","건강·의료·운동","건강·의료·운동","건강·의료·운동","생활·소비·여가","생활·소비·여가","생활·소비·여가","생활·소비·여가","생활·소비·여가","교육·학업·연구","교육·학업·연구","교육·학업·연구","교육·학업·연구","의사소통·언어","의사소통·언어","교통·여행·이동","교통·여행·이동","교통·여행·이동","역사·과거","역사·과거","자연·동물·지리","자연·동물·지리","자연·동물·지리","자연·동물·지리","자연·동물·지리","우주·과학","우주·과학","우주·과학","디자인·발명·건축","디자인·발명·건축","디자인·발명·건축","정보기술(IT)","정보기술(IT)","정치·사회·세계화","정치·사회·세계화","정치·사회·세계화","정치·사회·세계화","도시·주거","도시·주거","도시·주거","도시·주거","환경·농업","환경·농업","환경·농업","에너지·자원","경제·비즈니스·일","경제·비즈니스·일","경제·비즈니스·일","경제·비즈니스·일","경제·비즈니스·일","법·범죄","법·범죄","법·범죄","미디어·광고","미디어·광고","미디어·광고","예술·문화","예술·문화","예술·문화"];
+  function words(n) { return n === 66 ? 49 : 50; }
+  var REV = [1, 3, 7];               // DAY 번호 기준 복습 간격
+
+  // 워크북 Unit (Writing_워크북_초안 v0.2 목차 기준). draft = 아직 뼈대라 C 항목이 바뀔 수 있음
+  // per = D 실전이 두 편이라 목표 시간이 한 편 기준
+  var UNITS = [
+    { n: 1, part: "Part 0 공통", t: "완전한 문장 만들기", c: ["고쳐 쓰기 — 진단 답안의 내 문장", "고르기", "바꿔 쓰기 — 같은 뜻, 다른 틀", "한국어를 영어로", "힌트 있는 영작 — D로 가는 다리"], d: "내 연구를 6문장으로", dMin: 10 },
+    { n: 2, part: "Part 1 Task 1", t: "Task 1 공통 틀: 서론·개요·본문", c: ["내 서론 고쳐 쓰기", "개요 고르기 — 야생 조류 선그래프", "본문 묶기", "그림 밖 문장 찾기 — 과일 통조림", "한국어를 영어로 — 서론과 개요"], d: "막대그래프", dMin: 20 },
+    { n: 3, t: "세부 고르기: 수치와 단위", c: ["고를 숫자 표시", "빈칸 채우기 — 야생 조류", "고쳐 쓰기", "한국어를 영어로"], d: "선그래프 본문 2문단", dMin: 12 },
+    { n: 4, t: "선그래프: 증감과 추세", draft: true, c: ["내 선그래프 문장 고치기", "동사·부사 짝 고르기", "동사형↔명사형 바꿔 쓰기", "한국어를 영어로"], d: "야생 조류 다시 쓰기 + 새 선그래프", dMin: 20, per: true },
+    { n: 5, t: "막대·표·파이: 비교", draft: true, c: ["연습 1", "연습 2", "연습 3", "연습 4"], d: "과학관 가상 데이터 + 파이차트", dMin: 20, per: true },
+    { n: 6, t: "공정도: 현재 수동태와 순서", draft: true, c: ["능동→수동 바꾸기", "과일 통조림 단계 이름 넣기", "연결어 빈칸", "한국어를 영어로"], d: "과일 통조림 다시 쓰기 + 소시지 공정", dMin: 20, per: true },
+    { n: 7, t: "지도: 변화 동사와 위치", draft: true, c: ["내 지도 문장 고치기", "Stokeford 변화를 변화 동사로", "위치 전치사 빈칸", "한국어를 영어로"], d: "Stokeford 다시 쓰기 + 새 지도", dMin: 20, per: true },
+    { n: 8, part: "Part 2 Task 2", t: "문제 읽기: 핵심어와 질문 개수", draft: true, c: ["핵심어 표시·유형 판별", "이탈 문장 찾기", "원인/결과 분류"], d: "문제 3개 계획만 세우기", dMin: 15 },
+    { n: 9, t: "아이디어 만들기: 한글 단문 먼저", draft: true, c: ["주제당 5분 드릴", "관점 체크리스트 빈칸", "한글 단문→영어"], d: "진단 3주제 아이디어 표" },
+    { n: 10, t: "입장 문장 쓰기", draft: true, c: ["꼬인 입장 문장 고치기", "유형별 입장 문장 짝짓기", "한국어를 영어로"], d: "문제 5개 서론만 쓰기" },
+    { n: 11, t: "한 문단 늘리기: 주장→이유→예시→정리", draft: true, c: ["한 줄 주장에 이유·예시 붙이기", "문장 순서 맞추기", "짧은 문단 9개를 2개로"], d: "본론 한 문단 100단어로" },
+    { n: 12, t: "연결어 바로 쓰기", draft: true, c: ["구어체 연결어 고치기", "관계 맞추기", "문장 안/사이 연결 바꿔 쓰기"], d: "모범 문단에 연결어 넣기" },
+    { n: 13, t: "찬반형 에세이", draft: true, c: ["에세이 1 문장 고치기", "본론 개요 짜기", "반대 입장으로 개요 바꾸기"], d: "에세이 1 다시 쓰기 + 새 문제", dMin: 40, per: true },
+    { n: 14, t: "문제·해결형 에세이", draft: true, c: ["원인·결과·해결 분류표", "4개 나열을 2개로", "should / could / would"], d: "에세이 2 다시 쓰기 + 새 문제", dMin: 40, per: true },
+    { n: 15, t: "긍정·부정형 에세이", draft: true, c: ["what if 문장 고치기", "이탈 문장 바꾸기"], d: "에세이 3 다시 쓰기 + 새 문제", dMin: 40, per: true },
+    { n: 16, t: "서론·결론 공식과 40분 설계", draft: true, c: ["진단 3편 서론·결론 다시 쓰기", "새 주장 찾기"], d: "실전 모의 (Task 1 + Task 2)", dMin: 60 }
+  ];
+
+  // ===== 저장 =====
+  var KEY = "ielts-routine-v1";
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function dayKey(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function parseKey(k) { var p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function dd(n) { return n < 10 ? "0" + n : "" + n; }
+
+  var storageOk = true;
+  function loadState() {
+    try { var v = localStorage.getItem(KEY); if (v) return JSON.parse(v); } catch (e) { storageOk = false; }
+    return null;
+  }
+  function saveState() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { storageOk = false; }
+  }
+
+  var S;
+  function normalize(x) {
+    x = x && typeof x === "object" ? x : {};
+    x.v = x.v && typeof x.v === "object" ? x.v : {};     // DAY별 { learn, wrong, r1, r3, r7 }
+    x.w = x.w && typeof x.w === "object" ? x.w : {};     // 항목별 { done, min }
+    x.cn = x.cn && typeof x.cn === "object" ? x.cn : {}; // Unit별 C 개수 바꾼 값
+    x.hist = x.hist && typeof x.hist === "object" && !Array.isArray(x.hist) ? x.hist : {}; // 날짜 → 2(다 함) / 1(일부)
+    if (!x.seeded) {
+      // 시작 상태: 워크북 Unit 1은 C1~C4를 이미 풂 (C5·D 남음)
+      ["u1C1", "u1C2", "u1C3", "u1C4"].forEach(function (k) { if (!x.w[k]) x.w[k] = { done: "pre", min: null }; });
+      x.seeded = true;
+    }
+    return x;
+  }
+  S = normalize(loadState());
+  var today = dayKey(new Date());
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ===== 단어 =====
+  function vd(n) { return S.v[n] || {}; }
+  function setV(n, f, val) { var o = S.v[n] || {}; o[f] = val; S.v[n] = o; }
+  function learnedMax() { var m = 0; for (var n = 1; n <= NDAY; n++) if (vd(n).learn) m = n; return m; }
+  // 오늘의 새 DAY: 오늘 끝낸 DAY가 있으면 그것, 없으면 끝낸 DAY 다음 번호 (날짜가 아니라 번호 기준)
+  function todayDay() {
+    var t = 0;
+    for (var n = 1; n <= NDAY; n++) if (vd(n).learn === today) t = n;
+    return t || learnedMax() + 1;
+  }
+  function revDone(m, k) { return !!vd(m)["r" + k]; }
+  function revCount(m) { var c = 0; REV.forEach(function (k) { if (revDone(m, k)) c++; }); return c; }
+  function todayReviews(n) {
+    var a = [];
+    REV.forEach(function (k) { var m = n - k; if (m >= 1 && m <= NDAY) a.push({ m: m, k: k }); });
+    return a;
+  }
+  // 밀린 복습: 차례(DAY m + k)가 오늘 DAY보다 앞인데 안 한 것
+  function lateReviews(n) {
+    var a = [];
+    for (var m = 1; m <= NDAY; m++) {
+      if (!vd(m).learn) continue;
+      REV.forEach(function (k) { if (m + k < n && !revDone(m, k)) a.push({ m: m, k: k }); });
+    }
+    return a;
+  }
+
+  // ===== 라이팅 =====
+  function cCount(u) { var v = S.cn[u.n]; return typeof v === "number" && v >= 1 ? v : u.c.length; }
+  function itemsOf(u) {
+    var a = [], n = cCount(u);
+    for (var i = 1; i <= n; i++) a.push({ u: u, key: "u" + u.n + "C" + i, tag: "C" + i, label: u.c[i - 1] || "C" + i + " 연습", isD: false });
+    a.push({ u: u, key: "u" + u.n + "D", tag: "D", label: u.d, isD: true });
+    return a;
+  }
+  function wd(key) { return S.w[key] || {}; }
+  function isDoneW(it) { return !!wd(it.key).done; }
+  function unitFinished(u) { return itemsOf(u).every(isDoneW); }
+  function currentUnit() { for (var i = 0; i < UNITS.length; i++) if (!unitFinished(UNITS[i])) return UNITS[i]; return null; }
+  function allItems() { var a = []; UNITS.forEach(function (u) { a = a.concat(itemsOf(u)); }); return a; }
+  function findItem(key) { var a = allItems(); for (var i = 0; i < a.length; i++) if (a[i].key === key) return a[i]; return null; }
+  function writingToday() { return allItems().some(function (it) { return wd(it.key).done === today; }); }
+  function sumMin(list) { var s = 0, any = false; list.forEach(function (it) { var m = wd(it.key).min; if (typeof m === "number") { s += m; any = true; } }); return any ? s : null; }
+  function unitFind(n) { for (var i = 0; i < UNITS.length; i++) if (UNITS[i].n === n) return UNITS[i]; return null; }
+
+  // ===== 표시 도우미 =====
+  function fmtDate(k) {
+    if (!k) return "";
+    if (k === "pre") return "앱 쓰기 전에 함";
+    if (k === today) return "오늘";
+    var d = parseKey(k), w = ["일", "월", "화", "수", "목", "금", "토"][d.getDay()];
+    return (d.getMonth() + 1) + "/" + d.getDate() + "(" + w + ")";
+  }
+  function targetText(u) {
+    if (!u.dMin) return "목표 시간 미정";
+    return "목표 " + u.dMin + "분" + (u.per ? " (한 편)" : "");
+  }
+
+  function newRow(n) {
+    if (n > NDAY) {
+      return '<li class="item done"><div class="row"><div class="main" style="cursor:default"><span class="num">✓</span><span class="body"><span class="name">66 DAY를 모두 마쳤습니다</span><span class="amt">밤 복습은 계속 나옵니다</span></span><span class="check">✓</span></div></div></li>';
+    }
+    var v = vd(n), done = !!v.learn;
+    var h = '<li class="item has-sub' + (done ? " done" : "") + '"><div class="row">' +
+      '<button type="button" class="main" data-learn="' + n + '" aria-pressed="' + done + '">' +
+      '<span class="num">' + dd(n) + "</span>" +
+      '<span class="body"><span class="name">DAY ' + dd(n) + " · " + TOPICS[n - 1] + '</span><span class="amt">새 단어 ' + words(n) + "개 · 기본 테스트까지</span>" +
+      (done && v.learn !== today ? '<span class="hint">' + fmtDate(v.learn) + " 끝냄</span>" : "") +
+      "</span>" +
+      '<span class="check" aria-hidden="true">✓</span></button></div>' +
+      '<div class="sub"><label>기본 테스트 틀린 개수 <input class="num-in" type="number" inputmode="numeric" min="0" max="' + words(n) + '" data-wrong="' + n + '" value="' + (typeof v.wrong === "number" ? v.wrong : "") + '" aria-label="DAY ' + dd(n) + ' 틀린 개수"></label> / ' + words(n) + "</div></li>";
+    return h;
+  }
+
+  function revRow(r, showDate) {
+    var done = revDone(r.m, r.k), at = vd(r.m)["r" + r.k];
+    var notLearned = !vd(r.m).learn;
+    return '<li class="item' + (done ? " done" : "") + '"><div class="row">' +
+      '<button type="button" class="main" data-rev="' + r.m + "-" + r.k + '" aria-pressed="' + done + '">' +
+      '<span class="num">' + r.k + "일<br>후</span>" +
+      '<span class="body"><span class="name">DAY ' + dd(r.m) + ' 복습</span><span class="amt">' + TOPICS[r.m - 1] +
+      (typeof vd(r.m).wrong === "number" ? " · 처음 틀린 " + vd(r.m).wrong + "개" : "") + "</span>" +
+      (notLearned ? '<span class="hint">아직 학습 완료 표시가 없는 DAY입니다</span>' : "") +
+      (showDate && done && at !== today ? '<span class="hint">' + fmtDate(at) + " 함</span>" : "") +
+      "</span>" +
+      '<span class="check" aria-hidden="true">✓</span></button></div></li>';
+  }
+
+  function wRow(it) {
+    var w = wd(it.key), done = !!w.done, u = it.u;
+    var amt = it.isD ? "D 실전 · " + targetText(u) : "C 연습";
+    if (u.draft) amt += " · 뼈대 단계(예정)";
+    var meta = done ? fmtDate(w.done) + (w.done === "pre" ? "" : " 끝냄") : "";
+    if (it.isD && u.dMin && typeof w.min === "number") {
+      meta += (meta ? " · " : "") + (w.min <= u.dMin * (u.per ? 2 : 1) ? "목표 안" : "목표보다 " + (w.min - u.dMin * (u.per ? 2 : 1)) + "분 더");
+    }
+    return '<li class="item has-sub with-timer' + (done ? " done" : "") + '"><div class="row">' +
+      '<button type="button" class="main" data-w="' + it.key + '" aria-pressed="' + done + '">' +
+      '<span class="num">' + it.tag + "</span>" +
+      '<span class="body"><span class="name">' + it.label + '</span><span class="amt">' + amt + "</span></span>" +
+      '<span class="check" aria-hidden="true">✓</span></button>' +
+      '<button type="button" class="tbtn" data-timer="' + it.key + '" aria-label="' + it.tag + ' 시간 재기">시간<br>재기</button></div>' +
+      '<div class="sub"><label>걸린 시간 <input class="num-in" type="number" inputmode="numeric" min="0" max="600" data-min="' + it.key + '" value="' + (typeof w.min === "number" ? w.min : "") + '" aria-label="' + it.tag + ' 걸린 시간(분)"></label>분' +
+      (meta ? '<span class="meta">· ' + meta + "</span>" : "") + "</div></li>";
+  }
+
+  // ===== 화면 그리기 =====
+  var selDay = null, selUnit = null;
+
+  function render() {
+    var n = todayDay(), pre = today < START;
+    var cu = currentUnit();
+
+    // 머리말
+    var lm = learnedMax();
+    $("basis").innerHTML = "단어 <b>" + Math.min(lm, NDAY) + "</b> / 66 DAY · 라이팅 " + (cu ? "<b>Unit " + cu.n + "</b> / 16" : "<b>워크북 끝</b>");
+    var pb = $("preBanner");
+    if (pre) {
+      var days = Math.round((parseKey(START) - parseKey(today)) / 86400000);
+      pb.textContent = "단어는 12월 1일(화)에 DAY 01부터 시작합니다" + (days === 1 ? " — 내일입니다." : " — " + days + "일 남았습니다.") + " 라이팅은 오늘도 할 수 있습니다.";
+      pb.hidden = false;
+    } else pb.hidden = true;
+
+    // 낮
+    $("g-new").innerHTML = newRow(n);
+
+    // 밤: 라이팅 — 오늘 끝낸 항목 + 지금 Unit의 남은 항목
+    // 지금 Unit의 남은 항목은 앞에서 3개까지만 보여 준다 (나머지는 전체 진도에서)
+    var rest = cu ? itemsOf(cu).filter(function (it) { return !isDoneW(it); }) : [];
+    var shown = rest.slice(0, 3).map(function (it) { return it.key; });
+    var list = allItems().filter(function (it) { return wd(it.key).done === today || shown.indexOf(it.key) >= 0; });
+    $("wHead").innerHTML = cu ? "라이팅 · <b>Unit " + cu.n + "</b> " + cu.t : "라이팅 · <b>워크북 16 Unit을 모두 마쳤습니다</b>";
+    $("g-write").innerHTML = list.map(wRow).join("");
+    $("wNote").textContent = (rest.length > shown.length ? "이 Unit에 " + (rest.length - shown.length) + "개가 더 남았습니다 (전체 진도에서 볼 수 있음). " : "") +
+      "C·D 중 하나라도 끝내면 오늘 라이팅은 한 것으로 칩니다. 시간은 '시간 재기'로 재거나 칸에 직접 적습니다.";
+
+    // 밤: 복습
+    var revs = todayReviews(Math.min(n, NDAY + 1));
+    $("g-rev").innerHTML = revs.map(function (r) { return revRow(r, false); }).join("");
+    $("revSub").textContent = revs.length ? "오늘 DAY " + dd(Math.min(n, NDAY + 1)) + " 기준 −1·−3·−7" : "";
+    $("revNote").textContent = revs.length ? "" : "복습은 DAY 02부터 나옵니다 (DAY 01은 다음 날 밤에 1일 후 복습).";
+    var late = lateReviews(Math.min(n, NDAY + 1));
+    $("lateBox").hidden = late.length === 0;
+    $("lateN").textContent = late.length + "개";
+    $("g-late").innerHTML = late.map(function (r) { return revRow(r, true); }).join("");
+
+    // 진행 수
+    var total = 0, done = 0;
+    if (n <= NDAY) { total++; if (vd(n).learn) done++; }
+    if (cu || writingToday()) { total++; if (writingToday()) done++; }
+    revs.forEach(function (r) { total++; if (revDone(r.m, r.k)) done++; });
+    $("doneN").textContent = done;
+    $("totalN").textContent = total;
+    $("bar").style.width = (total ? done / total * 100 : 0) + "%";
+    var all = total > 0 && done === total;
+    $("banner").hidden = !all;
+
+    // 기록: 다 함 2, 일부 1
+    var mark = all ? 2 : done > 0 ? 1 : 0, prev = S.hist[today] || 0;
+    if (mark !== prev) { if (mark) S.hist[today] = mark; else delete S.hist[today]; saveState(); }
+    $("weekN").textContent = weekCount();
+    renderDays();
+    renderVocab(n);
+    renderUnits(cu);
+    renderSaveNote();
+  }
+
+  function weekCount() {
+    var d = new Date(), dow = (d.getDay() + 6) % 7; // 월요일 시작
+    var c = 0;
+    for (var i = 0; i < 7; i++) {
+      var k = dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - dow + i));
+      if (S.hist[k] === 2) c++;
+    }
+    return c;
+  }
+
+  function renderDays() {
+    var h = "", d = new Date();
+    for (var i = 13; i >= 0; i--) {
+      var x = new Date(d.getFullYear(), d.getMonth(), d.getDate() - i), k = dayKey(x), m = S.hist[k] || 0;
+      h += '<div class="day' + (m === 2 ? " on" : m === 1 ? " half" : "") + (k === today ? " today" : "") + '"><i></i>' + x.getDate() + "</div>";
+    }
+    $("days").innerHTML = h;
+  }
+
+  function renderVocab(n) {
+    var h = "", learned = 0, wrongSum = 0, wrongN = 0;
+    for (var m = 1; m <= NDAY; m++) {
+      var v = vd(m), rc = revCount(m);
+      if (v.learn) learned++;
+      if (typeof v.wrong === "number") { wrongSum += v.wrong; wrongN++; }
+      var cls = "cell" + (v.learn ? (rc === 3 ? " all" : " learned") : "") + (m === n ? " now" : "") + (m === selDay ? " sel" : "");
+      var dots = "";
+      REV.forEach(function (k) { dots += '<span class="' + (revDone(m, k) ? "on" : "") + '"></span>'; });
+      h += '<button type="button" class="' + cls + '" data-cell="' + m + '" aria-label="DAY ' + dd(m) + '">' + m + '<span class="rv" aria-hidden="true">' + dots + "</span></button>";
+    }
+    $("vGrid").innerHTML = h;
+    $("vSum").textContent = learned + " / 66" + (wrongN ? " · 평균 틀림 " + (Math.round(wrongSum / wrongN * 10) / 10) + "개" : "");
+
+    var ed = $("vEdit");
+    if (!selDay) { ed.hidden = true; return; }
+    var v2 = vd(selDay);
+    var chips = REV.map(function (k) {
+      var on = revDone(selDay, k);
+      return '<button type="button" class="chip' + (on ? " on" : "") + '" data-rev="' + selDay + "-" + k + '" aria-pressed="' + on + '">' + (on ? "✓ " : "") + k + "일 후" + (on ? " · " + fmtDate(vd(selDay)["r" + k]) : "") + "</button>";
+    }).join("");
+    ed.innerHTML =
+      '<div class="editor-head"><b>DAY ' + dd(selDay) + "</b><span class=\"note\">" + TOPICS[selDay - 1] + " · " + words(selDay) + "개</span></div>" +
+      '<div class="chips"><button type="button" class="chip' + (v2.learn ? " on" : "") + '" data-learn="' + selDay + '" aria-pressed="' + !!v2.learn + '">' + (v2.learn ? "✓ 학습 완료 · " + fmtDate(v2.learn) : "학습 완료로 표시") + "</button></div>" +
+      '<label class="stepper">기본 테스트 틀린 개수 <input class="num-in" type="number" inputmode="numeric" min="0" max="' + words(selDay) + '" data-wrong="' + selDay + '" value="' + (typeof v2.wrong === "number" ? v2.wrong : "") + '"> / ' + words(selDay) + "</label>" +
+      '<div class="chips">' + chips + "</div>";
+    ed.hidden = false;
+  }
+
+  function renderUnits(cu) {
+    var h = "", fin = 0;
+    UNITS.forEach(function (u) {
+      if (u.part) h += '<li class="unit part">' + u.part + "</li>";
+      var its = itemsOf(u), cs = its.filter(function (x) { return !x.isD; }), d = its[its.length - 1];
+      var cd = cs.filter(isDoneW).length, f = unitFinished(u);
+      if (f) fin++;
+      h += '<li><button type="button" class="unit' + (f ? " fin" : "") + (cu === u ? " now" : "") + (selUnit === u.n ? " sel" : "") + '" data-unit="' + u.n + '">' +
+        '<span class="un">' + u.n + '</span><span class="ut">' + u.t + '</span><span class="us">C ' + cd + "/" + cs.length + " · D " + (isDoneW(d) ? "✓" : "–") + "</span></button></li>";
+    });
+    $("uList").innerHTML = h;
+    $("uSum").textContent = fin + " / 16 끝";
+
+    var ed = $("uEdit");
+    var u = selUnit ? unitFind(selUnit) : null;
+    if (!u) { ed.hidden = true; return; }
+    var its2 = itemsOf(u), cs2 = its2.filter(function (x) { return !x.isD; });
+    var cMin = sumMin(cs2), dMin = wd("u" + u.n + "D").min;
+    var cn = cCount(u);
+    ed.innerHTML =
+      '<div class="editor-head"><b>Unit ' + u.n + "</b><span class=\"note\">" + u.t + "</span></div>" +
+      '<p class="note">C 합계 ' + (cMin === null ? "기록 없음" : cMin + "분") + " · D " + (typeof dMin === "number" ? dMin + "분" : "기록 없음") + " · " + targetText(u) + "</p>" +
+      '<div class="stepper">C 연습 개수 <button type="button" class="sbtn" data-cn="' + u.n + '" data-d="-1" aria-label="C 하나 줄이기"' + (cn <= 1 ? " disabled" : "") + '>−</button><b>' + cn + '</b><button type="button" class="sbtn" data-cn="' + u.n + '" data-d="1" aria-label="C 하나 늘리기"' + (cn >= 12 ? " disabled" : "") + ">+</button>" +
+      (u.draft ? "<span>완성본이 나오면 개수를 맞추세요</span>" : "") + "</div>" +
+      '<ol class="list">' + its2.map(wRow).join("") + "</ol>";
+    ed.hidden = false;
+  }
+
+  function renderSaveNote() {
+    var t;
+    if (!storageOk) t = "이 브라우저에서는 저장이 막혀 있어, 화면을 닫으면 기록이 사라집니다. 백업 파일을 꼭 저장하세요.";
+    else t = "기록은 이 폰에만 저장됩니다." + (persisted === true ? " 저장 공간 보호가 켜져 있어 폰이 공간을 비울 때도 지워지지 않습니다." : persisted === false ? " 브라우저가 저장 공간 보호를 아직 허락하지 않았습니다. 홈 화면에 추가해 쓰면 대개 허락됩니다." : "");
+    $("saveNote").textContent = t;
+    var b = $("backupNote");
+    if (!S.lastBackup) { b.textContent = "아직 백업 파일이 없습니다. Chrome 사이트 데이터를 지우거나 앱을 지우면 기록도 함께 지워지니, 주 1회 백업 파일을 저장해 두세요."; b.className = "note warn"; }
+    else {
+      var ago = Math.round((parseKey(today) - parseKey(S.lastBackup)) / 86400000);
+      b.textContent = "마지막 백업: " + fmtDate(S.lastBackup) + (ago > 0 ? " (" + ago + "일 전)" : "") + (ago >= 7 ? " — 새로 저장할 때입니다." : "");
+      b.className = ago >= 7 ? "note warn" : "note";
+    }
+  }
+
+  // ===== 동작 =====
+  function toggleLearn(n) {
+    if (n < 1 || n > NDAY) return;
+    setV(n, "learn", vd(n).learn ? null : today);
+    saveState(); render();
+  }
+  function toggleRev(m, k) {
+    setV(m, "r" + k, revDone(m, k) ? null : today);
+    saveState(); render();
+  }
+  function toggleW(key) {
+    var w = S.w[key] || {};
+    w.done = w.done ? null : today;
+    S.w[key] = w;
+    saveState(); render();
+  }
+  function setNum(input) {
+    var raw = input.value.trim(), val = raw === "" ? null : Math.max(0, Math.round(+raw));
+    if (raw !== "" && isNaN(val)) val = null;
+    if (input.dataset.wrong) setV(+input.dataset.wrong, "wrong", val);
+    else if (input.dataset.min) { var w = S.w[input.dataset.min] || {}; w.min = val; S.w[input.dataset.min] = w; }
+    saveState();
+    // 다른 입력 칸으로 바로 옮겨 갔으면 그 칸을 다 쓴 뒤에 다시 그린다 (키보드가 닫히지 않게)
+    setTimeout(function () { if (inputFocused()) needRender = true; else render(); }, 0);
+  }
+  var needRender = false;
+  function inputFocused() { var a = document.activeElement; return !!(a && a.classList && a.classList.contains("num-in")); }
+  document.addEventListener("focusout", function () {
+    setTimeout(function () { if (needRender && !inputFocused()) { needRender = false; render(); } }, 0);
+  });
+  function changeCn(un, d) {
+    var u = unitFind(un), c = cCount(u) + d;
+    if (c < 1 || c > 12) return;
+    if (c === u.c.length) delete S.cn[un]; else S.cn[un] = c;
+    saveState(); render();
+  }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("button") : null;
+    if (!b) return;
+    if (b.id !== "importGo") disarmImport();
+    var ds = b.dataset;
+    if (ds.learn) toggleLearn(+ds.learn);
+    else if (ds.rev) { var p = ds.rev.split("-"); toggleRev(+p[0], +p[1]); }
+    else if (ds.w) toggleW(ds.w);
+    else if (ds.timer) startTimer(ds.timer);
+    else if (ds.cell) { selDay = selDay === +ds.cell ? null : +ds.cell; render(); }
+    else if (ds.unit) { selUnit = selUnit === +ds.unit ? null : +ds.unit; render(); }
+    else if (ds.cn) changeCn(+ds.cn, +ds.d);
+  });
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t && t.classList && t.classList.contains("num-in")) setNum(t);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target.classList && e.target.classList.contains("num-in")) e.target.blur();
+  });
+
+  // ===== 시간 재기 (앱을 닫았다 열어도 이어서 잰다) =====
+  var iv = null, audio = null, wake = null, alerted = false;
+  function tone(freq, len) {
+    try {
+      if (!audio) return;
+      var o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = freq; g.gain.value = 0.15;
+      o.connect(g); g.connect(audio.destination);
+      o.start(); o.stop(audio.currentTime + len);
+    } catch (e) {}
+  }
+  function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+  function keepAwake() {
+    try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (w) { wake = w; }).catch(function () {}); } catch (e) {}
+  }
+  function release() { try { if (wake) wake.release(); } catch (e) {} wake = null; }
+  function targetOf(it) { return it.isD && it.u.dMin ? it.u.dMin * (it.u.per ? 2 : 1) : null; }
+
+  function startTimer(key) {
+    if (S.sw && S.sw.key !== key) { /* 다른 항목을 재던 중이면 그대로 바꾼다 */ }
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC && !audio) audio = new AC();
+      if (audio && audio.state === "suspended") audio.resume();
+    } catch (e) {}
+    S.sw = { key: key, start: Date.now() };
+    saveState();
+    showTimer();
+  }
+  function showTimer() {
+    if (!S.sw) { $("timer").hidden = true; return; }
+    var it = findItem(S.sw.key);
+    if (!it) { S.sw = null; saveState(); $("timer").hidden = true; return; }
+    $("tName").textContent = "Unit " + it.u.n + " · " + it.tag + " " + it.label;
+    $("timer").hidden = false;
+    alerted = false;
+    keepAwake();
+    clearInterval(iv); iv = setInterval(tick, 500);
+    tick();
+  }
+  function tick() {
+    if (!S.sw) return;
+    var it = findItem(S.sw.key), el = Math.max(0, (Date.now() - S.sw.start) / 1000);
+    var m = Math.floor(el / 60), s = Math.floor(el % 60), tgt = it ? targetOf(it) : null;
+    $("tSec").textContent = m + ":" + pad(s);
+    if (tgt) {
+      var over = el >= tgt * 60;
+      $("tSec").classList.toggle("over", over);
+      $("tPhase").textContent = over ? "목표 " + tgt + "분을 넘었습니다" : "목표 " + tgt + "분 · " + Math.ceil(tgt - el / 60) + "분 남음";
+      $("tBar").style.width = Math.min(100, el / (tgt * 60) * 100) + "%";
+      if (over && !alerted) { alerted = true; tone(520, 0.3); buzz(400); }
+    } else {
+      $("tSec").classList.remove("over");
+      $("tPhase").textContent = "재는 중";
+      $("tBar").style.width = "0";
+    }
+  }
+  function stopTimer(record) {
+    if (!S.sw) return;
+    var key = S.sw.key, el = (Date.now() - S.sw.start) / 60000;
+    clearInterval(iv); iv = null;
+    S.sw = null;
+    if (record) {
+      var w = S.w[key] || {}, add = Math.max(1, Math.round(el));
+      w.min = (typeof w.min === "number" ? w.min : 0) + add;
+      if (!w.done) w.done = today;
+      S.w[key] = w;
+      tone(660, 0.3); buzz(200);
+    }
+    $("timer").hidden = true;
+    release();
+    saveState(); render();
+  }
+  $("tDone").addEventListener("click", function () { stopTimer(true); });
+  $("tCancel").addEventListener("click", function () { stopTimer(false); });
+
+  // ===== 백업 =====
+  $("exportBtn").addEventListener("click", function () {
+    S.lastBackup = today; saveState();
+    var data = JSON.stringify({ app: "ielts-routine", version: 1, saved: new Date().toISOString(), state: S }, null, 1);
+    try {
+      var blob = new Blob([data], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "ielts-routine-backup-" + today + ".json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    } catch (e) {}
+    render();
+  });
+  var pending = null;
+  $("importBtn").addEventListener("click", function () { $("importFile").value = ""; $("importFile").click(); });
+  $("importFile").addEventListener("change", function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var o = JSON.parse(r.result);
+        if (!o || o.app !== "ielts-routine" || !o.state) throw 0;
+        pending = o;
+        var g = $("importGo");
+        g.textContent = (o.saved ? o.saved.slice(0, 10) + " 백업으로 " : "이 백업으로 ") + "지금 기록 바꾸기";
+        g.hidden = false;
+        $("backupNote").textContent = "누르면 지금 폰의 기록이 백업 파일 내용으로 바뀝니다.";
+      } catch (e) {
+        $("backupNote").textContent = "이 앱의 백업 파일이 아닙니다.";
+        $("backupNote").className = "note warn";
+      }
+    };
+    r.readAsText(f);
+  });
+  function disarmImport() { if (pending) { pending = null; $("importGo").hidden = true; renderSaveNote(); } }
+  $("importGo").addEventListener("click", function () {
+    if (!pending) return;
+    var keepSw = null;
+    S = normalize(pending.state);
+    S.sw = keepSw;
+    pending = null; this.hidden = true;
+    saveState(); render();
+    $("backupNote").textContent = "백업에서 되살렸습니다.";
+    $("backupNote").className = "note";
+  });
+
+  // ===== 저장 공간 보호 요청 =====
+  var persisted = null;
+  try {
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persisted().then(function (p) {
+        if (p) { persisted = true; renderSaveNote(); return; }
+        return navigator.storage.persist().then(function (g) { persisted = !!g; renderSaveNote(); });
+      }).catch(function () {});
+    }
+  } catch (e) {}
+
+  // ===== 날짜 =====
+  function showDate() {
+    var d = new Date(), w = ["일", "월", "화", "수", "목", "금", "토"][d.getDay()];
+    $("date").textContent = (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + w + "요일";
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) return;
+    if (S.sw) keepAwake();
+    var now = dayKey(new Date());
+    if (now !== today) { today = now; showDate(); render(); }
+  });
+
+  saveState();
+  showDate();
+  render();
+  if (S.sw) showTimer();
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  }
+})();
+</script>
+</body>
+</html>

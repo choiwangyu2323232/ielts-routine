@@ -1,0 +1,17 @@
+{
+  "name": "IELTS 하루 루틴",
+  "short_name": "IELTS 루틴",
+  "description": "통합단어장 DAY와 라이팅 워크북 Unit을 하루 단위로 관리하는 체크리스트",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eceef6",
+  "theme_color": "#1c2340",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
