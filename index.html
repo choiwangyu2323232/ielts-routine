@@ -62,7 +62,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
 .wrap {
   max-width: 520px;
   margin: 0 auto;
-  padding: calc(20px + env(safe-area-inset-top)) 16px calc(170px + env(safe-area-inset-bottom));
+  padding: calc(20px + env(safe-area-inset-top)) 16px calc(210px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -326,11 +326,11 @@ details.panel > summary span { color: var(--muted); font-weight: 400; font-size:
 
 .timer {
   position: fixed;
-  left: 0; right: 0; bottom: 0;
+  left: 0; right: 0; bottom: calc(58px + env(safe-area-inset-bottom));
   z-index: 10;
   background: var(--surface);
   border-top: 1px solid var(--line);
-  padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
+  padding: 14px 16px 14px;
   box-shadow: 0 -6px 20px rgba(0,0,0,.08);
 }
 .timer[hidden] { display: none; }
@@ -359,6 +359,116 @@ details.panel > summary span { color: var(--muted); font-weight: 400; font-size:
   cursor: pointer;
 }
 .timer-btns .go { background: var(--done); border-color: var(--done); color: var(--surface); flex: 2; }
+
+/* ===== 탭 ===== */
+.tab { display: flex; flex-direction: column; gap: 16px; }
+.tab[hidden] { display: none; }
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 11;
+  display: flex;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabbar button {
+  flex: 1; height: 58px;
+  border: 0; background: none; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  font-size: 13px; color: var(--muted);
+}
+.tabbar .ti { font-size: 16px; line-height: 1; }
+.tabbar button.on { color: var(--accent); font-weight: 600; }
+
+.blocks { display: flex; flex-direction: column; gap: 22px; }
+.block { display: flex; flex-direction: column; gap: 10px; }
+.block h2 { margin-top: 0; }
+
+/* 계획 문장 (언제·어디서) */
+.plan {
+  align-self: flex-start;
+  max-width: 100%;
+  border: 1px dashed var(--line);
+  background: none;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 14px; color: var(--muted);
+  text-align: left; cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.plan.set { border-style: solid; border-color: var(--accent); color: var(--ink); background: var(--accent-soft); }
+.plan.set b { color: var(--accent); font-weight: 600; }
+.plan-edit { display: flex; gap: 6px; }
+.plan-edit input {
+  flex: 1; min-width: 0;
+  padding: 8px 10px; border-radius: 10px;
+  border: 1px solid var(--accent); background: var(--surface);
+}
+.plan-edit button { border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 0 12px; cursor: pointer; }
+
+/* 전체 여정 */
+.journey {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
+}
+.jrow { display: flex; flex-direction: column; gap: 4px; }
+.jtop { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; }
+.jtop b { font-family: var(--font-display); font-size: 18px; }
+.jtop span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.jbar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.jbar i { display: block; height: 100%; background: var(--done); border-radius: 4px; }
+.jnote { font-size: 13px; color: var(--muted); }
+.jnote b { color: var(--ink); font-weight: 600; }
+
+.item.mini .main { min-height: 52px; padding: 8px 12px; }
+.restbtn {
+  border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent);
+  border-radius: 12px; padding: 10px 12px; font-weight: 600; cursor: pointer; text-align: left;
+}
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+
+/* 차트 */
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart .gl { stroke: var(--line); stroke-width: 1; }
+.chart .ax { fill: var(--muted); font-size: 10px; font-family: var(--font-body); }
+.chart .bar { fill: var(--done); }
+.chart .bar.sel { fill: var(--accent); }
+.chart .hit { fill: transparent; cursor: pointer; }
+.chart .avg { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.chart .avgt { fill: var(--accent); font-size: 10px; font-weight: 600; }
+.trow { display: grid; grid-template-columns: 34px 1fr 92px; gap: 8px; align-items: center; font-size: 13px; padding: 4px 0; }
+.trow .tu { color: var(--muted); font-family: var(--font-display); }
+.trow .tv { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.trow .tv b { color: var(--ink); }
+.ttrack { position: relative; height: 14px; }
+.ttrack i { position: absolute; left: 0; top: 2px; height: 10px; border-radius: 0 4px 4px 0; background: var(--done); }
+.ttrack i.over { background: var(--warn); }
+.ttrack s { position: absolute; top: -2px; width: 2px; height: 18px; background: var(--ink); opacity: .55; }
+
+/* 기록: 타일과 달력 */
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; }
+.tile b { font-family: var(--font-display); font-size: 28px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile span { font-size: 12px; color: var(--muted); }
+.heat { display: grid; grid-template-columns: 18px 1fr; gap: 4px; font-size: 10px; color: var(--muted); }
+.heat .months { grid-column: 2; display: grid; gap: 3px; height: 14px; }
+.heat .months span { white-space: nowrap; overflow: visible; }
+.heat .wd { display: grid; grid-template-rows: repeat(7, 1fr); gap: 3px; }
+.heat .wd span { display: flex; align-items: center; }
+.heat .cells { display: grid; grid-template-rows: repeat(7, auto); grid-auto-flow: column; gap: 3px; }
+.hc { aspect-ratio: 1; border-radius: 3px; background: var(--line); border: 0; padding: 0; cursor: pointer; min-width: 0; }
+.hc.l1, .heat-legend .l1 { background: color-mix(in srgb, var(--done) 30%, var(--line)); }
+.hc.l2, .heat-legend .l2 { background: color-mix(in srgb, var(--done) 55%, var(--line)); }
+.hc.l3, .heat-legend .l3 { background: color-mix(in srgb, var(--done) 78%, var(--line)); }
+.hc.l4, .heat-legend .l4 { background: var(--done); }
+.hc.full { box-shadow: inset 0 0 0 2px var(--accent); }
+.hc.future { background: transparent; box-shadow: inset 0 0 0 1px var(--line); cursor: default; }
+.hc.today { outline: 2px solid var(--accent); outline-offset: 1px; }
+.hc.sel { outline: 2px solid var(--ink); outline-offset: 1px; }
+.heat-legend { display: flex; align-items: center; gap: 3px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.heat-legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.heat-legend i.full { background: var(--line); box-shadow: inset 0 0 0 2px var(--accent); margin-left: 4px; }
+
 @media (prefers-reduced-motion: reduce) {
   .track i { transition: none; }
 }
@@ -366,63 +476,102 @@ details.panel > summary span { color: var(--muted); font-weight: 400; font-size:
 </head>
 <body>
 <div class="wrap">
+
+<!-- ===== 오늘 ===== -->
+<section class="tab" id="tab-today">
   <header>
     <div class="date" id="date"></div>
     <h1>IELTS 하루 루틴</h1>
-    <p class="basis" id="basis"></p>
   </header>
 
   <div class="progress">
     <div class="progress-row">
-      <div class="progress-count"><b id="doneN">0</b> / <span id="totalN">0</span> 완료</div>
-      <div class="week">이번 주 <b id="weekN">0</b>일 다 함</div>
+      <div class="progress-count"><b id="doneN">0</b> / <span id="totalN">0</span> 오늘 완료</div>
+      <div class="week">공부한 날 <b id="cumN">0</b>일 · 이번 주 <b id="weekN">0</b>일</div>
     </div>
     <div class="track"><i id="bar"></i></div>
   </div>
 
   <div class="banner info" id="preBanner" hidden></div>
+  <div class="banner info" id="backBanner" hidden></div>
   <div class="banner" id="banner" hidden>오늘 할 일을 마쳤습니다.</div>
 
-  <h2>낮 <small>새 단어</small></h2>
-  <ol class="list" id="g-new"></ol>
-  <p class="note">단어 50개를 외우고 기본 테스트까지 본 뒤 누르세요. 틀린 개수는 아래 칸에 적습니다. 못 한 날은 다음 날 같은 DAY가 다시 나옵니다.</p>
+  <div class="journey" id="journey"></div>
 
-  <h2>밤 <small>라이팅 + 단어 복습</small></h2>
-  <h3 id="wHead"></h3>
-  <ol class="list" id="g-write"></ol>
-  <p class="note" id="wNote">C·D 중 하나라도 끝내면 오늘 라이팅은 한 것으로 칩니다. 시간은 타이머로 재거나 칸에 직접 적습니다.</p>
-
-  <h3>단어 복습 <span id="revSub"></span></h3>
-  <ol class="list" id="g-rev"></ol>
-  <p class="note" id="revNote"></p>
-  <details class="panel" id="lateBox" hidden>
-    <summary>밀린 복습 <span id="lateN"></span></summary>
-    <div class="panel-in">
-      <p class="note">지난 밤에 못 한 복습입니다. 오늘 할 일 수에는 들어가지 않습니다.</p>
-      <ol class="list" id="g-late"></ol>
+  <div class="blocks">
+    <div class="block" id="dayBlock">
+      <h2>낮 <small>새 단어</small></h2>
+      <button type="button" class="plan" data-plan="day" id="planDay"></button>
+      <ol class="list" id="g-new"></ol>
+      <p class="note" id="newNote">단어 50개를 외우고 기본 테스트까지 본 뒤 누르세요. 못 한 날은 다음 날 같은 DAY가 다시 나옵니다.</p>
     </div>
-  </details>
 
-  <h2>최근 2주</h2>
-  <div class="days" id="days"></div>
-  <p class="note">낮·밤을 모두 마친 날은 칠해지고, 일부만 한 날은 반만 칠해집니다.</p>
+    <div class="block" id="nightBlock">
+      <h2>밤 <small>라이팅 + 단어 복습</small></h2>
+      <button type="button" class="plan" data-plan="night" id="planNight"></button>
+      <h3 id="wHead"></h3>
+      <ol class="list" id="g-write"></ol>
+      <p class="note" id="wNote"></p>
 
-  <h2>전체 진도</h2>
-  <details class="panel" id="vPanel">
-    <summary>단어 66 DAY <span id="vSum"></span></summary>
-    <div class="panel-in">
-      <p class="note">칸 아래 점 3개 = 1일·3일·7일 후 복습. 칸을 누르면 그 DAY 기록을 고칠 수 있습니다.</p>
-      <div class="grid" id="vGrid"></div>
-      <div class="editor" id="vEdit" hidden></div>
+      <h3>단어 복습 <span id="revSub"></span></h3>
+      <ol class="list" id="g-rev"></ol>
+      <p class="note" id="revNote"></p>
+
+      <div id="lateWrap" hidden>
+        <h3>밀린 복습 · 오늘 몫 <span id="lateSub"></span></h3>
+        <ol class="list" id="g-late"></ol>
+        <p class="note" id="lateNote"></p>
+      </div>
     </div>
-  </details>
-  <details class="panel" id="uPanel">
-    <summary>라이팅 워크북 16 Unit <span id="uSum"></span></summary>
-    <div class="panel-in">
-      <ul class="units" id="uList"></ul>
-      <div class="editor" id="uEdit" hidden></div>
-    </div>
-  </details>
+  </div>
+</section>
+
+<!-- ===== 진도 ===== -->
+<section class="tab" id="tab-prog" hidden>
+  <header><h1>진도</h1></header>
+
+  <h2>단어 66 DAY <small id="vSum"></small></h2>
+  <p class="note">칸 아래 점 3개 = 1일·3일·7일 후 복습. 칸을 누르면 그 DAY 기록을 고칠 수 있습니다.</p>
+  <div class="card">
+    <div class="grid" id="vGrid"></div>
+    <div class="editor" id="vEdit" hidden></div>
+  </div>
+
+  <h2>기본 테스트 틀린 개수 <small>DAY별 · 50개 중</small></h2>
+  <div class="card">
+    <div id="wrongChart"></div>
+    <p class="note" id="wrongCap"></p>
+  </div>
+
+  <h2>라이팅 워크북 <small id="uSum"></small></h2>
+  <div class="card">
+    <ul class="units" id="uList"></ul>
+    <div class="editor" id="uEdit" hidden></div>
+  </div>
+
+  <h2>D 실전 시간 <small>목표 대비</small></h2>
+  <div class="card">
+    <div id="timeChart"></div>
+  </div>
+</section>
+
+<!-- ===== 기록 ===== -->
+<section class="tab" id="tab-log" hidden>
+  <header><h1>기록</h1></header>
+
+  <div class="tiles">
+    <div class="tile"><b id="tCum">0</b><span>공부한 날 (누적)</span></div>
+    <div class="tile"><b id="tWeek">0</b><span>이번 주 공부한 날</span></div>
+    <div class="tile"><b id="tFull">0</b><span>낮·밤 다 한 날</span></div>
+  </div>
+  <p class="note">연속 기록은 세지 않습니다. 하루 쉬어도 누적은 줄지 않고, DAY 번호로 이어서 합니다.</p>
+
+  <h2>공부 달력</h2>
+  <div class="card">
+    <div class="heat" id="heat"></div>
+    <div class="heat-legend" aria-hidden="true">적음 <i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> 많음 · <i class="full"></i> 낮·밤 다 함</div>
+    <p class="note" id="heatCap">칸을 누르면 그날 한 일 개수가 나옵니다.</p>
+  </div>
 
   <h2>기록 지키기</h2>
   <p class="note" id="saveNote"></p>
@@ -433,6 +582,8 @@ details.panel > summary span { color: var(--muted); font-weight: 400; font-size:
   </div>
   <input type="file" id="importFile" accept="application/json,.json" hidden>
   <p class="note" id="backupNote"></p>
+</section>
+
 </div>
 
 <div class="timer" id="timer" hidden aria-live="polite">
@@ -451,6 +602,12 @@ details.panel > summary span { color: var(--muted); font-weight: 400; font-size:
     </div>
   </div>
 </div>
+
+<nav class="tabbar" aria-label="화면">
+  <button type="button" data-tab="today" class="on"><span class="ti">●</span>오늘</button>
+  <button type="button" data-tab="prog"><span class="ti">▦</span>진도</button>
+  <button type="button" data-tab="log"><span class="ti">▤</span>기록</button>
+</nav>
 
 <script>
 (function () {
@@ -507,6 +664,8 @@ details.panel > summary span { color: var(--muted); font-weight: 400; font-size:
     x.w = x.w && typeof x.w === "object" ? x.w : {};     // 항목별 { done, min }
     x.cn = x.cn && typeof x.cn === "object" ? x.cn : {}; // Unit별 C 개수 바꾼 값
     x.hist = x.hist && typeof x.hist === "object" && !Array.isArray(x.hist) ? x.hist : {}; // 날짜 → 2(다 함) / 1(일부)
+    x.plan = x.plan && typeof x.plan === "object" ? x.plan : {};   // 계획 문장 { day, night }
+    x.rest = x.rest && typeof x.rest === "object" ? x.rest : {};   // 복습만 하는 날
     if (!x.seeded) {
       // 시작 상태: 워크북 Unit 1은 C1~C4를 이미 풂 (C5·D 남음)
       ["u1C1", "u1C2", "u1C3", "u1C4"].forEach(function (k) { if (!x.w[k]) x.w[k] = { done: "pre", min: null }; });
@@ -626,83 +785,180 @@ details.panel > summary span { color: var(--muted); font-weight: 400; font-size:
   }
 
   // ===== 화면 그리기 =====
-  var selDay = null, selUnit = null;
+  var selDay = null, selUnit = null, selBar = null, selHeat = null;
+  var dayOpen = false, planEdit = null, tab = "today";
+  var LATE_QUOTA = 3, LATE_QUOTA_REST = 6, REST_OFFER = 4;
+
+  function addDays(k, n) { var d = parseKey(k); d.setDate(d.getDate() + n); return dayKey(d); }
+  function diffDays(a, b) { return Math.round((parseKey(b) - parseKey(a)) / 86400000); }
+  function md(k) { var d = parseKey(k); return (d.getMonth() + 1) + "/" + d.getDate(); }
+  function mdw(k) { var d = parseKey(k); return md(k) + "(" + ["일", "월", "화", "수", "목", "금", "토"][d.getDay()] + ")"; }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function isRest() { return !!S.rest[today]; }
+  function nightFirst() { var h = new Date().getHours(); return h >= 18 || h < 4; }
+
+  // 날짜별로 한 일 개수 (새 DAY, 복습, 라이팅 항목)
+  function activity() {
+    var a = {};
+    function add(k) { if (k && k !== "pre") a[k] = (a[k] || 0) + 1; }
+    for (var n = 1; n <= NDAY; n++) { var v = vd(n); add(v.learn); REV.forEach(function (k) { add(v["r" + k]); }); }
+    Object.keys(S.w).forEach(function (k) { add(S.w[k] && S.w[k].done); });
+    return a;
+  }
+  function weekStart(k) { var d = parseKey(k), dow = (d.getDay() + 6) % 7; return addDays(k, -dow); }
+
+  // 밀린 복습: 가장 최근에 밀린 것부터 (기억이 덜 흐려진 것부터 하면 빨리 줄어든다)
+  function lateSorted(n) { return lateReviews(n).sort(function (a, b) { return (b.m + b.k) - (a.m + a.k) || a.k - b.k; }); }
+  function lateDoneToday(n) {
+    var c = 0;
+    for (var m = 1; m <= NDAY; m++) REV.forEach(function (k) { if (vd(m)["r" + k] === today && m + k < n) c++; });
+    return c;
+  }
+
+  // 예상 끝나는 날
+  function finishInfo() {
+    var learned = 0, first = null;
+    for (var n = 1; n <= NDAY; n++) { var l = vd(n).learn; if (l) { learned++; if (!first || l < first) first = l; } }
+    var remain = NDAY - learned, base = today < START ? START : today;
+    var todayDone = false;
+    for (var m = 1; m <= NDAY; m++) if (vd(m).learn === today) todayDone = true;
+    var plan = remain === 0 ? null : addDays(base, remain - 1 + (todayDone || isRest() ? 1 : 0));
+    var pace = null;
+    if (first && learned >= 5 && remain > 0) {
+      var elapsed = diffDays(first, today) + 1, rate = learned / elapsed;
+      pace = { date: addDays(today, Math.ceil(remain / rate)), rate: rate };
+    }
+    return { learned: learned, remain: remain, plan: plan, pace: pace };
+  }
+
+  function planBtn(which) {
+    var el = $(which === "day" ? "planDay" : "planNight"), t = (S.plan[which] || "").trim();
+    if (planEdit === which) {
+      if (el.tagName !== "BUTTON") return;   // 이미 입력 중이면 쓰던 글자를 지키려고 그대로 둔다
+      el.outerHTML = '<div class="plan-edit" id="' + el.id + '"><input type="text" maxlength="60" data-planin="' + which + '" value="' + esc(t) + '" placeholder="' +
+        (which === "day" ? "예: 점심 먹고 나서 연구실 자리에서" : "예: 저녁 샤워하고 나서 책상에서") + '" aria-label="계획 문장"><button type="button" data-plandone="' + which + '">확인</button></div>';
+      var inp = document.querySelector('[data-planin="' + which + '"]');
+      if (inp) setTimeout(function () { inp.focus(); }, 0);
+      return;
+    }
+    if (el.tagName !== "BUTTON") {
+      el.outerHTML = '<button type="button" class="plan" data-plan="' + which + '" id="' + el.id + '"></button>';
+      el = $(which === "day" ? "planDay" : "planNight");
+    }
+    el.className = "plan" + (t ? " set" : "");
+    el.innerHTML = t ? "<b>계획</b> " + esc(t) + " → " + (which === "day" ? "새 단어" : "라이팅 · 복습") : "＋ 언제·어디서 할지 적기 (예: 점심 먹고 나서)";
+  }
 
   function render() {
-    var n = todayDay(), pre = today < START;
-    var cu = currentUnit();
+    var n = todayDay(), pre = today < START, cu = currentUnit();
+    var nn = Math.min(n, NDAY + 1), act = activity();
 
-    // 머리말
-    var lm = learnedMax();
-    $("basis").innerHTML = "단어 <b>" + Math.min(lm, NDAY) + "</b> / 66 DAY · 라이팅 " + (cu ? "<b>Unit " + cu.n + "</b> / 16" : "<b>워크북 끝</b>");
+    // ----- 오늘 -----
     var pb = $("preBanner");
     if (pre) {
-      var days = Math.round((parseKey(START) - parseKey(today)) / 86400000);
+      var days = diffDays(today, START);
       pb.textContent = "단어는 12월 1일(화)에 DAY 01부터 시작합니다" + (days === 1 ? " — 내일입니다." : " — " + days + "일 남았습니다.") + " 라이팅은 오늘도 할 수 있습니다.";
       pb.hidden = false;
     } else pb.hidden = true;
 
-    // 낮
-    $("g-new").innerHTML = newRow(n);
+    // 쉬었다 돌아온 날: 탓하지 않고 이어서 할 곳만 알려 준다
+    var bb = $("backBanner"), last = null;
+    Object.keys(act).forEach(function (k) { if (k < today && (!last || k > last)) last = k; });
+    var gap = last ? diffDays(last, today) - 1 : 0;
+    if (!pre && last && gap >= 1 && !act[today]) {
+      bb.textContent = (gap === 1 ? "어제는 쉬었습니다." : gap + "일 쉬었습니다.") + " DAY 번호로 이어서 하니 빠진 DAY는 없습니다. 오늘 DAY " + dd(Math.min(n, NDAY)) + "부터 하면 됩니다.";
+      bb.hidden = false;
+    } else bb.hidden = true;
 
-    // 밤: 라이팅 — 오늘 끝낸 항목 + 지금 Unit의 남은 항목
-    // 지금 Unit의 남은 항목은 앞에서 3개까지만 보여 준다 (나머지는 전체 진도에서)
+    // 전체 여정
+    var fi = finishInfo(), allIt = allItems(), wDone = allIt.filter(isDoneW).length;
+    var fin = UNITS.filter(unitFinished).length;
+    var jv = '<div class="jrow"><div class="jtop"><b>단어</b><span>DAY ' + fi.learned + " / 66 · " + Math.round(fi.learned / NDAY * 100) + '%</span></div>' +
+      '<div class="jbar"><i style="width:' + (fi.learned / NDAY * 100) + '%"></i></div>' +
+      '<div class="jnote">' + (fi.remain === 0 ? "<b>66 DAY 끝</b>" :
+        "하루 1 DAY면 <b>" + mdw(fi.plan) + "</b>에 끝" + (fi.pace ? " · 지금 속도(하루 " + (Math.round(fi.pace.rate * 10) / 10) + " DAY)면 <b>" + mdw(fi.pace.date) + "</b>" : "")) + "</div></div>";
+    jv += '<div class="jrow"><div class="jtop"><b>라이팅</b><span>' + (cu ? "Unit " + cu.n + " / 16" : "16 Unit 끝") + " · 항목 " + wDone + " / " + allIt.length + '</span></div>' +
+      '<div class="jbar"><i style="width:' + (wDone / allIt.length * 100) + '%"></i></div>' +
+      '<div class="jnote">끝낸 Unit <b>' + fin + "</b>개" + (cu ? " · 지금 Unit에 " + itemsOf(cu).filter(function (x) { return !isDoneW(x); }).length + "개 남음" : "") + "</div></div>";
+    $("journey").innerHTML = jv;
+
+    // 낮/밤 순서: 저녁 6시부터는 밤이 위로
+    $("dayBlock").style.order = nightFirst() ? 2 : 1;
+    $("nightBlock").style.order = nightFirst() ? 1 : 2;
+    planBtn("day"); planBtn("night");
+
+    // 낮: 새 DAY
+    var late = lateSorted(nn), ldt = lateDoneToday(nn);
+    if (isRest() && !(n <= NDAY && vd(n).learn === today)) {
+      $("g-new").innerHTML = '<li class="item mini done"><div class="row"><div class="main" style="cursor:default"><span class="num">쉼</span><span class="body"><span class="name">오늘은 복습만 하는 날</span><span class="amt">DAY ' + dd(Math.min(n, NDAY)) + "는 내일 합니다</span></span><span class=\"check\">✓</span></div></div></li>" +
+        '<li><button type="button" class="restbtn" data-rest="0">되돌리기 — 오늘도 새 DAY 하기</button></li>';
+      $("newNote").textContent = "밀린 복습을 먼저 줄이는 날입니다 (밀린 복습 오늘 몫이 " + LATE_QUOTA_REST + "개로 늘어납니다).";
+    } else {
+      var learnedToday = n <= NDAY && vd(n).learn === today;
+      if (learnedToday && !dayOpen) {
+        var v0 = vd(n);
+        $("g-new").innerHTML = '<li class="item mini done"><div class="row"><button type="button" class="main" data-expand="1" aria-label="낮 기록 펼치기">' +
+          '<span class="num">' + dd(n) + '</span><span class="body"><span class="name">DAY ' + dd(n) + " 끝</span><span class=\"amt\">" + TOPICS[n - 1] +
+          (typeof v0.wrong === "number" ? " · 틀린 " + v0.wrong + "개" : " · 틀린 개수 적기 ›") + '</span></span><span class="check">✓</span></button></div></li>';
+      } else {
+        $("g-new").innerHTML = newRow(n) + (late.length >= REST_OFFER && !learnedToday && n <= NDAY ?
+          '<li><button type="button" class="restbtn" data-rest="1">밀린 복습이 ' + late.length + "개 — 오늘은 새 DAY 쉬고 복습 먼저</button></li>" : "");
+      }
+      $("newNote").textContent = learnedToday ? "" : "단어 50개를 외우고 기본 테스트까지 본 뒤 누르세요. 못 한 날은 다음 날 같은 DAY가 다시 나옵니다.";
+    }
+
+    // 밤: 라이팅 — 오늘 끝낸 항목 + 지금 Unit의 남은 항목 앞 3개
     var rest = cu ? itemsOf(cu).filter(function (it) { return !isDoneW(it); }) : [];
     var shown = rest.slice(0, 3).map(function (it) { return it.key; });
-    var list = allItems().filter(function (it) { return wd(it.key).done === today || shown.indexOf(it.key) >= 0; });
+    var list = allIt.filter(function (it) { return wd(it.key).done === today || shown.indexOf(it.key) >= 0; });
     $("wHead").innerHTML = cu ? "라이팅 · <b>Unit " + cu.n + "</b> " + cu.t : "라이팅 · <b>워크북 16 Unit을 모두 마쳤습니다</b>";
     $("g-write").innerHTML = list.map(wRow).join("");
-    $("wNote").textContent = (rest.length > shown.length ? "이 Unit에 " + (rest.length - shown.length) + "개가 더 남았습니다 (전체 진도에서 볼 수 있음). " : "") +
-      "C·D 중 하나라도 끝내면 오늘 라이팅은 한 것으로 칩니다. 시간은 '시간 재기'로 재거나 칸에 직접 적습니다.";
+    $("wNote").textContent = (rest.length > shown.length ? "이 Unit에 " + (rest.length - shown.length) + "개가 더 남았습니다 (진도 탭). " : "") +
+      "C·D 중 하나라도 끝내면 오늘 라이팅은 한 것으로 칩니다.";
 
-    // 밤: 복습
-    var revs = todayReviews(Math.min(n, NDAY + 1));
+    // 밤: 오늘 복습
+    var revs = todayReviews(nn);
     $("g-rev").innerHTML = revs.map(function (r) { return revRow(r, false); }).join("");
-    $("revSub").textContent = revs.length ? "오늘 DAY " + dd(Math.min(n, NDAY + 1)) + " 기준 −1·−3·−7" : "";
+    $("revSub").textContent = revs.length ? "DAY " + dd(nn) + " 기준 −1·−3·−7" : "";
     $("revNote").textContent = revs.length ? "" : "복습은 DAY 02부터 나옵니다 (DAY 01은 다음 날 밤에 1일 후 복습).";
-    var late = lateReviews(Math.min(n, NDAY + 1));
-    $("lateBox").hidden = late.length === 0;
-    $("lateN").textContent = late.length + "개";
-    $("g-late").innerHTML = late.map(function (r) { return revRow(r, true); }).join("");
+
+    // 밤: 밀린 복습 — 하루 몫만
+    var quota = isRest() ? LATE_QUOTA_REST : LATE_QUOTA;
+    var left = Math.max(0, quota - ldt), lateShow = late.slice(0, left);
+    $("lateWrap").hidden = late.length === 0 && ldt === 0;
+    $("lateSub").textContent = Math.min(ldt, quota) + " / " + quota;
+    $("g-late").innerHTML = lateShow.map(function (r) { return revRow(r, true); }).join("");
+    var after = late.length - lateShow.length;
+    $("lateNote").textContent = (left === 0 ? "오늘 몫을 다 했습니다. " : "") + (after > 0 ? "나머지 " + after + "개는 내일 이후에 나옵니다. " : "") + "가장 최근에 밀린 것부터 나옵니다.";
 
     // 진행 수
     var total = 0, done = 0;
-    if (n <= NDAY) { total++; if (vd(n).learn) done++; }
+    if (n <= NDAY && !(isRest() && vd(n).learn !== today)) { total++; if (vd(n).learn) done++; }
     if (cu || writingToday()) { total++; if (writingToday()) done++; }
     revs.forEach(function (r) { total++; if (revDone(r.m, r.k)) done++; });
+    if (isRest()) { var q = Math.min(quota, late.length + ldt); total += q; done += Math.min(ldt, q); }
     $("doneN").textContent = done;
     $("totalN").textContent = total;
     $("bar").style.width = (total ? done / total * 100 : 0) + "%";
     var all = total > 0 && done === total;
     $("banner").hidden = !all;
 
-    // 기록: 다 함 2, 일부 1
     var mark = all ? 2 : done > 0 ? 1 : 0, prev = S.hist[today] || 0;
     if (mark !== prev) { if (mark) S.hist[today] = mark; else delete S.hist[today]; saveState(); }
-    $("weekN").textContent = weekCount();
-    renderDays();
+
+    // 누적·이번 주 (연속 기록은 세지 않는다)
+    var cum = Object.keys(act).length, ws = weekStart(today), wk = 0, full = 0;
+    Object.keys(act).forEach(function (k) { if (k >= ws && k <= today) wk++; });
+    Object.keys(S.hist).forEach(function (k) { if (S.hist[k] === 2) full++; });
+    $("cumN").textContent = cum; $("weekN").textContent = wk;
+    $("tCum").textContent = cum; $("tWeek").textContent = wk; $("tFull").textContent = full;
+
     renderVocab(n);
+    renderWrongChart();
     renderUnits(cu);
+    renderTimeChart();
+    renderHeat(act, fi);
     renderSaveNote();
-  }
-
-  function weekCount() {
-    var d = new Date(), dow = (d.getDay() + 6) % 7; // 월요일 시작
-    var c = 0;
-    for (var i = 0; i < 7; i++) {
-      var k = dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - dow + i));
-      if (S.hist[k] === 2) c++;
-    }
-    return c;
-  }
-
-  function renderDays() {
-    var h = "", d = new Date();
-    for (var i = 13; i >= 0; i--) {
-      var x = new Date(d.getFullYear(), d.getMonth(), d.getDate() - i), k = dayKey(x), m = S.hist[k] || 0;
-      h += '<div class="day' + (m === 2 ? " on" : m === 1 ? " half" : "") + (k === today ? " today" : "") + '"><i></i>' + x.getDate() + "</div>";
-    }
-    $("days").innerHTML = h;
   }
 
   function renderVocab(n) {
@@ -734,6 +990,37 @@ details.panel > summary span { color: var(--muted); font-weight: 400; font-size:
     ed.hidden = false;
   }
 
+  // 틀린 개수 막대 (DAY 1~66, 한 계열이라 범례 없음, 평균선 하나)
+  function renderWrongChart() {
+    var pts = [];
+    for (var m = 1; m <= NDAY; m++) if (typeof vd(m).wrong === "number") pts.push({ m: m, w: vd(m).wrong });
+    var box = $("wrongChart");
+    if (!pts.length) { box.className = "chart"; box.innerHTML = '<p class="note">기본 테스트 틀린 개수를 적으면 여기에 DAY별 막대가 생깁니다.</p>'; $("wrongCap").textContent = ""; return; }
+    var max = 10; pts.forEach(function (p) { if (p.w > max) max = p.w; });
+    max = Math.ceil(max / 5) * 5;
+    var W = 340, H = 150, L = 22, R = 6, T = 8, B = 18, cw = (W - L - R) / NDAY, bw = Math.max(2, cw - 1.5);
+    var y = function (v) { return T + (H - T - B) * (1 - v / max); };
+    var g = "";
+    for (var t = 0; t <= max; t += max <= 10 ? 5 : 10) g += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t) + '" y2="' + y(t) + '"/><text class="ax" x="' + (L - 4) + '" y="' + (y(t) + 3) + '" text-anchor="end">' + t + "</text>";
+    [1, 11, 22, 33, 44, 55, 66].forEach(function (m) { g += '<text class="ax" x="' + (L + (m - 0.5) * cw) + '" y="' + (H - 4) + '" text-anchor="middle">' + m + "</text>"; });
+    var bars = "", sum = 0;
+    pts.forEach(function (p) {
+      sum += p.w;
+      var x = L + (p.m - 1) * cw + (cw - bw) / 2, h = Math.max(1, (H - T - B) - (y(p.w) - T)), r = Math.min(2, bw / 2);
+      bars += '<path class="bar' + (selBar === p.m ? " sel" : "") + '" d="M' + x + "," + (y(0)) + "V" + (y(0) - h + r) + "Q" + x + "," + (y(0) - h) + " " + (x + r) + "," + (y(0) - h) + "H" + (x + bw - r) + "Q" + (x + bw) + "," + (y(0) - h) + " " + (x + bw) + "," + (y(0) - h + r) + "V" + y(0) + 'Z"/>';
+    });
+    var avg = sum / pts.length, hits = "";
+    for (var m2 = 1; m2 <= NDAY; m2++) hits += '<rect class="hit" data-bar="' + m2 + '" x="' + (L + (m2 - 1) * cw) + '" y="' + T + '" width="' + cw + '" height="' + (H - T - B) + '"/>';
+    var al = '<line class="avg" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(avg) + '" y2="' + y(avg) + '"/><text class="avgt" x="' + (W - R) + '" y="' + (y(avg) - 4) + '" text-anchor="end">평균 ' + (Math.round(avg * 10) / 10) + "</text>";
+    box.className = "chart";
+    box.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="DAY별 기본 테스트 틀린 개수">' + g + bars + al + hits + "</svg>";
+    var cap = "막대를 누르면 값이 나옵니다.";
+    if (selBar) { var sv = vd(selBar); cap = "DAY " + dd(selBar) + " · " + TOPICS[selBar - 1] + " · " + (typeof sv.wrong === "number" ? "틀린 " + sv.wrong + "개 / " + words(selBar) : "기록 없음"); }
+    var recent = pts.slice(-5);
+    if (pts.length >= 6) { var ra = recent.reduce(function (s, p) { return s + p.w; }, 0) / recent.length; cap += " · 최근 5 DAY 평균 " + (Math.round(ra * 10) / 10) + "개"; }
+    $("wrongCap").textContent = cap;
+  }
+
   function renderUnits(cu) {
     var h = "", fin = 0;
     UNITS.forEach(function (u) {
@@ -745,7 +1032,7 @@ details.panel > summary span { color: var(--muted); font-weight: 400; font-size:
         '<span class="un">' + u.n + '</span><span class="ut">' + u.t + '</span><span class="us">C ' + cd + "/" + cs.length + " · D " + (isDoneW(d) ? "✓" : "–") + "</span></button></li>";
     });
     $("uList").innerHTML = h;
-    $("uSum").textContent = fin + " / 16 끝";
+    $("uSum").textContent = fin + " / 16 Unit 끝";
 
     var ed = $("uEdit");
     var u = selUnit ? unitFind(selUnit) : null;
@@ -760,6 +1047,59 @@ details.panel > summary span { color: var(--muted); font-weight: 400; font-size:
       (u.draft ? "<span>완성본이 나오면 개수를 맞추세요</span>" : "") + "</div>" +
       '<ol class="list">' + its2.map(wRow).join("") + "</ol>";
     ed.hidden = false;
+  }
+
+  // D 실전 시간: 막대 = 걸린 시간, 세로 눈금 = 목표
+  function renderTimeChart() {
+    var rows = [];
+    UNITS.forEach(function (u) {
+      var m = wd("u" + u.n + "D").min, c = sumMin(itemsOf(u).filter(function (x) { return !x.isD; }));
+      if (typeof m === "number" || c !== null) rows.push({ u: u, d: typeof m === "number" ? m : null, c: c, t: u.dMin ? u.dMin * (u.per ? 2 : 1) : null });
+    });
+    var box = $("timeChart");
+    if (!rows.length) { box.innerHTML = '<p class="note">C·D 걸린 시간을 기록하면 Unit별로 목표와 비교해 보여 줍니다.</p>'; return; }
+    var max = 1; rows.forEach(function (r) { max = Math.max(max, r.d || 0, r.t || 0); });
+    box.innerHTML = rows.map(function (r) {
+      var over = r.d !== null && r.t && r.d > r.t;
+      return '<div class="trow"><span class="tu">U' + r.u.n + '</span><div class="ttrack">' +
+        (r.d !== null ? '<i class="' + (over ? "over" : "") + '" style="width:' + (r.d / max * 100) + '%"></i>' : "") +
+        (r.t ? '<s style="left:calc(' + (r.t / max * 100) + '% - 1px)" title="목표 ' + r.t + '분"></s>' : "") +
+        '</div><span class="tv">' + (r.d !== null ? "<b>D " + r.d + "분</b>" : "D –") + (r.t ? " / " + r.t : "") + (r.c !== null ? "<br>C " + r.c + "분" : "") + "</span></div>";
+    }).join("") + '<p class="note">세로 눈금 = 목표 시간. 목표를 넘으면 막대가 붉게 바뀝니다.</p>';
+  }
+
+  // 공부 달력: 시작 주 ~ 예상 끝나는 주 (최소 12주)
+  function renderHeat(act, fi) {
+    var keys = Object.keys(act).sort(), start = weekStart(keys.length && keys[0] < START ? keys[0] : addDays(START, -1));
+    var endK = fi.plan && fi.plan > today ? fi.plan : today;
+    var weeks = Math.max(12, Math.ceil((diffDays(start, endK) + 1) / 7));
+    weeks = Math.min(weeks, 30);
+    var cells = "", months = "", lastM = -1;
+    for (var w = 0; w < weeks; w++) {
+      var wk = addDays(start, w * 7), mo = parseKey(addDays(wk, 6)).getMonth();
+      months += "<span>" + (mo !== lastM ? (mo + 1) + "월" : "") + "</span>";
+      lastM = mo;
+      for (var d = 0; d < 7; d++) {
+        var k = addDays(wk, d), c = act[k] || 0;
+        var lv = c === 0 ? "" : c === 1 ? " l1" : c <= 3 ? " l2" : c <= 5 ? " l3" : " l4";
+        var cls = "hc" + (k > today ? " future" : lv) + (S.hist[k] === 2 ? " full" : "") + (k === today ? " today" : "") + (k === selHeat ? " sel" : "");
+        cells += '<button type="button" class="' + cls + '" data-heat="' + k + '" aria-label="' + mdw(k) + " " + c + '개"></button>';
+      }
+    }
+    $("heat").innerHTML = '<div class="months" style="grid-template-columns:repeat(' + weeks + ',1fr)">' + months + "</div>" +
+      '<div class="wd"><span>월</span><span></span><span>수</span><span></span><span>금</span><span></span><span>일</span></div>' +
+      '<div class="cells" style="grid-template-columns:repeat(' + weeks + ',1fr)">' + cells + "</div>";
+    if (selHeat) {
+      var c2 = act[selHeat] || 0;
+      $("heatCap").textContent = mdw(selHeat) + " · " + (selHeat > today ? "아직 오지 않은 날" : c2 ? "한 일 " + c2 + "개" + (S.hist[selHeat] === 2 ? " · 낮·밤 다 함" : "") : "쉰 날");
+    } else $("heatCap").textContent = "칸을 누르면 그날 한 일 개수가 나옵니다. 진할수록 많이 한 날입니다.";
+  }
+
+  function showTab(t) {
+    tab = t;
+    ["today", "prog", "log"].forEach(function (x) { $("tab-" + x).hidden = x !== t; });
+    document.querySelectorAll(".tabbar button").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === t); b.setAttribute("aria-current", b.dataset.tab === t ? "page" : "false"); });
+    window.scrollTo(0, 0);
   }
 
   function renderSaveNote() {
@@ -825,13 +1165,32 @@ details.panel > summary span { color: var(--muted); font-weight: 400; font-size:
     else if (ds.cell) { selDay = selDay === +ds.cell ? null : +ds.cell; render(); }
     else if (ds.unit) { selUnit = selUnit === +ds.unit ? null : +ds.unit; render(); }
     else if (ds.cn) changeCn(+ds.cn, +ds.d);
+    else if (ds.tab) { showTab(ds.tab); }
+    else if (ds.expand) { dayOpen = true; render(); }
+    else if (ds.rest) { if (ds.rest === "1") S.rest[today] = true; else delete S.rest[today]; saveState(); render(); }
+    else if (ds.plan) { planEdit = ds.plan; render(); }
+    else if (ds.plandone) { savePlan(ds.plandone); }
+    else if (ds.heat) { selHeat = selHeat === ds.heat ? null : ds.heat; render(); }
   });
+  // SVG 막대 누르기
+  document.addEventListener("click", function (e) {
+    var r = e.target.closest ? e.target.closest("[data-bar]") : null;
+    if (!r) return;
+    var m = +r.getAttribute("data-bar");
+    selBar = selBar === m ? null : m; render();
+  });
+  function savePlan(which) {
+    var inp = document.querySelector('[data-planin="' + which + '"]');
+    if (inp) S.plan[which] = inp.value.trim().slice(0, 60);
+    planEdit = null; saveState(); render();
+  }
   document.addEventListener("change", function (e) {
     var t = e.target;
     if (t && t.classList && t.classList.contains("num-in")) setNum(t);
   });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Enter" && e.target.classList && e.target.classList.contains("num-in")) e.target.blur();
+    if (e.key === "Enter" && e.target.dataset && e.target.dataset.planin) savePlan(e.target.dataset.planin);
   });
 
   // ===== 시간 재기 (앱을 닫았다 열어도 이어서 잰다) =====
@@ -978,7 +1337,8 @@ details.panel > summary span { color: var(--muted); font-weight: 400; font-size:
     if (document.hidden) return;
     if (S.sw) keepAwake();
     var now = dayKey(new Date());
-    if (now !== today) { today = now; showDate(); render(); }
+    if (now !== today) { today = now; dayOpen = false; showDate(); }
+    render();  // 시간대(낮/밤 순서)도 다시 맞춘다
   });
 
   saveState();

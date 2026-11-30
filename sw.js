@@ -1,6 +1,6 @@
 // 오프라인에서도 열리도록 앱 파일을 저장해 둔다.
 // 앱을 고칠 때마다 VERSION을 올리면 폰에 새 버전이 반영된다.
-var VERSION = "v1-1";
+var VERSION = "v2-1";
 var CACHE = "ielts-routine-" + VERSION;
 var FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 
