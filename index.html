@@ -4,42 +4,66 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>IELTS 루틴</title>
-<meta name="theme-color" content="#eceef6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111528" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#e6e6ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b11" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* 레이아웃: night-routine과 같은 한 손 조작용 한 줄 목록. 위에는 진행 상황, 아래에는 타이머 패널이 고정된다. */
+/* 그레이 네온: 회색 바탕 + 흰 카드 + 진한 카드 두 곳(진행, 탭). 네온색은 면에만 쓰고 글자는 진하게.
+   폰이 다크 모드면 같은 색 구성의 다크 네온으로 바뀐다. 글꼴은 Pretendard(저장소에 포함, 오프라인 가능). */
+@font-face {
+  font-family: "Pretendard";
+  src: url("fonts/PretendardVariable.woff2") format("woff2");
+  font-weight: 45 920;
+  font-display: swap;
+}
 :root {
-  --bg: #eceef6;
+  --bg: #e6e6ec;
   --surface: #ffffff;
-  --ink: #1c2340;
-  --muted: #5f6682;
-  --line: #d6d9e8;
-  --accent: #a85a14;
-  --accent-soft: #f7e6d0;
-  --done: #2b7556;
-  --done-soft: #dff1e8;
-  --warn: #a8321c;
-  --font-display: "Gowun Batang", "Noto Serif KR", serif;
-  --font-body: "IBM Plex Sans KR", "Noto Sans KR", sans-serif;
+  --field: #f3f3f7;
+  --ink: #16161f;
+  --muted: #55546a;
+  --line: #d9d9e1;
+  --hero: #16161f;
+  --hero-line: #16161f;
+  --hero-ink: #edecf6;
+  --hero-muted: #a9a8bc;
+  --hero-track: #2c2c3c;
+  --accent: #a594ff;
+  --accent-ink: #5a43db;
+  --accent-soft: #ece8ff;
+  --on-accent: #16161f;
+  --done: #5fe3b3;
+  --done-ink: #187a56;
+  --done-soft: #dcf7ec;
+  --on-done: #16161f;
+  --warn: #b4361c;
+  --font: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #111528;
-    --surface: #1a2040;
-    --ink: #e8eaf5;
-    --muted: #9ba2be;
-    --line: #2d3459;
-    --accent: #f0b46a;
-    --accent-soft: #3b3048;
-    --done: #7ed0a9;
-    --done-soft: #1d3a3a;
+    --bg: #0b0b11;
+    --surface: #15151f;
+    --field: #0b0b11;
+    --ink: #edecf6;
+    --muted: #9a99ae;
+    --line: #262636;
+    --hero: #15151f;
+    --hero-line: #262636;
+    --hero-ink: #edecf6;
+    --hero-muted: #9a99ae;
+    --hero-track: #262636;
+    --accent: #a594ff;
+    --accent-ink: #b7a9ff;
+    --accent-soft: #24213d;
+    --on-accent: #0b0b11;
+    --done: #5fe3b3;
+    --done-ink: #5fe3b3;
+    --done-soft: #15302a;
+    --on-done: #0b0b11;
     --warn: #f08a72;
     color-scheme: dark;
   }
@@ -51,404 +75,276 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-body);
+  font-family: var(--font);
   font-size: 16px;
   line-height: 1.5;
   -webkit-tap-highlight-color: transparent;
+  font-variant-numeric: tabular-nums;
 }
 button, input { font: inherit; color: inherit; }
-button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
 
 .wrap {
   max-width: 520px;
   margin: 0 auto;
-  padding: calc(20px + env(safe-area-inset-top)) 16px calc(210px + env(safe-area-inset-bottom));
+  padding: calc(20px + env(safe-area-inset-top)) 16px calc(230px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
-header { display: flex; flex-direction: column; gap: 4px; }
-.date { color: var(--muted); font-size: 14px; }
-h1 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 28px;
-  line-height: 1.25;
-}
-.basis { color: var(--muted); font-size: 14px; margin: 2px 0 0; }
-.basis b { color: var(--ink); font-weight: 600; }
+header { display: flex; flex-direction: column; gap: 2px; padding: 0 4px; }
+.topline { display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.topline b { color: var(--ink); }
+h1 { margin: 0; font-weight: 800; font-size: 28px; line-height: 1.25; letter-spacing: -0.6px; }
 
-.progress {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  background: var(--bg);
-  padding: calc(8px + env(safe-area-inset-top)) 0 8px;
-  margin-top: calc(-1 * env(safe-area-inset-top));
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+/* 맨 위 진한 카드: 오늘 진행 고리 + 전체 여정 */
+.hero {
+  background: var(--hero); color: var(--hero-ink);
+  border: 1px solid var(--hero-line);
+  border-radius: 28px; padding: 20px;
+  display: flex; align-items: center; gap: 18px;
 }
-.progress-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.progress-count { font-weight: 600; font-variant-numeric: tabular-nums; }
-.progress-count b { font-size: 22px; font-family: var(--font-display); }
-.week { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
-.week b { color: var(--ink); }
-.track { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
-.track i { display: block; height: 100%; width: 0; background: var(--done); transition: width .25s ease; }
+.ring { position: relative; width: 116px; height: 116px; flex: none; }
+.ring svg { display: block; }
+.ring .tr { stroke: var(--hero-track); }
+.ring .arc { stroke: var(--accent); transition: stroke-dasharray .35s ease; }
+.ring-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ring-in .n { font-size: 34px; font-weight: 800; line-height: 1; }
+.ring-in .n span { font-size: 18px; color: var(--hero-muted); }
+.ring-in small { font-size: 11px; color: var(--hero-muted); margin-top: 4px; }
+.hero-r { display: flex; flex-direction: column; gap: 10px; min-width: 0; flex: 1; }
+.hero h1 { font-size: 23px; font-weight: 800; line-height: 1.25; letter-spacing: -0.5px; }
+.mini { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--hero-muted); }
+.mini div { display: flex; align-items: center; gap: 8px; }
+.mini span:first-child { width: 40px; flex: none; }
+.mini .mb { flex: 1; height: 5px; border-radius: 3px; background: var(--hero-track); overflow: hidden; }
+.mini .mb i { display: block; height: 100%; background: var(--done); }
+.mini b { color: var(--hero-ink); font-weight: 600; min-width: 44px; text-align: right; }
+.finish { margin: -4px 4px 0; font-size: 12px; color: var(--muted); }
+.finish b { color: var(--ink); }
 
-.banner {
-  background: var(--done-soft);
-  color: var(--done);
-  border-radius: 12px;
-  padding: 12px 14px;
-  font-weight: 600;
-}
-.banner.info { background: var(--accent-soft); color: var(--accent); }
+.banner { background: var(--done-soft); color: var(--done-ink); border-radius: 16px; padding: 12px 14px; font-weight: 600; }
+.banner.info { background: var(--accent-soft); color: var(--accent-ink); }
 .banner[hidden] { display: none; }
 
-h2 {
-  margin: 10px 0 0;
-  font-family: var(--font-display);
-  font-size: 21px;
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-h2 small { font-family: var(--font-body); font-size: 13px; color: var(--muted); font-weight: 400; }
-h3 {
-  margin: 4px 0 0;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--muted);
-  display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
-}
-h3 b { color: var(--ink); }
-.note { color: var(--muted); font-size: 13px; margin: 0; }
+h2 { margin: 10px 0 0; font-size: 21px; font-weight: 800; display: flex; align-items: baseline; gap: 8px; letter-spacing: -0.3px; }
+h2 small { font-size: 13px; color: var(--muted); font-weight: 500; }
+h3 { margin: 4px 4px 0; font-size: 13px; font-weight: 500; color: var(--muted); display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+h3 b { color: var(--ink); font-weight: 600; }
+.note { color: var(--muted); font-size: 13px; margin: 0 4px; }
 .note.warn { color: var(--warn); font-weight: 600; }
+.note:empty { display: none; }
 
-ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.item { display: flex; flex-direction: column; gap: 0; }
-.row { display: flex; align-items: stretch; gap: 8px; }
-.main {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: 34px 1fr 30px;
-  align-items: center;
-  gap: 10px;
-  text-align: left;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 12px;
-  min-height: 64px;
-  cursor: pointer;
-}
-.item.has-sub .main { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-.num {
-  font-family: var(--font-display);
-  font-size: 17px;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-  line-height: 1.15;
-}
-.body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.name { font-weight: 600; font-size: 17px; overflow-wrap: anywhere; }
-.amt { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
-.hint { color: var(--accent); font-size: 13px; }
-.check {
-  width: 28px; height: 28px; border-radius: 50%;
-  border: 2px solid var(--line);
-  display: grid; place-items: center;
-  color: transparent; font-size: 16px; font-weight: 700;
-}
-.item.done .main { background: var(--done-soft); border-color: transparent; }
-.item.done .check { background: var(--done); border-color: var(--done); color: var(--surface); }
-.item.done .name { text-decoration: line-through; text-decoration-color: var(--muted); }
-.item.done .num { color: var(--done); }
+.blocks { display: flex; flex-direction: column; gap: 26px; }
+.block { display: flex; flex-direction: column; gap: 10px; }
+.bhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 0 4px; }
+.bhead h2 { margin: 0; }
 
-.tbtn {
-  flex: none;
-  width: 68px;
-  border-radius: 14px;
-  border: 1px solid var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 600;
-  font-size: 14px;
-  line-height: 1.25;
-  cursor: pointer;
-  padding: 6px 4px;
+/* 계획 문장 (언제·어디서) */
+.plan {
+  border: 0; background: none; padding: 4px 0; min-height: 32px;
+  font-size: 12px; font-weight: 600; color: var(--muted);
+  text-align: right; cursor: pointer; overflow-wrap: anywhere; max-width: 60%;
 }
+.plan.set { color: var(--accent-ink); font-weight: 700; }
+.plan-edit { display: flex; gap: 6px; width: 100%; }
+.plan-edit input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--accent); background: var(--surface); }
+.plan-edit button { border: 0; background: var(--accent); color: var(--on-accent); border-radius: 12px; padding: 0 14px; font-weight: 700; cursor: pointer; }
 
-/* 아래 칸: 틀린 개수, 걸린 시간 입력 */
-.sub {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-top: 1px dashed var(--line);
-  border-radius: 0 0 14px 14px;
-  padding: 8px 10px 10px 56px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  font-size: 14px;
-  color: var(--muted);
+/* 낮: 새 DAY 카드 */
+.dcard { background: var(--surface); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.dtop { display: flex; align-items: center; gap: 12px; }
+.dtop .dl { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.dday { align-self: flex-start; font-size: 28px; font-weight: 800; line-height: 1.1; letter-spacing: -0.5px; padding: 0 2px; }
+.dcard.done .dday { background: linear-gradient(transparent 58%, var(--done) 58%); }
+.dsub { font-size: 13px; color: var(--muted); }
+.cbtn {
+  width: 48px; height: 48px; flex: none; border-radius: 50%;
+  border: 2px solid var(--line); background: none; cursor: pointer;
+  display: grid; place-items: center; color: transparent;
 }
-.item.has-sub.with-timer .sub { margin-right: 76px; }
-.item.done .sub { background: var(--done-soft); border-color: transparent; border-top-color: var(--line); }
-.sub label { display: flex; align-items: center; gap: 6px; }
-.sub .meta { font-size: 13px; }
+.cbtn svg { width: 22px; height: 22px; }
+.cbtn.on { background: var(--done); border-color: var(--done); color: var(--on-done); }
+.field { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
+.field span { display: flex; align-items: center; gap: 6px; color: var(--ink); }
 .num-in {
-  width: 64px;
-  padding: 6px 8px;
-  border-radius: 9px;
-  border: 1px solid var(--line);
-  background: var(--bg);
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+  width: 56px; height: 40px; padding: 0 6px;
+  border-radius: 11px; border: 1.5px solid var(--line); background: var(--field);
+  text-align: center; font-size: 16px; font-weight: 700; color: var(--ink);
+}
+.restbtn {
+  border: 0; background: var(--accent-soft); color: var(--accent-ink);
+  border-radius: 16px; padding: 12px 14px; font-weight: 700; cursor: pointer; text-align: left;
 }
 
-.days { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; }
-.day { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.day i { width: 100%; max-width: 22px; aspect-ratio: 1; border-radius: 6px; background: var(--line); }
-.day.half i { background: linear-gradient(135deg, var(--done) 50%, var(--line) 50%); }
-.day.on i { background: var(--done); }
-.day.today { color: var(--ink); font-weight: 600; }
-.day.today i { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* 밤: 다음 할 일 카드 + 나머지 목록 */
+.next {
+  background: var(--surface); border: 2px solid var(--accent); border-radius: 22px;
+  padding: 16px; display: flex; flex-direction: column; gap: 12px;
+}
+.next .tag { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.badge { font-size: 11px; font-weight: 700; color: var(--on-accent); background: var(--accent); border-radius: 6px; padding: 3px 7px; }
+.next .ttl { font-size: 18px; font-weight: 700; line-height: 1.35; }
+.next .btns { display: flex; gap: 8px; }
+.pbtn {
+  flex: 2; height: 50px; border: 0; border-radius: 15px;
+  background: var(--accent); color: var(--on-accent);
+  font-size: 15px; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.pbtn svg { width: 15px; height: 15px; fill: currentColor; }
+.obtn { flex: 1; height: 50px; border: 1.5px solid var(--line); border-radius: 15px; background: none; font-size: 15px; font-weight: 700; cursor: pointer; }
+.next .field { border-top: 1px solid var(--line); padding-top: 10px; }
+
+.group { background: var(--surface); border-radius: 22px; padding: 2px 14px; list-style: none; margin: 0; }
+.group:empty { display: none; }
+.wl { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.wl:last-child { border-bottom: 0; }
+.wl .wt { font-size: 13px; font-weight: 700; color: var(--muted); width: 28px; flex: none; }
+.wl .wb { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.wl .wn { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.wl .wa { font-size: 12px; color: var(--muted); }
+.wl.done .wn { text-decoration: line-through; text-decoration-color: var(--muted); color: var(--muted); }
+.ibtn { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 0; background: var(--accent-soft); color: var(--accent-ink); cursor: pointer; display: grid; place-items: center; }
+.ibtn svg { width: 14px; height: 14px; fill: currentColor; }
+
+/* 복습 칩 */
+.revs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0; }
+.revs:empty { display: none; }
+.rchip {
+  width: 100%; min-height: 66px; border: 0; border-radius: 18px;
+  background: var(--surface); cursor: pointer; padding: 8px 4px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+}
+.rchip b { font-size: 17px; font-weight: 800; }
+.rchip span { font-size: 11px; color: var(--muted); }
+.rchip.on { background: var(--done); color: var(--on-done); }
+.rchip.on span { color: var(--on-done); font-weight: 700; }
+.rchip em { font-style: normal; font-size: 10px; color: var(--warn); }
+
+/* 진도 탭의 Unit 편집에 쓰는 줄 (입력칸 포함) */
+ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.item { display: flex; flex-direction: column; background: var(--field); border-radius: 16px; overflow: hidden; }
+.row { display: flex; align-items: stretch; gap: 6px; }
+.main {
+  flex: 1; min-width: 0; display: grid; grid-template-columns: 30px 1fr 30px; align-items: center; gap: 10px;
+  text-align: left; background: none; border: 0; padding: 12px; min-height: 60px; cursor: pointer;
+}
+.num { font-size: 14px; font-weight: 700; color: var(--muted); text-align: center; line-height: 1.15; }
+.body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.name { font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
+.amt { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.hint { color: var(--accent-ink); font-size: 12px; }
+.check { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; color: transparent; font-size: 15px; font-weight: 800; }
+.item.done .check { background: var(--done); border-color: var(--done); color: var(--on-done); }
+.item.done .name { text-decoration: line-through; text-decoration-color: var(--muted); }
+.tbtn { flex: none; width: 58px; margin: 8px 8px 8px 0; border-radius: 12px; border: 0; background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; font-size: 13px; line-height: 1.25; cursor: pointer; }
+.sub { padding: 0 12px 12px 52px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.sub label { display: flex; align-items: center; gap: 6px; }
 
 /* 전체 진도 */
-details.panel {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 0 12px;
-}
-details.panel > summary {
-  list-style: none;
-  cursor: pointer;
-  padding: 14px 2px;
-  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
-  font-weight: 600;
-}
-details.panel > summary::-webkit-details-marker { display: none; }
-details.panel > summary::after { content: "펼치기 ▾"; font-size: 13px; color: var(--muted); font-weight: 400; }
-details.panel[open] > summary::after { content: "접기 ▴"; }
-details.panel > summary span { color: var(--muted); font-weight: 400; font-size: 14px; font-variant-numeric: tabular-nums; }
-.panel-in { display: flex; flex-direction: column; gap: 12px; padding-bottom: 14px; }
-
+.card { background: var(--surface); border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .grid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; }
 .cell {
-  border: 1px solid var(--line);
-  background: var(--bg);
-  border-radius: 8px;
-  padding: 4px 0 5px;
+  border: 0; background: var(--field); border-radius: 8px; padding: 5px 0 6px;
   display: flex; flex-direction: column; align-items: center; gap: 3px;
-  font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted);
-  cursor: pointer;
+  font-size: 12px; color: var(--muted); cursor: pointer;
 }
 .cell .rv { display: flex; gap: 2px; }
 .cell .rv span { width: 4px; height: 4px; border-radius: 2px; background: var(--line); }
-.cell .rv span.on { background: var(--done); }
-.cell.learned { background: var(--done-soft); color: var(--ink); border-color: transparent; }
-.cell.all { background: var(--done); color: var(--surface); }
-.cell.all .rv span.on { background: var(--surface); }
+.cell .rv span.on { background: var(--done-ink); }
+.cell.learned { background: var(--done-soft); color: var(--ink); }
+.cell.all { background: var(--done); color: var(--on-done); font-weight: 700; }
+.cell.all .rv span.on { background: var(--on-done); }
 .cell.now { outline: 2px solid var(--accent); outline-offset: 1px; }
-.cell.sel { border-color: var(--accent); border-width: 2px; }
+.cell.sel { box-shadow: inset 0 0 0 2px var(--accent-ink); }
 
-.editor {
-  border-top: 1px dashed var(--line);
-  padding-top: 12px;
-  display: flex; flex-direction: column; gap: 10px;
-}
+.editor { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
 .editor-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.editor-head b { font-family: var(--font-display); font-size: 18px; }
+.editor-head b { font-size: 18px; font-weight: 800; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-.chip {
-  border: 1px solid var(--line);
-  background: var(--bg);
-  border-radius: 999px;
-  padding: 6px 12px;
-  font-size: 14px;
-  cursor: pointer;
-}
-.chip.on { background: var(--done-soft); border-color: var(--done); color: var(--done); font-weight: 600; }
-.stepper { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
-.sbtn {
-  width: 36px; height: 32px; flex: none;
-  border-radius: 9px;
-  border: 1px solid var(--line);
-  background: var(--bg);
-  cursor: pointer;
-  font-size: 16px;
-  line-height: 1;
-}
+.chip { border: 0; background: var(--field); border-radius: 999px; padding: 8px 14px; font-size: 14px; cursor: pointer; }
+.chip.on { background: var(--done); color: var(--on-done); font-weight: 700; }
+.stepper { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
+.sbtn { width: 40px; height: 36px; flex: none; border-radius: 10px; border: 0; background: var(--field); cursor: pointer; font-size: 17px; line-height: 1; }
 .sbtn:disabled { opacity: .35; cursor: default; }
 
-.units { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.unit {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 30px 1fr auto;
-  gap: 8px;
-  align-items: baseline;
-  text-align: left;
-  border: 1px solid transparent;
-  background: none;
-  border-radius: 10px;
-  padding: 8px 6px;
-  cursor: pointer;
-}
-.unit .un { font-family: var(--font-display); color: var(--muted); text-align: center; }
+.units { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.unit { width: 100%; display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: baseline; text-align: left; border: 0; background: none; border-radius: 12px; padding: 9px 6px; cursor: pointer; }
+.unit .un { font-weight: 700; color: var(--muted); text-align: center; }
 .unit .ut { overflow-wrap: anywhere; }
-.unit .us { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.unit.part { cursor: default; padding: 10px 6px 2px; font-size: 13px; color: var(--muted); font-weight: 600; display: block; }
-.unit.fin .ut { color: var(--done); }
-.unit.now { border-color: var(--accent); }
+.unit .us { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.unit.part { cursor: default; padding: 10px 6px 2px; font-size: 12px; color: var(--muted); font-weight: 700; display: block; }
+.unit.fin .ut { color: var(--done-ink); }
+.unit.now { box-shadow: inset 0 0 0 2px var(--accent); }
 .unit.sel { background: var(--accent-soft); }
 
 .backup { display: flex; gap: 8px; flex-wrap: wrap; }
-.bbtn {
-  flex: 1 1 140px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  border-radius: 12px;
-  padding: 12px 10px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.bbtn.armed { border-color: var(--warn); color: var(--warn); }
+.bbtn { flex: 1 1 140px; border: 0; background: var(--surface); border-radius: 16px; padding: 14px 10px; font-weight: 700; cursor: pointer; }
+.bbtn.armed { background: var(--accent); color: var(--on-accent); }
 .bbtn[hidden] { display: none; }
 
+/* 시간 재기 패널: 탭 막대 바로 위 */
 .timer {
-  position: fixed;
-  left: 0; right: 0; bottom: calc(58px + env(safe-area-inset-bottom));
-  z-index: 10;
-  background: var(--surface);
-  border-top: 1px solid var(--line);
-  padding: 14px 16px 14px;
-  box-shadow: 0 -6px 20px rgba(0,0,0,.08);
+  position: fixed; left: 12px; right: 12px; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 10;
+  max-width: 496px; margin: 0 auto;
+  background: var(--surface); border: 2px solid var(--accent); border-radius: 24px;
+  padding: 14px 16px; box-shadow: 0 10px 30px rgba(22,22,31,.18);
 }
 .timer[hidden] { display: none; }
-.timer-in { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.timer-in { display: flex; flex-direction: column; gap: 10px; }
 .timer-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.timer-name { font-size: 14px; color: var(--muted); }
-.timer-phase { font-weight: 600; font-size: 17px; }
-.timer-sec {
-  font-family: var(--font-display);
-  font-size: 48px; line-height: 1;
-  font-variant-numeric: tabular-nums;
-  color: var(--accent);
-  text-align: right;
-}
+.timer-name { font-size: 13px; color: var(--muted); }
+.timer-phase { font-weight: 700; font-size: 16px; }
+.timer-sec { font-size: 46px; font-weight: 800; line-height: 1; letter-spacing: -1px; text-align: right; }
 .timer-sec.over { color: var(--warn); }
 .timer-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .timer-bar i { display: block; height: 100%; width: 0; background: var(--accent); }
 .timer-btns { display: flex; gap: 8px; }
-.timer-btns button {
-  flex: 1;
-  border: 1px solid var(--line);
-  background: var(--bg);
-  border-radius: 12px;
-  padding: 12px 16px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.timer-btns .go { background: var(--done); border-color: var(--done); color: var(--surface); flex: 2; }
+.timer-btns button { flex: 1; height: 50px; border: 1.5px solid var(--line); background: none; border-radius: 15px; font-weight: 700; cursor: pointer; }
+.timer-btns .go { background: var(--done); border-color: var(--done); color: var(--on-done); flex: 2; }
 
-/* ===== 탭 ===== */
-.tab { display: flex; flex-direction: column; gap: 16px; }
+/* 탭: 떠 있는 진한 막대 */
+.tab { display: flex; flex-direction: column; gap: 14px; }
 .tab[hidden] { display: none; }
 .tabbar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 11;
-  display: flex;
-  background: var(--surface);
-  border-top: 1px solid var(--line);
-  padding-bottom: env(safe-area-inset-bottom);
+  position: fixed; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 11;
+  max-width: 488px; margin: 0 auto; height: 64px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--hero); border: 1px solid var(--hero-line); border-radius: 22px; padding: 0 6px;
+  box-shadow: 0 8px 24px rgba(22,22,31,.18);
 }
 .tabbar button {
-  flex: 1; height: 58px;
   border: 0; background: none; cursor: pointer;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-  font-size: 13px; color: var(--muted);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  font-size: 12px; color: var(--hero-muted);
 }
-.tabbar .ti { font-size: 16px; line-height: 1; }
-.tabbar button.on { color: var(--accent); font-weight: 600; }
-
-.blocks { display: flex; flex-direction: column; gap: 22px; }
-.block { display: flex; flex-direction: column; gap: 10px; }
-.block h2 { margin-top: 0; }
-
-/* 계획 문장 (언제·어디서) */
-.plan {
-  align-self: flex-start;
-  max-width: 100%;
-  border: 1px dashed var(--line);
-  background: none;
-  border-radius: 10px;
-  padding: 6px 10px;
-  font-size: 14px; color: var(--muted);
-  text-align: left; cursor: pointer;
-  overflow-wrap: anywhere;
-}
-.plan.set { border-style: solid; border-color: var(--accent); color: var(--ink); background: var(--accent-soft); }
-.plan.set b { color: var(--accent); font-weight: 600; }
-.plan-edit { display: flex; gap: 6px; }
-.plan-edit input {
-  flex: 1; min-width: 0;
-  padding: 8px 10px; border-radius: 10px;
-  border: 1px solid var(--accent); background: var(--surface);
-}
-.plan-edit button { border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 0 12px; cursor: pointer; }
-
-/* 전체 여정 */
-.journey {
-  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
-  padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
-}
-.jrow { display: flex; flex-direction: column; gap: 4px; }
-.jtop { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; }
-.jtop b { font-family: var(--font-display); font-size: 18px; }
-.jtop span { color: var(--muted); font-variant-numeric: tabular-nums; }
-.jbar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
-.jbar i { display: block; height: 100%; background: var(--done); border-radius: 4px; }
-.jnote { font-size: 13px; color: var(--muted); }
-.jnote b { color: var(--ink); font-weight: 600; }
-
-.item.mini .main { min-height: 52px; padding: 8px 12px; }
-.restbtn {
-  border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent);
-  border-radius: 12px; padding: 10px 12px; font-weight: 600; cursor: pointer; text-align: left;
-}
-
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.tabbar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.tabbar button.on { color: var(--accent); font-weight: 700; }
 
 /* 차트 */
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .chart .gl { stroke: var(--line); stroke-width: 1; }
-.chart .ax { fill: var(--muted); font-size: 10px; font-family: var(--font-body); }
+.chart .ax { fill: var(--muted); font-size: 10px; font-family: var(--font); }
 .chart .bar { fill: var(--done); }
 .chart .bar.sel { fill: var(--accent); }
 .chart .hit { fill: transparent; cursor: pointer; }
-.chart .avg { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 3; }
-.chart .avgt { fill: var(--accent); font-size: 10px; font-weight: 600; }
+.chart .avg { stroke: var(--accent-ink); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.chart .avgt { fill: var(--accent-ink); font-size: 10px; font-weight: 700; }
 .trow { display: grid; grid-template-columns: 34px 1fr 92px; gap: 8px; align-items: center; font-size: 13px; padding: 4px 0; }
-.trow .tu { color: var(--muted); font-family: var(--font-display); }
-.trow .tv { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.trow .tu { color: var(--muted); font-weight: 700; }
+.trow .tv { text-align: right; color: var(--muted); }
 .trow .tv b { color: var(--ink); }
 .ttrack { position: relative; height: 14px; }
-.ttrack i { position: absolute; left: 0; top: 2px; height: 10px; border-radius: 0 4px 4px 0; background: var(--done); }
+.ttrack i { position: absolute; left: 0; top: 2px; height: 10px; border-radius: 0 5px 5px 0; background: var(--done); }
 .ttrack i.over { background: var(--warn); }
 .ttrack s { position: absolute; top: -2px; width: 2px; height: 18px; background: var(--ink); opacity: .55; }
 
 /* 기록: 타일과 달력 */
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; }
-.tile b { font-family: var(--font-display); font-size: 28px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile { background: var(--surface); border-radius: 20px; padding: 14px 12px; display: flex; flex-direction: column; gap: 2px; }
+.tile b { font-size: 30px; font-weight: 800; line-height: 1.1; }
 .tile span { font-size: 12px; color: var(--muted); }
 .heat { display: grid; grid-template-columns: 18px 1fr; gap: 4px; font-size: 10px; color: var(--muted); }
 .heat .months { grid-column: 2; display: grid; gap: 3px; height: 14px; }
@@ -456,21 +352,60 @@ details.panel > summary span { color: var(--muted); font-weight: 400; font-size:
 .heat .wd { display: grid; grid-template-rows: repeat(7, 1fr); gap: 3px; }
 .heat .wd span { display: flex; align-items: center; }
 .heat .cells { display: grid; grid-template-rows: repeat(7, auto); grid-auto-flow: column; gap: 3px; }
-.hc { aspect-ratio: 1; border-radius: 3px; background: var(--line); border: 0; padding: 0; cursor: pointer; min-width: 0; }
-.hc.l1, .heat-legend .l1 { background: color-mix(in srgb, var(--done) 30%, var(--line)); }
-.hc.l2, .heat-legend .l2 { background: color-mix(in srgb, var(--done) 55%, var(--line)); }
-.hc.l3, .heat-legend .l3 { background: color-mix(in srgb, var(--done) 78%, var(--line)); }
-.hc.l4, .heat-legend .l4 { background: var(--done); }
+.hc { aspect-ratio: 1; border-radius: 4px; background: var(--field); border: 0; padding: 0; cursor: pointer; min-width: 0; }
+.hc.l1, .heat-legend .l1 { background: color-mix(in srgb, var(--done) 30%, var(--field)); }
+.hc.l2, .heat-legend .l2 { background: color-mix(in srgb, var(--done) 55%, var(--field)); }
+.hc.l3, .heat-legend .l3 { background: color-mix(in srgb, var(--done) 80%, var(--field)); }
+.hc.l4, .heat-legend .l4 { background: var(--done-ink); }
 .hc.full { box-shadow: inset 0 0 0 2px var(--accent); }
 .hc.future { background: transparent; box-shadow: inset 0 0 0 1px var(--line); cursor: default; }
-.hc.today { outline: 2px solid var(--accent); outline-offset: 1px; }
+.hc.today { outline: 2px solid var(--accent-ink); outline-offset: 1px; }
 .hc.sel { outline: 2px solid var(--ink); outline-offset: 1px; }
 .heat-legend { display: flex; align-items: center; gap: 3px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
 .heat-legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
-.heat-legend i.full { background: var(--line); box-shadow: inset 0 0 0 2px var(--accent); margin-left: 4px; }
+.heat-legend i.full { background: var(--field); box-shadow: inset 0 0 0 2px var(--accent); margin-left: 4px; }
+
+
+/* 미니 타이머 패널의 위쪽 줄은 누르면 크게 보기 */
+.timer-row { width: 100%; border: 0; background: none; padding: 0; text-align: left; cursor: pointer; }
+.timer-row > span:first-child { display: flex; flex-direction: column; }
+
+/* 시간 재기 화면 */
+.tview { position: fixed; inset: 0; z-index: 20; background: var(--bg); overflow-y: auto; }
+.tview[hidden] { display: none; }
+.tv-in { max-width: 520px; min-height: 100%; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.tv-top { align-self: stretch; display: flex; justify-content: space-between; align-items: center; }
+.tv-back { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--surface); display: grid; place-items: center; cursor: pointer; }
+.tv-back svg { width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.tv-tag { font-size: 13px; font-weight: 700; background: var(--surface); border-radius: 16px; padding: 8px 14px; }
+.tv-head { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; margin-top: 4px; }
+.tv-head h1 { font-size: 23px; }
+.tv-head span { font-size: 14px; color: var(--muted); }
+.tv-ring { position: relative; width: min(320px, 82vw); aspect-ratio: 1; margin-top: 6px; }
+.tv-ring svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.tv-tr { stroke: var(--line); }
+.tv-wave { stroke: var(--accent); }
+.tview.over .tv-wave { stroke: var(--warn); }
+.tv-c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.tv-sec { font-size: clamp(56px, 19vw, 78px); font-weight: 800; letter-spacing: -2px; line-height: 1; }
+.tv-c b { font-size: 15px; font-weight: 700; color: var(--muted); }
+.tview.over .tv-c b { color: var(--warn); }
+.tv-btns { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+.tv-btns button { border: 0; cursor: pointer; display: grid; place-items: center; }
+.tv-btns svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.tv-x { width: 72px; height: 72px; border-radius: 50%; background: var(--surface); color: var(--ink); }
+.tv-p { width: 104px; height: 88px; border-radius: 30px; background: var(--accent); color: var(--on-accent); }
+.tv-p svg { fill: currentColor; stroke: none; width: 30px; height: 30px; }
+.tv-d { height: 72px; border-radius: 22px 36px 36px 22px; background: var(--hero); color: var(--hero-ink); border: 1px solid var(--hero-line) !important; padding: 0 20px; font-size: 16px; font-weight: 700; display: flex !important; align-items: center; gap: 6px; }
+.tv-d svg { width: 20px; height: 20px; stroke-width: 3; }
+.tv-next { align-self: stretch; margin-top: auto; background: var(--surface); border-radius: 22px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; }
+.tv-next:empty { display: none; }
+.tv-next .wt { width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-ink); display: grid; place-items: center; font-size: 13px; flex: none; }
+.tv-next small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+.tv-next em { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 500; color: var(--muted); text-align: right; }
 
 @media (prefers-reduced-motion: reduce) {
-  .track i { transition: none; }
+  .ring .arc { transition: none; }
 }
 </style>
 </head>
@@ -479,47 +414,57 @@ details.panel > summary span { color: var(--muted); font-weight: 400; font-size:
 
 <!-- ===== 오늘 ===== -->
 <section class="tab" id="tab-today">
-  <header>
-    <div class="date" id="date"></div>
-    <h1>IELTS 하루 루틴</h1>
+  <header class="topline">
+    <span id="date"></span>
+    <span>공부한 날 <b id="cumN">0</b> · 이번 주 <b id="weekN">0</b></span>
   </header>
 
-  <div class="progress">
-    <div class="progress-row">
-      <div class="progress-count"><b id="doneN">0</b> / <span id="totalN">0</span> 오늘 완료</div>
-      <div class="week">공부한 날 <b id="cumN">0</b>일 · 이번 주 <b id="weekN">0</b>일</div>
+  <div class="hero">
+    <div class="ring">
+      <svg width="116" height="116" viewBox="0 0 116 116" role="img" id="ringSvg" aria-label="오늘 진행">
+        <circle class="tr" cx="58" cy="58" r="48" fill="none" stroke-width="12"></circle>
+        <circle class="arc" id="ringArc" cx="58" cy="58" r="48" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 302" transform="rotate(-90 58 58)"></circle>
+      </svg>
+      <div class="ring-in"><span class="n"><b id="doneN">0</b><span>/<span id="totalN">0</span></span></span><small>오늘</small></div>
     </div>
-    <div class="track"><i id="bar"></i></div>
+    <div class="hero-r">
+      <h1 id="heroTitle">오늘 할 일</h1>
+      <div class="mini" id="mini"></div>
+    </div>
   </div>
+  <p class="finish" id="finish"></p>
 
   <div class="banner info" id="preBanner" hidden></div>
   <div class="banner info" id="backBanner" hidden></div>
-  <div class="banner" id="banner" hidden>오늘 할 일을 마쳤습니다.</div>
-
-  <div class="journey" id="journey"></div>
+  <div class="banner" id="banner" hidden>오늘 할 일을 모두 마쳤습니다. 내일 이어서 하면 됩니다.</div>
 
   <div class="blocks">
     <div class="block" id="dayBlock">
-      <h2>낮 <small>새 단어</small></h2>
-      <button type="button" class="plan" data-plan="day" id="planDay"></button>
-      <ol class="list" id="g-new"></ol>
-      <p class="note" id="newNote">단어 50개를 외우고 기본 테스트까지 본 뒤 누르세요. 못 한 날은 다음 날 같은 DAY가 다시 나옵니다.</p>
+      <div class="bhead">
+        <h2>낮 <small>새 단어</small></h2>
+        <button type="button" class="plan" data-plan="day" id="planDay"></button>
+      </div>
+      <div id="g-new"></div>
+      <p class="note" id="newNote"></p>
     </div>
 
     <div class="block" id="nightBlock">
-      <h2>밤 <small>라이팅 + 단어 복습</small></h2>
-      <button type="button" class="plan" data-plan="night" id="planNight"></button>
+      <div class="bhead">
+        <h2>밤 <small>라이팅 + 복습</small></h2>
+        <button type="button" class="plan" data-plan="night" id="planNight"></button>
+      </div>
       <h3 id="wHead"></h3>
-      <ol class="list" id="g-write"></ol>
+      <div id="g-next"></div>
+      <ul class="group" id="g-write"></ul>
       <p class="note" id="wNote"></p>
 
       <h3>단어 복습 <span id="revSub"></span></h3>
-      <ol class="list" id="g-rev"></ol>
+      <ul class="revs" id="g-rev"></ul>
       <p class="note" id="revNote"></p>
 
       <div id="lateWrap" hidden>
-        <h3>밀린 복습 · 오늘 몫 <span id="lateSub"></span></h3>
-        <ol class="list" id="g-late"></ol>
+        <h3>밀린 복습 · 오늘 몫 <b id="lateSub"></b></h3>
+        <ul class="revs" id="g-late"></ul>
         <p class="note" id="lateNote"></p>
       </div>
     </div>
@@ -588,25 +533,53 @@ details.panel > summary span { color: var(--muted); font-weight: 400; font-size:
 
 <div class="timer" id="timer" hidden aria-live="polite">
   <div class="timer-in">
-    <div class="timer-row">
-      <div>
-        <div class="timer-name" id="tName"></div>
-        <div class="timer-phase" id="tPhase"></div>
-      </div>
-      <div class="timer-sec" id="tSec">0:00</div>
-    </div>
+    <button type="button" class="timer-row" id="tOpen" aria-label="시간 재기 화면 크게 보기">
+      <span>
+        <span class="timer-name" id="tName"></span>
+        <span class="timer-phase" id="tPhase"></span>
+      </span>
+      <span class="timer-sec" id="tSec">0:00</span>
+    </button>
     <div class="timer-bar"><i id="tBar"></i></div>
     <div class="timer-btns">
       <button type="button" id="tCancel">취소</button>
-      <button type="button" class="go" id="tDone">끝 · 시간 기록</button>
+      <button type="button" id="tPause">일시정지</button>
+      <button type="button" class="go" id="tDone">끝 · 기록</button>
     </div>
   </div>
 </div>
 
+<!-- 시간 재기 화면 (GitHub의 Material 3 Expressive 타이머 앱에서 가져온 물결 고리) -->
+<div class="tview" id="tview" hidden role="dialog" aria-modal="true" aria-labelledby="tvTitle">
+  <div class="tv-in">
+    <div class="tv-top">
+      <button type="button" class="tv-back" id="tvMin" aria-label="작게 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+      <span class="tv-tag" id="tvTag"></span>
+    </div>
+    <div class="tv-head">
+      <h1 id="tvTitle"></h1>
+      <span id="tvSub"></span>
+    </div>
+    <div class="tv-ring">
+      <svg viewBox="0 0 320 320" aria-hidden="true">
+        <circle class="tv-tr" cx="160" cy="160" r="128" fill="none" stroke-width="10"></circle>
+        <path class="tv-wave" id="tvWave" d="M160,32" fill="none" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+      <div class="tv-c"><span class="tv-sec" id="tvSec">0:00</span><b id="tvLeft"></b></div>
+    </div>
+    <div class="tv-btns">
+      <button type="button" class="tv-x" id="tvCancel" aria-label="취소 (기록 안 함)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+      <button type="button" class="tv-p" id="tvPause" aria-label="일시정지"></button>
+      <button type="button" class="tv-d" id="tvDone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>끝 · 기록</button>
+    </div>
+    <div class="tv-next" id="tvNext"></div>
+  </div>
+</div>
+
 <nav class="tabbar" aria-label="화면">
-  <button type="button" data-tab="today" class="on"><span class="ti">●</span>오늘</button>
-  <button type="button" data-tab="prog"><span class="ti">▦</span>진도</button>
-  <button type="button" data-tab="log"><span class="ti">▤</span>기록</button>
+  <button type="button" data-tab="today" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg>오늘</button>
+  <button type="button" data-tab="prog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"></rect><rect x="13" y="4" width="7" height="7" rx="2"></rect><rect x="4" y="13" width="7" height="7" rx="2"></rect><rect x="13" y="13" width="7" height="7" rx="2"></rect></svg>진도</button>
+  <button type="button" data-tab="log"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg>기록</button>
 </nav>
 
 <script>
@@ -752,20 +725,6 @@ details.panel > summary span { color: var(--muted); font-weight: 400; font-size:
     return h;
   }
 
-  function revRow(r, showDate) {
-    var done = revDone(r.m, r.k), at = vd(r.m)["r" + r.k];
-    var notLearned = !vd(r.m).learn;
-    return '<li class="item' + (done ? " done" : "") + '"><div class="row">' +
-      '<button type="button" class="main" data-rev="' + r.m + "-" + r.k + '" aria-pressed="' + done + '">' +
-      '<span class="num">' + r.k + "일<br>후</span>" +
-      '<span class="body"><span class="name">DAY ' + dd(r.m) + ' 복습</span><span class="amt">' + TOPICS[r.m - 1] +
-      (typeof vd(r.m).wrong === "number" ? " · 처음 틀린 " + vd(r.m).wrong + "개" : "") + "</span>" +
-      (notLearned ? '<span class="hint">아직 학습 완료 표시가 없는 DAY입니다</span>' : "") +
-      (showDate && done && at !== today ? '<span class="hint">' + fmtDate(at) + " 함</span>" : "") +
-      "</span>" +
-      '<span class="check" aria-hidden="true">✓</span></button></div></li>';
-  }
-
   function wRow(it) {
     var w = wd(it.key), done = !!w.done, u = it.u;
     var amt = it.isD ? "D 실전 · " + targetText(u) : "C 연습";
@@ -782,6 +741,54 @@ details.panel > summary span { color: var(--muted); font-weight: 400; font-size:
       '<button type="button" class="tbtn" data-timer="' + it.key + '" aria-label="' + it.tag + ' 시간 재기">시간<br>재기</button></div>' +
       '<div class="sub"><label>걸린 시간 <input class="num-in" type="number" inputmode="numeric" min="0" max="600" data-min="' + it.key + '" value="' + (typeof w.min === "number" ? w.min : "") + '" aria-label="' + it.tag + ' 걸린 시간(분)"></label>분' +
       (meta ? '<span class="meta">· ' + meta + "</span>" : "") + "</div></li>";
+  }
+
+
+  // ----- 오늘 화면용 (그레이 네온) -----
+  var ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>';
+  var ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg>';
+
+  function newCard(n) {
+    if (n > NDAY) return '<div class="dcard done"><div class="dtop"><div class="dl"><span class="dday">66 DAY 끝</span><span class="dsub">밤 복습은 계속 나옵니다</span></div></div></div>';
+    var v = vd(n), done = !!v.learn;
+    return '<div class="dcard' + (done ? " done" : "") + '"><div class="dtop"><div class="dl">' +
+      '<span class="dday">DAY ' + dd(n) + '</span><span class="dsub">' + TOPICS[n - 1] + " · " + words(n) + "개" +
+      (done ? " · " + (v.learn === today ? "끝냄" : fmtDate(v.learn) + " 끝냄") : " · 기본 테스트까지") + "</span></div>" +
+      '<button type="button" class="cbtn' + (done ? " on" : "") + '" data-learn="' + n + '" aria-pressed="' + done + '" aria-label="DAY ' + dd(n) + (done ? " 완료 취소" : " 완료 표시") + '">' + ICON_CHECK + "</button></div>" +
+      '<label class="field">기본 테스트 틀린 개수<span><input class="num-in" type="number" inputmode="numeric" min="0" max="' + words(n) + '" data-wrong="' + n + '" value="' + (typeof v.wrong === "number" ? v.wrong : "") + '" aria-label="DAY ' + dd(n) + ' 틀린 개수"> / ' + words(n) + "</span></label></div>";
+  }
+
+  function revChip(r, late) {
+    var done = revDone(r.m, r.k), at = vd(r.m)["r" + r.k];
+    var sub = r.k + "일 후" + (done ? " ✓" : "");
+    if (late && done && at !== today) sub = fmtDate(at) + " ✓";
+    var title = "DAY " + dd(r.m) + " " + r.k + "일 후 복습 · " + TOPICS[r.m - 1] + (typeof vd(r.m).wrong === "number" ? " · 처음 틀린 " + vd(r.m).wrong + "개" : "");
+    return '<li><button type="button" class="rchip' + (done ? " on" : "") + '" data-rev="' + r.m + "-" + r.k + '" aria-pressed="' + done + '" title="' + title + '" aria-label="' + title + '">' +
+      "<b>DAY " + dd(r.m) + "</b><span>" + sub + "</span>" + (!vd(r.m).learn ? "<em>학습 표시 없음</em>" : "") + "</button></li>";
+  }
+
+  function wAmt(it) {
+    var u = it.u, w = wd(it.key);
+    var a = it.isD ? "D 실전 · " + targetText(u) : "C 연습";
+    if (typeof w.min === "number") a += " · " + w.min + "분";
+    if (it.isD && u.dMin && typeof w.min === "number") a += w.min <= u.dMin * (u.per ? 2 : 1) ? " (목표 안)" : " (목표보다 " + (w.min - u.dMin * (u.per ? 2 : 1)) + "분 더)";
+    return a;
+  }
+
+  function wNext(it) {
+    var w = wd(it.key);
+    return '<div class="next"><div class="tag"><span class="badge">다음</span><span>Unit ' + it.u.n + " · " + it.tag + (it.u.draft ? " · 뼈대 단계" : "") + "</span></div>" +
+      '<span class="ttl">' + it.label + '</span><span class="dsub">' + wAmt(it) + "</span>" +
+      '<div class="btns"><button type="button" class="pbtn" data-timer="' + it.key + '">' + ICON_PLAY + "시간 재며 시작</button>" +
+      '<button type="button" class="obtn" data-w="' + it.key + '">완료</button></div>' +
+      '<label class="field">걸린 시간 (직접 적기)<span><input class="num-in" type="number" inputmode="numeric" min="0" max="600" data-min="' + it.key + '" value="' + (typeof w.min === "number" ? w.min : "") + '" aria-label="' + it.tag + ' 걸린 시간(분)"> 분</span></label></div>';
+  }
+
+  function wLine(it) {
+    var done = !!wd(it.key).done;
+    return '<li class="wl' + (done ? " done" : "") + '"><span class="wt">' + it.tag + '</span><span class="wb"><span class="wn">' + it.label + '</span><span class="wa">' + wAmt(it) + "</span></span>" +
+      (done ? "" : '<button type="button" class="ibtn" data-timer="' + it.key + '" aria-label="' + it.tag + ' 시간 재기">' + ICON_PLAY + "</button>") +
+      '<button type="button" class="cbtn' + (done ? " on" : "") + '" data-w="' + it.key + '" aria-pressed="' + done + '" aria-label="' + it.tag + (done ? " 완료 취소" : " 완료 표시") + '">' + ICON_CHECK + "</button></li>";
   }
 
   // ===== 화면 그리기 =====
@@ -846,7 +853,8 @@ details.panel > summary span { color: var(--muted); font-weight: 400; font-size:
       el = $(which === "day" ? "planDay" : "planNight");
     }
     el.className = "plan" + (t ? " set" : "");
-    el.innerHTML = t ? "<b>계획</b> " + esc(t) + " → " + (which === "day" ? "새 단어" : "라이팅 · 복습") : "＋ 언제·어디서 할지 적기 (예: 점심 먹고 나서)";
+    el.innerHTML = t ? esc(t) : "＋ 언제·어디서 할지";
+    el.setAttribute("aria-label", t ? "계획 고치기: " + t : "언제·어디서 할지 계획 적기");
   }
 
   function render() {
@@ -870,17 +878,13 @@ details.panel > summary span { color: var(--muted); font-weight: 400; font-size:
       bb.hidden = false;
     } else bb.hidden = true;
 
-    // 전체 여정
+    // 전체 여정 (진한 카드 안의 작은 막대 두 줄 + 아래 예상 끝나는 날)
     var fi = finishInfo(), allIt = allItems(), wDone = allIt.filter(isDoneW).length;
-    var fin = UNITS.filter(unitFinished).length;
-    var jv = '<div class="jrow"><div class="jtop"><b>단어</b><span>DAY ' + fi.learned + " / 66 · " + Math.round(fi.learned / NDAY * 100) + '%</span></div>' +
-      '<div class="jbar"><i style="width:' + (fi.learned / NDAY * 100) + '%"></i></div>' +
-      '<div class="jnote">' + (fi.remain === 0 ? "<b>66 DAY 끝</b>" :
-        "하루 1 DAY면 <b>" + mdw(fi.plan) + "</b>에 끝" + (fi.pace ? " · 지금 속도(하루 " + (Math.round(fi.pace.rate * 10) / 10) + " DAY)면 <b>" + mdw(fi.pace.date) + "</b>" : "")) + "</div></div>";
-    jv += '<div class="jrow"><div class="jtop"><b>라이팅</b><span>' + (cu ? "Unit " + cu.n + " / 16" : "16 Unit 끝") + " · 항목 " + wDone + " / " + allIt.length + '</span></div>' +
-      '<div class="jbar"><i style="width:' + (wDone / allIt.length * 100) + '%"></i></div>' +
-      '<div class="jnote">끝낸 Unit <b>' + fin + "</b>개" + (cu ? " · 지금 Unit에 " + itemsOf(cu).filter(function (x) { return !isDoneW(x); }).length + "개 남음" : "") + "</div></div>";
-    $("journey").innerHTML = jv;
+    $("mini").innerHTML =
+      '<div><span>단어</span><span class="mb"><i style="width:' + (fi.learned / NDAY * 100) + '%"></i></span><b>' + fi.learned + "/66</b></div>" +
+      '<div><span>라이팅</span><span class="mb"><i style="width:' + (wDone / allIt.length * 100) + '%"></i></span><b>' + (cu ? "U" + cu.n + "/16" : "끝") + "</b></div>";
+    $("finish").innerHTML = fi.remain === 0 ? "<b>66 DAY 끝</b> · 라이팅 항목 " + wDone + "/" + allIt.length :
+      "하루 1 DAY면 <b>" + mdw(fi.plan) + "</b>에 66 DAY 끝" + (fi.pace ? " · 지금 속도면 " + mdw(fi.pace.date) : "") + " · 라이팅 항목 " + wDone + "/" + allIt.length;
 
     // 낮/밤 순서: 저녁 6시부터는 밤이 위로
     $("dayBlock").style.order = nightFirst() ? 2 : 1;
@@ -890,36 +894,32 @@ details.panel > summary span { color: var(--muted); font-weight: 400; font-size:
     // 낮: 새 DAY
     var late = lateSorted(nn), ldt = lateDoneToday(nn);
     if (isRest() && !(n <= NDAY && vd(n).learn === today)) {
-      $("g-new").innerHTML = '<li class="item mini done"><div class="row"><div class="main" style="cursor:default"><span class="num">쉼</span><span class="body"><span class="name">오늘은 복습만 하는 날</span><span class="amt">DAY ' + dd(Math.min(n, NDAY)) + "는 내일 합니다</span></span><span class=\"check\">✓</span></div></div></li>" +
-        '<li><button type="button" class="restbtn" data-rest="0">되돌리기 — 오늘도 새 DAY 하기</button></li>';
+      $("g-new").innerHTML = '<div class="dcard"><div class="dtop"><div class="dl"><span class="dday">복습만 하는 날</span><span class="dsub">DAY ' + dd(Math.min(n, NDAY)) + "는 내일 합니다</span></div></div>" +
+        '<button type="button" class="restbtn" data-rest="0">되돌리기 — 오늘도 새 DAY 하기</button></div>';
       $("newNote").textContent = "밀린 복습을 먼저 줄이는 날입니다 (밀린 복습 오늘 몫이 " + LATE_QUOTA_REST + "개로 늘어납니다).";
     } else {
       var learnedToday = n <= NDAY && vd(n).learn === today;
-      if (learnedToday && !dayOpen) {
-        var v0 = vd(n);
-        $("g-new").innerHTML = '<li class="item mini done"><div class="row"><button type="button" class="main" data-expand="1" aria-label="낮 기록 펼치기">' +
-          '<span class="num">' + dd(n) + '</span><span class="body"><span class="name">DAY ' + dd(n) + " 끝</span><span class=\"amt\">" + TOPICS[n - 1] +
-          (typeof v0.wrong === "number" ? " · 틀린 " + v0.wrong + "개" : " · 틀린 개수 적기 ›") + '</span></span><span class="check">✓</span></button></div></li>';
-      } else {
-        $("g-new").innerHTML = newRow(n) + (late.length >= REST_OFFER && !learnedToday && n <= NDAY ?
-          '<li><button type="button" class="restbtn" data-rest="1">밀린 복습이 ' + late.length + "개 — 오늘은 새 DAY 쉬고 복습 먼저</button></li>" : "");
-      }
-      $("newNote").textContent = learnedToday ? "" : "단어 50개를 외우고 기본 테스트까지 본 뒤 누르세요. 못 한 날은 다음 날 같은 DAY가 다시 나옵니다.";
+      $("g-new").innerHTML = newCard(n) + (late.length >= REST_OFFER && !learnedToday && n <= NDAY ?
+        '<button type="button" class="restbtn" data-rest="1" style="margin-top:8px;width:100%">밀린 복습이 ' + late.length + "개 — 오늘은 새 DAY 쉬고 복습 먼저</button>" : "");
+      $("newNote").textContent = learnedToday ? "" : "50개를 외우고 기본 테스트까지 본 뒤 ✓를 누르세요. 못 한 날은 다음 날 같은 DAY가 다시 나옵니다.";
     }
 
     // 밤: 라이팅 — 오늘 끝낸 항목 + 지금 Unit의 남은 항목 앞 3개
     var rest = cu ? itemsOf(cu).filter(function (it) { return !isDoneW(it); }) : [];
     var shown = rest.slice(0, 3).map(function (it) { return it.key; });
     var list = allIt.filter(function (it) { return wd(it.key).done === today || shown.indexOf(it.key) >= 0; });
-    $("wHead").innerHTML = cu ? "라이팅 · <b>Unit " + cu.n + "</b> " + cu.t : "라이팅 · <b>워크북 16 Unit을 모두 마쳤습니다</b>";
-    $("g-write").innerHTML = list.map(wRow).join("");
+    $("wHead").innerHTML = cu ? "라이팅 <b>Unit " + cu.n + "</b> " + cu.t : "라이팅 · <b>워크북 16 Unit을 모두 마쳤습니다</b>";
+    var nextIt = null;
+    for (var li = 0; li < list.length; li++) if (!isDoneW(list[li])) { nextIt = list[li]; break; }
+    $("g-next").innerHTML = nextIt ? wNext(nextIt) : "";
+    $("g-write").innerHTML = list.filter(function (it) { return it !== nextIt; }).map(wLine).join("");
     $("wNote").textContent = (rest.length > shown.length ? "이 Unit에 " + (rest.length - shown.length) + "개가 더 남았습니다 (진도 탭). " : "") +
       "C·D 중 하나라도 끝내면 오늘 라이팅은 한 것으로 칩니다.";
 
     // 밤: 오늘 복습
     var revs = todayReviews(nn);
-    $("g-rev").innerHTML = revs.map(function (r) { return revRow(r, false); }).join("");
-    $("revSub").textContent = revs.length ? "DAY " + dd(nn) + " 기준 −1·−3·−7" : "";
+    $("g-rev").innerHTML = revs.map(function (r) { return revChip(r, false); }).join("");
+    $("revSub").textContent = revs.length ? "· DAY " + dd(nn) + " 기준" : "";
     $("revNote").textContent = revs.length ? "" : "복습은 DAY 02부터 나옵니다 (DAY 01은 다음 날 밤에 1일 후 복습).";
 
     // 밤: 밀린 복습 — 하루 몫만
@@ -927,7 +927,7 @@ details.panel > summary span { color: var(--muted); font-weight: 400; font-size:
     var left = Math.max(0, quota - ldt), lateShow = late.slice(0, left);
     $("lateWrap").hidden = late.length === 0 && ldt === 0;
     $("lateSub").textContent = Math.min(ldt, quota) + " / " + quota;
-    $("g-late").innerHTML = lateShow.map(function (r) { return revRow(r, true); }).join("");
+    $("g-late").innerHTML = lateShow.map(function (r) { return revChip(r, true); }).join("");
     var after = late.length - lateShow.length;
     $("lateNote").textContent = (left === 0 ? "오늘 몫을 다 했습니다. " : "") + (after > 0 ? "나머지 " + after + "개는 내일 이후에 나옵니다. " : "") + "가장 최근에 밀린 것부터 나옵니다.";
 
@@ -939,8 +939,11 @@ details.panel > summary span { color: var(--muted); font-weight: 400; font-size:
     if (isRest()) { var q = Math.min(quota, late.length + ldt); total += q; done += Math.min(ldt, q); }
     $("doneN").textContent = done;
     $("totalN").textContent = total;
-    $("bar").style.width = (total ? done / total * 100 : 0) + "%";
-    var all = total > 0 && done === total;
+    var C = 2 * Math.PI * 48, frac = total ? done / total : 0;
+    $("ringArc").setAttribute("stroke-dasharray", (frac * C).toFixed(1) + " " + C.toFixed(1));
+    $("ringSvg").setAttribute("aria-label", "오늘 " + total + "개 중 " + done + "개 완료");
+    var all = total > 0 && done === total, leftN = total - done;
+    $("heroTitle").innerHTML = total === 0 ? "오늘은<br>쉬는 날" : all ? "오늘 할 일<br>끝!" : leftN + "개만 더 하면<br>오늘 끝";
     $("banner").hidden = !all;
 
     var mark = all ? 2 : done > 0 ? 1 : 0, prev = S.hist[today] || 0;
@@ -1211,48 +1214,85 @@ details.panel > summary span { color: var(--muted); font-weight: 400; font-size:
   function release() { try { if (wake) wake.release(); } catch (e) {} wake = null; }
   function targetOf(it) { return it.isD && it.u.dMin ? it.u.dMin * (it.u.per ? 2 : 1) : null; }
 
+  var PAUSE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"></rect><rect x="14" y="5" width="4" height="14" rx="1.5"></rect></svg>';
+  var PLAY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg>';
+  function elapsedMs() { var w = S.sw; return w ? (w.acc || 0) + (w.paused ? 0 : Date.now() - w.start) : 0; }
+  // 물결 고리: 반지름이 사인파로 오르내리는 원호 (frac = 0~1)
+  function wavePath(frac) {
+    var R = 128, A = 5, N = 16, steps = 240, d = "", end = Math.max(0.002, Math.min(1, frac)) * Math.PI * 2;
+    for (var i = 0; i <= steps; i++) {
+      var t = end * i / steps, r = R + A * Math.sin(N * t), a = t - Math.PI / 2;
+      d += (i ? "L" : "M") + (160 + r * Math.cos(a)).toFixed(1) + "," + (160 + r * Math.sin(a)).toFixed(1);
+    }
+    return d;
+  }
+
   function startTimer(key) {
-    if (S.sw && S.sw.key !== key) { /* 다른 항목을 재던 중이면 그대로 바꾼다 */ }
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (AC && !audio) audio = new AC();
       if (audio && audio.state === "suspended") audio.resume();
     } catch (e) {}
-    S.sw = { key: key, start: Date.now() };
+    S.sw = { key: key, start: Date.now(), acc: 0, paused: false, big: true };
     saveState();
     showTimer();
   }
   function showTimer() {
-    if (!S.sw) { $("timer").hidden = true; return; }
+    if (!S.sw) { $("timer").hidden = true; $("tview").hidden = true; return; }
     var it = findItem(S.sw.key);
-    if (!it) { S.sw = null; saveState(); $("timer").hidden = true; return; }
+    if (!it) { S.sw = null; saveState(); $("timer").hidden = true; $("tview").hidden = true; return; }
     $("tName").textContent = "Unit " + it.u.n + " · " + it.tag + " " + it.label;
-    $("timer").hidden = false;
-    alerted = false;
+    $("tvTag").textContent = "Unit " + it.u.n + " · " + (it.isD ? "D 실전" : it.tag + " 연습");
+    $("tvTitle").textContent = it.label;
+    var tgt = targetOf(it);
+    $("tvSub").textContent = (it.isD ? "사전·번역기 없이 · " : "") + (tgt ? "목표 " + tgt + "분" : "목표 시간 없음 — 걸린 시간만 기록");
+    // 같은 Unit에서 이것 다음에 할 항목
+    var its = itemsOf(it.u), nx = null, after = false;
+    its.forEach(function (x) { if (x.key === it.key) after = true; else if (after && !nx && !isDoneW(x)) nx = x; });
+    $("tvNext").innerHTML = nx ? '<span class="wt">' + nx.tag + "</span><span><small>다음</small>" + nx.label + "</span><em>" + (wake ? "화면 꺼짐 방지 켜짐" : "") + "</em>" : "";
+    $("timer").hidden = !!S.sw.big;
+    $("tview").hidden = !S.sw.big;
+    alerted = elapsedMs() >= (tgt || Infinity) * 60000;
     keepAwake();
     clearInterval(iv); iv = setInterval(tick, 500);
     tick();
   }
+  function setBig(big) { if (!S.sw) return; S.sw.big = big; saveState(); showTimer(); if (big) { var b = $("tvPause"); if (b) b.focus(); } }
   function tick() {
     if (!S.sw) return;
-    var it = findItem(S.sw.key), el = Math.max(0, (Date.now() - S.sw.start) / 1000);
-    var m = Math.floor(el / 60), s = Math.floor(el % 60), tgt = it ? targetOf(it) : null;
-    $("tSec").textContent = m + ":" + pad(s);
+    var it = findItem(S.sw.key), el = Math.max(0, elapsedMs() / 1000);
+    var m = Math.floor(el / 60), s = Math.floor(el % 60), tgt = it ? targetOf(it) : null, paused = !!S.sw.paused;
+    var txt = m + ":" + pad(s);
+    $("tSec").textContent = txt; $("tvSec").textContent = txt;
+    var over = !!tgt && el >= tgt * 60, frac, left;
     if (tgt) {
-      var over = el >= tgt * 60;
-      $("tSec").classList.toggle("over", over);
-      $("tPhase").textContent = over ? "목표 " + tgt + "분을 넘었습니다" : "목표 " + tgt + "분 · " + Math.ceil(tgt - el / 60) + "분 남음";
-      $("tBar").style.width = Math.min(100, el / (tgt * 60) * 100) + "%";
+      frac = el / (tgt * 60);
+      left = over ? "목표 " + tgt + "분을 넘었습니다" : Math.ceil(tgt - el / 60) + "분 남음";
       if (over && !alerted) { alerted = true; tone(520, 0.3); buzz(400); }
     } else {
-      $("tSec").classList.remove("over");
-      $("tPhase").textContent = "재는 중";
-      $("tBar").style.width = "0";
+      frac = (el % 60) / 60;   // 목표가 없으면 1분에 한 바퀴 도는 초침
+      left = "재는 중";
     }
+    if (paused) left = "일시정지됨 · " + left;
+    $("tSec").classList.toggle("over", over);
+    $("tPhase").textContent = left;
+    $("tBar").style.width = Math.min(100, frac * 100) + "%";
+    $("tvLeft").textContent = left;
+    $("tvWave").setAttribute("d", wavePath(over ? 1 : frac));
+    $("tview").classList.toggle("over", over);
+    $("tvPause").innerHTML = paused ? PLAY_SVG : PAUSE_SVG;
+    $("tvPause").setAttribute("aria-label", paused ? "다시 시작" : "일시정지");
+    $("tPause").textContent = paused ? "다시 시작" : "일시정지";
+  }
+  function togglePause() {
+    var w = S.sw; if (!w) return;
+    if (w.paused) { w.start = Date.now(); w.paused = false; keepAwake(); }
+    else { w.acc = (w.acc || 0) + (Date.now() - w.start); w.paused = true; }
+    saveState(); tick();
   }
   function stopTimer(record) {
     if (!S.sw) return;
-    var key = S.sw.key, el = (Date.now() - S.sw.start) / 60000;
+    var key = S.sw.key, el = elapsedMs() / 60000;
     clearInterval(iv); iv = null;
     S.sw = null;
     if (record) {
@@ -1262,12 +1302,19 @@ details.panel > summary span { color: var(--muted); font-weight: 400; font-size:
       S.w[key] = w;
       tone(660, 0.3); buzz(200);
     }
-    $("timer").hidden = true;
+    $("timer").hidden = true; $("tview").hidden = true;
     release();
     saveState(); render();
   }
   $("tDone").addEventListener("click", function () { stopTimer(true); });
   $("tCancel").addEventListener("click", function () { stopTimer(false); });
+  $("tPause").addEventListener("click", togglePause);
+  $("tOpen").addEventListener("click", function () { setBig(true); });
+  $("tvDone").addEventListener("click", function () { stopTimer(true); });
+  $("tvCancel").addEventListener("click", function () { stopTimer(false); });
+  $("tvPause").addEventListener("click", togglePause);
+  $("tvMin").addEventListener("click", function () { setBig(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && S.sw && S.sw.big) setBig(false); });
 
   // ===== 백업 =====
   $("exportBtn").addEventListener("click", function () {
