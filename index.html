@@ -986,6 +986,7 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
   // ===== 화면 그리기 =====
   var selDay = null, selUnit = null, selBar = null, selHeat = null;
   var dayOpen = false, planEdit = null, tab = "today";
+  var wMore = 0, wFin = false;   // 라이팅: 더 하기를 누른 때의 끝낸 개수, 끝낸 것 펼침
   var LATE_QUOTA = 3, LATE_QUOTA_REST = 6, REST_OFFER = 4;
 
   function addDays(k, n) { var d = parseKey(k); d.setDate(d.getDate() + n); return dayKey(d); }
@@ -1098,16 +1099,24 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
       $("newNote").textContent = learnedToday ? "" : "테스트까지 마치면 완료와 틀린 개수가 자동으로 적힙니다. 다 못 하면 다음 날 이어서 하면 됩니다.";
     }
 
-    // 밤: 라이팅 — 오늘 끝낸 항목 + 지금 Unit의 남은 항목 앞 3개
+    // 밤: 라이팅 — 지금 Unit의 남은 항목 앞 3개. 오늘 하나라도 끝냈으면 한 줄로 접고, 더 하겠다고 할 때만 다음 것을 꺼낸다
     var rest = cu ? itemsOf(cu).filter(function (it) { return !isDoneW(it); }) : [];
     var shown = rest.slice(0, 3).map(function (it) { return it.key; });
-    var list = allIt.filter(function (it) { return wd(it.key).done === today || shown.indexOf(it.key) >= 0; });
+    var fin = allIt.filter(function (it) { return wd(it.key).done === today; });
+    var list = allIt.filter(function (it) { return shown.indexOf(it.key) >= 0; });
     $("wHead").innerHTML = cu ? "라이팅 <b>Unit " + cu.n + "</b> " + cu.t : "라이팅 · <b>워크북 16 Unit을 모두 마쳤습니다</b>";
     var nextIt = null;
     for (var li = 0; li < list.length; li++) if (!isDoneW(list[li])) { nextIt = list[li]; break; }
-    $("g-next").innerHTML = nextIt ? wNext(nextIt) : "";
-    $("g-write").innerHTML = list.filter(function (it) { return it !== nextIt; }).map(wLine).join("");
-    $("wNote").textContent = (rest.length > shown.length ? "이 Unit에 " + (rest.length - shown.length) + "개가 더 남았습니다 (진도 탭). " : "") +
+    var folded = fin.length > 0, more = folded && wMore === fin.length && nextIt;
+    $("g-next").innerHTML = !folded ? (nextIt ? wNext(nextIt) : "") :
+      '<div class="dcard done"><div class="dtop"><div class="dl"><span class="dday fd">오늘 라이팅 끝</span><span class="dsub">' +
+      (fin.length <= 3 ? fin.map(function (it) { return "Unit " + it.u.n + " " + it.tag; }).join(", ") : fin.length + "개") + " 끝냄</span></div></div>" +
+      '<button type="button" class="lbtn" data-wfin="1" aria-expanded="' + wFin + '">' + (wFin ? "접기" : "오늘 끝낸 것 보기") + "</button>" +
+      (wFin ? '<ul class="group">' + fin.map(wLine).join("") + "</ul>" : "") +
+      (nextIt && !more ? '<button type="button" class="lbtn" data-wmore="' + fin.length + '">하나 더 하기 · ' + nextIt.tag + " " + nextIt.label + "</button>" : "") + "</div>" +
+      (more ? '<div style="margin-top:12px">' + wNext(nextIt) + "</div>" : "");
+    $("g-write").innerHTML = folded ? "" : list.filter(function (it) { return it !== nextIt; }).map(wLine).join("");
+    $("wNote").textContent = folded ? "" : (rest.length > shown.length ? "이 Unit에 " + (rest.length - shown.length) + "개가 더 남았습니다 (진도 탭). " : "") +
       "C·D 중 하나라도 끝내면 오늘 라이팅은 한 것으로 칩니다.";
 
     // 밤: 오늘 복습
@@ -1368,6 +1377,8 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
     else if (ds.unit) { selUnit = selUnit === +ds.unit ? null : +ds.unit; render(); }
     else if (ds.cn) changeCn(+ds.cn, +ds.d);
     else if (ds.tab) { showTab(ds.tab); }
+    else if (ds.wmore) { wMore = +ds.wmore; render(); }
+    else if (ds.wfin) { wFin = !wFin; render(); }
     else if (ds.expand) { dayOpen = true; render(); }
     else if (ds.rest) { if (ds.rest === "1") S.rest[today] = true; else delete S.rest[today]; saveState(); render(); }
     else if (ds.plan) { planEdit = ds.plan; render(); }
@@ -2379,7 +2390,7 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
     if (document.hidden) return;
     if (S.sw) keepAwake();
     var now = dayKey(new Date());
-    if (now !== today) { today = now; dayOpen = false; showDate(); }
+    if (now !== today) { today = now; dayOpen = false; wMore = 0; wFin = false; showDate(); }
     render();  // 시간대(낮/밤 순서)도 다시 맞춘다
   });
 
