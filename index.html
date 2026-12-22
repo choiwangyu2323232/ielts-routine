@@ -442,6 +442,35 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
 .qin > .lbtn { flex: none; width: 100%; }
 .editor .pbtn, .editor > .lbtn { flex: none; width: 100%; }
 
+/* 라이팅 틀 연습 (화면 틀은 단어 연습과 같이 쓴다) */
+.dday.fd { font-size: 21px; word-break: keep-all; }
+.fcard { background: var(--surface); border-radius: 26px; padding: 22px 18px; display: flex; flex-direction: column; gap: 12px; }
+.fcard h1 { font-size: 25px; word-break: keep-all; }
+.fcard .qp { font-size: 13px; color: var(--muted); }
+.fcard.ex { gap: 6px; }
+.fcard.ex b { font-size: 18px; line-height: 1.4; }
+.fcard.ex s { color: var(--warn); font-size: 14px; }
+.skel { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.skel li { background: var(--accent-soft); color: var(--accent-ink); border-radius: 13px; padding: 10px 13px; font-size: 15px; font-weight: 700; line-height: 1.4; }
+.ftip { margin: 0; font-size: 15px; word-break: keep-all; }
+.qask { margin: 0; padding: 0 4px; font-size: 20px; font-weight: 800; }
+.qcard.sm { min-height: 116px; padding: 20px 18px; }
+.qcard.sm .qw.ko { font-size: 20px; line-height: 1.4; }
+.fh { font-size: 15px; font-weight: 700; color: var(--accent-ink); line-height: 1.5; }
+.qopts[lang="en"] .qopt { line-height: 1.4; word-break: normal; }
+textarea.qtype { height: auto; padding: 12px 16px; font-family: inherit; font-size: 18px; line-height: 1.45; font-weight: 600; resize: none; color: var(--ink); }
+.slot { min-height: 112px; border: 2px dashed var(--line); border-radius: 20px; padding: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; }
+.slot .qp { font-size: 13px; color: var(--muted); padding: 10px 6px; }
+.pool { display: flex; flex-wrap: wrap; gap: 8px; }
+.tile2 { min-height: 44px; border: 1.5px solid var(--line); border-radius: 13px; background: var(--surface); padding: 8px 13px; font-size: 16px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; }
+.tile2.gone { background: var(--line); color: transparent; cursor: default; }
+.pbtn.off { opacity: .4; }
+.qfb .ans { font-size: 17px; font-weight: 700; margin: 4px 0; }
+.qfb mark { background: var(--done); color: var(--on-done); border-radius: 5px; padding: 0 3px; }
+.qfb s { color: var(--warn); }
+.wlist .wx span { display: block; }
+.dcard > .lbtn { flex: none; width: 100%; }
+
 @media (prefers-reduced-motion: reduce) {
   .ring .arc, .qbar i { transition: none; }
 }
@@ -496,6 +525,11 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
       <ul class="group" id="g-write"></ul>
       <p class="note" id="wNote"></p>
 
+      <div id="fWrap" class="block">
+        <h3>라이팅 틀 연습 <span id="fSub"></span></h3>
+        <div id="g-frame"></div>
+      </div>
+
       <h3>단어 복습 <span id="revSub"></span></h3>
       <div id="g-revgo"></div>
       <ul class="revs" id="g-rev"></ul>
@@ -531,6 +565,12 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
   <div class="card">
     <ul class="units" id="uList"></ul>
     <div class="editor" id="uEdit" hidden></div>
+  </div>
+
+  <div id="fProg" class="tab">
+    <h2>라이팅 틀 <small id="fSum"></small></h2>
+    <p class="note">틀을 누르면 문장 뼈대를 다시 볼 수 있습니다. 틀린 틀은 1일·3일·7일 뒤에 다시 나옵니다.</p>
+    <div class="card"><ul class="units" id="fList"></ul></div>
   </div>
 
   <h2>D 실전 시간 <small>목표 대비</small></h2>
@@ -615,8 +655,8 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
   </div>
 </div>
 
-<!-- 단어 연습 화면 -->
-<div class="qview" id="qview" hidden role="dialog" aria-modal="true" aria-label="단어 연습"><div class="qin" id="qin"></div></div>
+<!-- 단어·틀 연습 화면 -->
+<div class="qview" id="qview" hidden role="dialog" aria-modal="true" aria-label="연습"><div class="qin" id="qin"></div></div>
 
 <nav class="tabbar" aria-label="화면">
   <button type="button" data-tab="today" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg>오늘</button>
@@ -625,6 +665,7 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
 </nav>
 
 <script src="words.js"></script>
+<script src="frames.js"></script>
 <script>
 (function () {
   "use strict";
@@ -684,6 +725,10 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
     x.rest = x.rest && typeof x.rest === "object" ? x.rest : {};   // 복습만 하는 날
     x.q = x.q && typeof x.q === "object" ? x.q : {};         // 단어 연습 { d: DAY별, typ: 타이핑 바꾼 것, log: 날짜별 판 수, mute }
     ["d", "typ", "log"].forEach(function (k) { if (!x.q[k] || typeof x.q[k] !== "object") x.q[k] = {}; });
+    x.f = x.f && typeof x.f === "object" ? x.f : {};         // 라이팅 틀 연습 (아래 "라이팅 틀 연습" 참고)
+    ["d", "m", "log"].forEach(function (k) { if (!x.f[k] || typeof x.f[k] !== "object") x.f[k] = {}; });
+    if (!Array.isArray(x.f.c)) x.f.c = [];
+    if (!x.f.from) x.f.from = dayKey(new Date());
     if (!x.seeded) {
       // 시작 상태: 워크북 Unit 1은 C1~C4를 이미 풂 (C5·D 남음)
       ["u1C1", "u1C2", "u1C3", "u1C4"].forEach(function (k) { if (!x.w[k]) x.w[k] = { done: "pre", min: null }; });
@@ -856,6 +901,7 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
     for (var n = 1; n <= NDAY; n++) { var v = vd(n); add(v.learn); REV.forEach(function (k) { add(v["r" + k]); }); }
     Object.keys(S.w).forEach(function (k) { add(S.w[k] && S.w[k].done); });
     Object.keys(S.q.log).forEach(add);   // 단어 연습을 한 날
+    Object.keys(S.f.log).forEach(add);   // 라이팅 틀 연습을 한 날
     return a;
   }
   function weekStart(k) { var d = parseKey(k), dow = (d.getDay() + 6) % 7; return addDays(k, -dow); }
@@ -969,6 +1015,7 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
     $("revNote").textContent = revs.length ? "" : "복습은 DAY 02부터 나옵니다 (DAY 01은 다음 날 밤에 1일 후 복습).";
 
     renderRevBtn();
+    renderFrames();
 
     // 밤: 밀린 복습 — 하루 몫만
     var quota = isRest() ? LATE_QUOTA_REST : LATE_QUOTA;
@@ -983,6 +1030,8 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
     var total = 0, done = 0;
     if (n <= NDAY && !(isRest() && vd(n).learn !== today)) { total++; if (vd(n).learn) done++; }
     if (cu || writingToday()) { total++; if (writingToday()) done++; }
+    // 틀 연습은 넣은 다음 날부터 할 일로 센다 (이미 다 마친 날의 기록이 바뀌지 않게)
+    if (FRAMES.length && (S.f.log[today] || today > S.f.from)) { total++; if (S.f.log[today]) done++; }
     revs.forEach(function (r) { total++; if (revDone(r.m, r.k)) done++; });
     if (isRest()) { var q = Math.min(quota, late.length + ldt); total += q; done += Math.min(ldt, q); }
     $("doneN").textContent = done;
@@ -1469,6 +1518,7 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
   function pos(w) { return w[1] ? '<span class="qp">' + w[1].split("·").map(function (t) { return { "명": "명사", "동": "동사", "형": "형용사", "부": "부사", "구": "표현" }[t] || t; }).join(" · ") + "</span>" : ""; }
   function drawQ() {
     var w, h;
+    if (Q.mode[0] === "f") return drawF();
     if (Q.end) return drawEnd();
     if (Q.mode === "list") return drawList();
     if (Q.mode === "sort") {
@@ -1594,6 +1644,7 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
     var b = e.target.closest ? e.target.closest("[data-q]") : null;
     if (!b) return;
     var a = b.dataset.q, x = Q && Q.queue ? Q.queue[0] : null;
+    if (a.slice(0, 2) === "f-") return clickF(a, b);
     if (a === "go") return startStep(+b.dataset.n);
     if (a === "list") return openQ({ mode: "list", n: +b.dataset.n });
     if (a === "rev") return startRev();
@@ -1626,6 +1677,311 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
     if (e.key === "Escape") return closeQ();
     if (e.key === "Enter" && e.target.id === "qtype" && !e.isComposing) { e.preventDefault(); if (e.target.value.trim()) answerType(e.target.value); }
   });
+
+  // ===== 라이팅 틀 연습 =====
+  // S.f = { from: 처음 켠 날, d: 틀별 { n: 배운 날, r: 다음 복습 순서 0~2, due: 복습할 날 }, m: 문장별 틀린 횟수, log: 날짜별 { r: 판, s: 초 },
+  //         c: "내 답도 맞는 것 같아" 문장, t: 하던 판 }
+  var FRAMES = window.FRAMES || [], F_COST = { see: 20, pick: 12, order: 20, type: 35 }, F_KIND = { see: "틀 보기", pick: "맞는 문장 고르기", order: "순서 맞추기", type: "영어로 쓰기" };
+  function frameOf(id) { for (var i = 0; i < FRAMES.length; i++) if (FRAMES[i].id === id) return FRAMES[i]; return null; }
+  function fs(id) { return S.f.d[id] || {}; }
+  function fName(f) { return "Unit " + f.u + " · 틀 " + f.f; }
+  function plain(e) { return e.replace(/\|/g, " "); }
+  function learnedF() { return FRAMES.filter(function (f) { return fs(f.id).n; }); }
+  function dueF() { return FRAMES.filter(function (f) { return fs(f.id).due && fs(f.id).due <= today; }).sort(function (a, b) { return fs(a.id).due < fs(b.id).due ? -1 : fs(a.id).due > fs(b.id).due ? 1 : 0; }); }
+  // 자주 틀리는 것(the number of, 관사, than 뒤 순서)과 전에 틀린 문장이 더 자주 나오게 한다
+  function weight(f, i) { var g = f.s[i][6], w = 1 + Math.min(4, 2 * (S.f.m[f.id + "-" + i] || 0)); if (/[nt]/.test(g)) w += 5; else if (/a/.test(g)) w += 1; return w; }
+  // 문장 하나 뽑기. pool = [{f, i}], used에 있는 문장은 뺀다
+  function draw(pool, used) {
+    var a = pool.filter(function (x) { return !used[x.f + "-" + x.i]; }), sum = 0;
+    if (!a.length) return null;
+    a.forEach(function (x) { x.w = weight(frameOf(x.f), x.i); sum += x.w; });
+    var r = Math.random() * sum, k = 0;
+    while (k < a.length - 1 && (r -= a[k].w) > 0) k++;
+    used[a[k].f + "-" + a[k].i] = 1;
+    return { f: a[k].f, i: a[k].i };
+  }
+  function poolOf(fr) { return fr.s.map(function (_, i) { return { f: fr.id, i: i }; }); }
+  // 한 판(3~4분): 새 틀 1개 + 복습 2개까지. 복습이 4개 이상 밀리면 하루는 복습만 한다(이틀 이어서 하지는 않는다).
+  function planRound(extra) {
+    var due = extra ? [] : dueF(), nw = extra ? null : FRAMES.filter(function (f) { return !fs(f.id).n; })[0] || null, known = learnedF();
+    if (due.length >= 4 && !S.f.rev) nw = null;
+    due = due.slice(0, nw ? 2 : 4);
+    var used = {}, q = { see: [], pick: [], order: [], type: [] };
+    var add = function (k, pool) { var x = draw(pool, used); if (x) { x.k = k; q[k].push(x); } };
+    var many = function (k, n, pool) { for (var j = 0; j < n; j++) add(k, pool); };
+    if (nw) {
+      var P = poolOf(nw);
+      q.see.push({ f: nw.id, i: 0, k: "see" });
+      many("type", 2, P); many("order", due.length ? 1 : 2, P); many("pick", due.length ? 2 : 3, P);
+    }
+    due.forEach(function (f, j) { add("type", poolOf(f)); if (!nw) add(j % 2 ? "pick" : "order", poolOf(f)); });
+    var mix = []; known.forEach(function (f) { mix = mix.concat(poolOf(f)); });
+    var focus = mix.filter(function (x) { return /[nt]/.test(frameOf(x.f).s[x.i][6]); });
+    if (nw && !due.length) add("type", focus);              // 배운 틀에서 자주 틀리는 문장 하나
+    if (!nw) { many("type", Math.max(0, 4 - due.length), mix); many("order", Math.max(0, 2 - q.order.length), mix); many("pick", Math.max(0, 2 - q.pick.length), mix); }
+    var queue = q.see.concat(shuffle(q.pick), shuffle(q.order), shuffle(q.type)), sec = 0;
+    queue.forEach(function (x) { sec += F_COST[x.k]; });
+    return { queue: queue, nw: nw ? nw.id : null, due: due.map(function (f) { return f.id; }), min: Math.max(1, Math.round(sec / 60)) };
+  }
+  function heldRound() { var t = S.f.t; return t && t.date === today && t.queue && t.queue.length && t.queue.every(function (x) { var f = frameOf(x.f); return f && f.s[x.i]; }) ? t : null; }
+  function startRound(extra) {
+    var t = heldRound(), p;
+    if (!t) {
+      p = planRound(extra);
+      if (!p.queue.length) return;
+      t = { date: today, queue: p.queue, total: p.queue.length, ok: 0, miss: 0, bad: {}, wrong: [], asked: {}, sec: 0, nw: p.nw, due: p.due };
+    }
+    var q = JSON.parse(JSON.stringify(t)); q.mode = "frame";
+    openQ(q);
+  }
+  function holdRound() {
+    S.f.t = { date: Q.date, queue: Q.queue.map(function (x) { return { f: x.f, i: x.i, k: x.k, re: x.re }; }), total: Q.total, ok: Q.ok, miss: Q.miss, bad: Q.bad, wrong: Q.wrong, asked: Q.asked, sec: Q.sec, nw: Q.nw, due: Q.due };
+  }
+
+  // ----- 채점 -----
+  var NUMW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+  function fnorm(t, strict) {
+    t = t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’‘´]/g, "'");
+    if (!strict) t = t.replace(/`/g, "'").toLowerCase();
+    t = t.replace(/\b([Cc])an't\b/g, "$1annot").replace(/\b([Ww])on't\b/g, "$1ill not").replace(/n't\b/g, " not").replace(/\bcan not\b/g, "cannot");
+    t = t.replace(/(\d),(?=\d{3})/g, "$1").replace(/(\d+)\s*thousand\b/g, "$1000").replace(/(\d)\s*(percent|per cent)\b/g, "$1%").replace(/(\d)\s+%/g, "$1%").replace(/(\d+)\s*dollars\b/g, "$$$1");
+    t = t.replace(/[-–]/g, " ").replace(/[.,!?;:"“”]/g, " ").replace(/\s+/g, " ").trim();
+    return us(t.split(" ").map(function (w) { return NUMW[w] || w; }).join(" "));
+  }
+  // 앞의 때·장소(In 2004, ...)를 뒤로, 뒤의 것을 앞으로 옮긴 답도 맞게 본다
+  function fAccepts(s) {
+    var a = [plain(s[0])].concat(s.slice(7)).map(function (x) { return fnorm(x); });
+    var m = plain(s[0]).match(/^((?:In|By|At) [^,]+), (.+)$/);
+    if (m) a.push(fnorm(m[2] + " " + m[1]));
+    // 뒤에 있는 연도·달만 앞으로 옮긴다 (as in 1990, 두 해를 견주는 문장은 뺀다)
+    m = !/ than | compare| illustrates /.test(plain(s[0])) && plain(s[0]).match(/^(.+[^s]) ((?:in|since) (?:\d{4}|March|May)|between \d{4} and \d{4})\.$|^(.+[^a]s) ((?:in|since) (?:\d{4}|March|May))\.$/);
+    if (m) a.push(fnorm((m[2] || m[4]) + " " + (m[1] || m[3])));
+    return a;
+  }
+  function fRight(s, t, strict) {
+    if (!t.trim() || fAccepts(s).indexOf(fnorm(t)) < 0) return false;
+    if (!strict) return true;
+    if (/`/.test(t) || !/[.!]\s*$/.test(t)) return false;
+    var x = fnorm(t, true), same = [plain(s[0])].concat(s.slice(7)).map(function (e) { return fnorm(e, true); }).filter(function (e) { return e.toLowerCase() === x.toLowerCase(); });
+    return same.length ? same.indexOf(x) >= 0 : /^[A-Z]/.test(x);
+  }
+  function lev(a, b) {
+    var p = [], i, j; for (j = 0; j <= b.length; j++) p[j] = j;
+    for (i = 1; i <= a.length; i++) { var q = [i]; for (j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; }
+    return p[b.length];
+  }
+  // 정답과 쓴 답의 다른 자리 찾기 (가장 긴 공통 부분)
+  function compare(right, mine) {
+    var A = right.split(" "), B = mine.split(" ").filter(Boolean), ka = A.map(function (w) { return fnorm(w); }), kb = B.map(function (w) { return fnorm(w); });
+    var L = [], i, j;
+    for (i = A.length; i >= 0; i--) { L[i] = []; for (j = B.length; j >= 0; j--) L[i][j] = i === A.length || j === B.length ? 0 : ka[i] === kb[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]); }
+    var miss = [], extra = [], ha = [], hb = []; i = j = 0;
+    while (i < A.length || j < B.length) {
+      if (i < A.length && j < B.length && ka[i] === kb[j]) { ha.push(esc(A[i++])); hb.push(esc(B[j++])); }
+      else if (j >= B.length || (i < A.length && L[i + 1][j] >= L[i][j + 1])) { miss.push(ka[i]); ha.push("<mark>" + esc(A[i++]) + "</mark>"); }
+      else { extra.push(kb[j]); hb.push("<s>" + esc(B[j++]) + "</s>"); }
+    }
+    return { right: ha.join(" "), mine: hb.join(" "), miss: miss, extra: extra };
+  }
+  function whyWrong(s, t, c, strict) {
+    if (!t.trim()) return "";
+    if (!c.miss.length && !c.extra.length && strict) return !/[.!]\s*$/.test(t) ? "단어는 다 맞습니다. 문장 끝 마침표가 빠졌습니다." : /`/.test(t) ? "단어는 다 맞습니다. 아포스트로피는 ` 가 아니라 ' 입니다." : "단어는 다 맞습니다. 대문자를 확인하세요.";
+    var art = function (w) { return w === "the" || w === "a" || w === "an"; };
+    if (c.miss.slice().sort().join() === c.extra.slice().sort().join()) return "단어는 다 맞고 순서만 다릅니다." + (/ than /.test(plain(s[0])) ? " than 바로 뒤에 견주는 대상을 둡니다." : "");
+    if (c.miss.indexOf("was") >= 0 && c.extra.indexOf("were") >= 0 && /the number of/i.test(plain(s[0]))) return "주어는 the number(단수)라 was입니다.";
+    if (!c.extra.length && c.miss.every(art)) return "관사 " + c.miss.filter(function (w, i, a) { return a.indexOf(w) === i; }).join(", ") + "가 빠졌습니다. 나머지는 맞습니다.";
+    if (!c.miss.length && c.extra.every(art)) return "관사가 하나 더 들어갔습니다. 나머지는 맞습니다.";
+    if (c.miss.length === 1 && c.extra.length === 1 && c.miss[0].length > 4 && lev(c.miss[0], c.extra[0]) <= 2) return "한 단어만 다릅니다: " + esc(c.extra[0]) + " → " + esc(c.miss[0]);
+    return "";
+  }
+  // 맞았지만 다듬을 곳 (점수에는 넣지 않는다)
+  function polish(s, t) {
+    var a = [], r = plain(s[0]);
+    if (/^[a-z]/.test(t.trim())) a.push("첫 글자는 대문자"); if (/(^|\s)i(\s|$)/.test(t)) a.push("나(I)는 대문자"); if (!/[.!]\s*$/.test(t)) a.push("끝에는 마침표"); if (/`/.test(t)) a.push("아포스트로피는 '");
+    if (/^(Overall|However|Also|As a result|For example|In \d+|By \d+),/.test(r) && /^(overall|however|also|as a result|for example|in \d+|by \d+) /i.test(t.trim())) a.push("앞말 뒤에는 쉼표");
+    return a.length ? "시험에서는 " + a.join(", ") + "." : "";
+  }
+
+  // ----- 그리기 -----
+  function sentence(x) { return frameOf(x.f).s[x.i]; }
+  function skel(f) { return '<ul class="skel" lang="en">' + f.sk.map(function (k) { return "<li>" + esc(k) + "</li>"; }).join("") + "</ul>"; }
+  function seeBody(f) {
+    return '<div class="fcard"><span class="qp">' + fName(f) + '</span><h1>' + esc(f.t) + "</h1>" + skel(f) + '<p class="ftip">' + esc(f.tip) + '</p></div><div class="fcard ex"><span class="qp">이렇게 씁니다</span><b lang="en">' + esc(plain(f.s[0][0])) + "</b><span>" + esc(f.s[0][1]) + '</span><s lang="en">' + esc(f.s[0][3]) + "</s></div>";
+  }
+  function tilesOf(x) {
+    var e = sentence(x)[0].replace(/\.$/, ""), a = e.indexOf("|") >= 0 ? e.split("|") : e.split(" ");
+    if (a[0] !== "I") a[0] = a[0].charAt(0).toLowerCase() + a[0].slice(1);
+    var o = a.map(function (_, i) { return i; }), z = o, n = 0;
+    do z = shuffle(o); while (n++ < 20 && z.some(function (v, i) { return i < 2 && v === i; }));
+    return { w: a, o: z };
+  }
+  function feedback(x, s) {
+    var f = frameOf(x.f), ok = x.res === "ok", h;
+    if (ok) h = '<div class="qfb" role="status">맞았습니다<span lang="en">' + esc(x.k === "type" ? plain(s[0]) : plain(s[0])) + "</span>" + (x.k === "pick" ? "<span>" + esc(s[1]) + "</span><span>" + esc(s[5]) + "</span>" : "") + (x.k === "type" && polish(s, x.typed) ? "<span>" + esc(polish(s, x.typed)) + "</span>" : "") + "</div>";
+    else if (x.k === "pick") h = '<div class="qfb no" role="status">초록색 문장이 맞습니다<span>' + esc(s[1]) + "</span><span>" + esc(s[5]) + "</span></div>";
+    else {
+      var c = compare(plain(s[0]), x.typed || ""), y = whyWrong(s, x.typed || "", c, f.strict && x.k === "type");
+      h = '<div class="qfb no" role="status">' + (x.typed ? "다시 볼 문장입니다" : "정답을 보고 한 번 더 나옵니다") + '<span class="ans" lang="en">' + c.right + "</span>" + (x.typed ? '<span lang="en">내 답: ' + c.mine + "</span>" : "") + (y ? "<span><b>" + y + "</b></span>" : "") + "<span>기억할 것: " + esc(s[5]) + "</span></div>";
+    }
+    h += '<div class="qbtns">' + btn("pbtn", "f-next", "계속") + "</div>";
+    if (!ok && x.k !== "pick" && x.typed) h += btn("lbtn", "f-claim", "내 답도 맞는 것 같아");
+    return h;
+  }
+  function drawF() {
+    if (Q.mode === "fclaims") return drawClaims();
+    if (Q.mode === "fsee") { frame(0, "", "", seeBody(frameOf(Q.f)) + btn("pbtn rbtn", "x", "닫기")); $("qin").querySelector(".qbar").style.visibility = "hidden"; return; }
+    if (Q.end) return drawEndF();
+    var x = Q.queue[0], f = frameOf(x.f), s = sentence(x), h;
+    if (!x.at) x.at = Date.now();
+    if (x.k === "see") h = seeBody(f) + '<div class="qbtns">' + btn("pbtn", "f-next", "외웠어, 시작") + "</div>";
+    else if (x.k === "pick") {
+      if (!x.opts) x.opts = shuffle([0, 3, 4]);
+      h = '<p class="qask">맞는 문장을 고르세요</p><div class="qopts" lang="en">' + x.opts.map(function (j) {
+        return '<button type="button" class="qopt' + (x.res ? (j === 0 ? " ok" : j === x.chose ? " no" : "") : "") + '" data-q="f-opt" data-j="' + j + '"' + (x.res ? " disabled" : "") + ">" + esc(plain(s[j])) + "</button>";
+      }).join("") + "</div>" + (x.res ? feedback(x, s) : "");
+    } else if (x.k === "order") {
+      if (!x.tl) { x.tl = tilesOf(x); x.put = []; }
+      var tile = function (j, act) { return '<button type="button" class="tile2" data-q="' + act + '" data-j="' + j + '">' + esc(x.tl.w[j]) + "</button>"; };
+      h = '<div class="qcard sm"><span class="qw ko">' + esc(s[1]) + "</span></div>";
+      if (x.res) h += feedback(x, s);
+      else h += '<div class="slot" lang="en" aria-label="내가 놓은 순서">' + (x.put.length ? x.put.map(function (j) { return tile(j, "f-back"); }).join("") : '<span class="qp">아래 단어를 차례로 누르세요</span>') + '</div><div class="pool" lang="en">' + x.tl.o.map(function (j) { return x.put.indexOf(j) >= 0 ? '<span class="tile2 gone" aria-hidden="true">' + esc(x.tl.w[j]) + "</span>" : tile(j, "f-put"); }).join("") + "</div>" +
+        '<div class="qbtns">' + btn("obtn", "f-idk", "모르겠어") + btn("pbtn" + (x.put.length === x.tl.w.length ? "" : " off"), "f-check", "확인") + "</div>";
+    } else {
+      h = '<div class="qcard sm"><span class="qw ko">' + esc(s[1]) + "</span>" + (x.res ? "" : '<span class="fh" lang="en">' + esc(s[2]) + "</span>") + "</div>";
+      if (x.res) h += feedback(x, s);
+      else h += '<textarea class="qtype" id="ftype" rows="3" lang="en" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="영어 문장으로 쓰기" placeholder="힌트 단어로 한 문장을 쓰세요"></textarea>' + (f.strict ? '<p class="qnote">이 틀은 대문자·아포스트로피·마침표까지 봅니다.</p>' : "") + '<div class="qbtns">' + btn("obtn", "f-idk", "모르겠어") + btn("pbtn", "f-check", "확인") + "</div>";
+    }
+    frame(Q.ok / Q.total, F_KIND[x.k] + (x.re ? " · 한 번 더" : ""), Q.combo >= 3 ? "연속 정답 " + Q.combo : x.k === "see" ? "" : x.f === Q.nw ? "새 틀" : Q.due.indexOf(x.f) >= 0 ? "복습" : "섞어 풀기", h);
+    var t = $("ftype") || $("qin").querySelector('[data-q="f-next"]');
+    if (t) t.focus({ preventScroll: t.id !== "ftype" });
+  }
+  function drawEndF() {
+    var e = Q.end, nc = S.f.c.length;
+    frame(1, "", "", '<div class="qend"><span class="qok">' + ICON_CHECK + "</span><h1>" + e.title + "</h1><p>" + e.sub + "</p><p>공부한 날 " + Object.keys(activity()).length + "일 · 이어서 " + streak() + "일째</p></div>" +
+      '<ul class="wlist">' + e.rows.map(function (r) { var f = frameOf(r.f); return '<li><span class="wx"><b>' + esc(f.t) + "</b>" + fName(f) + " · " + r.t + "</span></li>"; }).join("") + "</ul>" +
+      btn("pbtn rbtn", "x", "닫기") + (nc ? btn("lbtn", "f-claims", "내 답도 맞는 것 같은 문장 " + nc + "개 보기") : "") +
+      (Q.wrong.length ? '<h3>틀린 문장</h3><ul class="wlist">' + Q.wrong.map(function (x) { var s = sentence(x); return '<li><span class="wx"><b lang="en">' + esc(plain(s[0])) + "</b>" + esc(s[1]) + "</span></li>"; }).join("") + "</ul>" : ""));
+    $("qview").scrollTop = 0;
+  }
+  function claimText() {
+    return "라이팅 틀 연습에서 '내 답도 맞는 것 같아'를 누른 문장입니다. 하나씩 맞는지 판정하고, 틀렸으면 이유를 짧게 알려 주세요.\n\n" + S.f.c.map(function (c, i) {
+      var f = frameOf(c.f), s = f && f.s[c.i]; if (!s) return "";
+      return (i + 1) + ". [" + fName(f) + " " + f.t + "] (" + c.d + ")\n한국어: " + s[1] + "\n힌트: " + (c.k === "order" ? "단어 순서 맞추기" : s[2]) + "\n앱 정답: " + plain(s[0]) + "\n내 답: " + c.a;
+    }).filter(Boolean).join("\n\n");
+  }
+  function drawClaims() {
+    var n = S.f.c.length;
+    frame(0, "내 답도 맞는 것 같아", n + "개", (n ? btn("pbtn rbtn", "f-copy", Q.copied ? "복사했습니다" : "모아서 복사") + '<p class="qnote">' + (Q.copied === "no" ? "" : "복사한 글을 채팅에 붙여 넣으면 맞는지 판정받을 수 있습니다.") + "</p>" + (Q.manual ? '<textarea class="qtype" id="fmanual" rows="6" readonly aria-label="직접 복사할 글">' + esc(claimText()) + "</textarea>" : "") + '<ul class="wlist">' + S.f.c.map(function (c, i) {
+      var f = frameOf(c.f), s = f && f.s[c.i];
+      return '<li><span class="wx"><b lang="en">' + esc(c.a) + "</b>" + (s ? '<span lang="en">앱 정답: ' + esc(plain(s[0])) + "</span>" : "") + '</span><button type="button" class="chip" data-q="f-del" data-j="' + i + '">지우기</button></li>';
+    }).join("") + "</ul>" + btn("lbtn", "f-clear", Q.sure ? "한 번 더 누르면 모두 지웁니다" : "모두 지우기") : '<p class="qnote">모아 둔 문장이 없습니다.</p>') + (n ? "" : btn("pbtn rbtn", "x", "닫기")));
+    $("qin").querySelector(".qbar").style.visibility = "hidden";
+  }
+
+  // ----- 답하기 -----
+  function answerF(ok, typed) { var x = Q.queue[0]; if (x.res) return; x.res = ok ? "ok" : "no"; x.typed = typed || ""; feel(ok); drawF(); }
+  function advanceF() {
+    var x = Q.queue.shift(), ok = x.k === "see" || x.res === "ok", key = x.f + "-" + x.i;
+    Q.sec += Math.min(120, Math.max(0, (Date.now() - (x.at || Date.now())) / 1000));
+    if (x.k !== "see") Q.asked[x.f] = 1;
+    if (ok || x.re) Q.ok++;
+    if (!ok && !x.re) {
+      Q.miss++; Q.bad[x.f] = 1; S.f.m[key] = (S.f.m[key] || 0) + 1;
+      if (!Q.wrong.some(function (y) { return y.f === x.f && y.i === x.i; })) Q.wrong.push({ f: x.f, i: x.i });
+      // 같은 단계 끝에 한 번만 다시 넣는다 (3~4분을 넘지 않게)
+      var at = Q.queue.length;
+      for (var j = 0; j < Q.queue.length; j++) if (Q.queue[j].k !== x.k) { at = j; break; }
+      Q.queue.splice(at, 0, { f: x.f, i: x.i, k: x.k, re: 1 });
+    }
+    if (Q.queue.length) holdRound(); else endRound();
+    saveState(); drawF(); $("qview").scrollTop = 0;
+  }
+  function endRound() {
+    var rows = [], n = Q.total - (Q.nw ? 1 : 0);
+    FRAMES.forEach(function (f) {
+      if (!Q.asked[f.id]) return;
+      var o = S.f.d[f.id] || {}, t;
+      if (!o.n) o.n = today;
+      if (Q.bad[f.id]) { o.r = 0; o.due = addDays(today, REV[0]); t = mdw(o.due) + "에 복습"; }
+      else if (Q.due.indexOf(f.id) >= 0) {
+        o.r = (o.r || 0) + 1;
+        if (o.r < REV.length) { o.due = addDays(today, REV[o.r] - REV[o.r - 1]); t = "맞음 · 다음 복습 " + mdw(o.due); }
+        else { delete o.r; delete o.due; t = "복습 끝"; }
+      } else t = o.due ? "맞음 · 복습 " + mdw(o.due) : "맞음";
+      S.f.d[f.id] = o; rows.push({ f: f.id, t: t });
+    });
+    var l = S.f.log[today] || { r: 0, s: 0 }; l.r++; l.s += Math.round(Q.sec); S.f.log[today] = l;
+    if (Q.nw) delete S.f.rev; else if (Q.due.length) S.f.rev = 1;
+    delete S.f.t;
+    var m = Math.floor(Q.sec / 60), sc = Math.round(Q.sec % 60);
+    Q.end = { title: "틀 연습 한 판 끝", sub: "문제 " + n + "개 · 틀린 문제 " + Q.miss + "개 · " + (m ? m + "분 " : "") + sc + "초", rows: rows };
+    buzz(120);
+  }
+  function copyText(t, done) {
+    var old = function () {
+      var a = document.createElement("textarea"), ok = false; a.value = t; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select();
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      a.remove(); done(ok);
+    };
+    try { navigator.clipboard.writeText(t).then(function () { done(true); }, old); } catch (e) { old(); }
+  }
+  function clickF(a, b) {
+    var x = Q && Q.mode === "frame" && !Q.end ? Q.queue[0] : null, s = x ? sentence(x) : null;
+    if (a === "f-go") return startRound(false);
+    if (a === "f-more") return startRound(true);
+    if (a === "f-one") return openQ({ mode: "fsee", f: b.dataset.f });
+    if (a === "f-claims") return openQ({ mode: "fclaims" });
+    if (!Q) return;
+    if (a === "f-copy") return copyText(claimText(), function (ok) { if (!Q) return; Q.copied = ok; Q.manual = !ok; drawF(); if (!ok) { $("fmanual").focus(); $("fmanual").select(); } });
+    if (a === "f-del") { S.f.c.splice(+b.dataset.j, 1); Q.copied = false; saveState(); return drawF(); }
+    if (a === "f-clear") { if (Q.sure) { S.f.c = []; Q.sure = false; saveState(); } else Q.sure = true; return drawF(); }
+    if (!x) return;
+    if (a === "f-next" && (x.k === "see" || x.res)) return advanceF();
+    if (a === "f-claim" && x.res === "no") {
+      S.f.c.push({ d: today, f: x.f, i: x.i, k: x.k, a: x.typed });
+      x.res = "ok";   // 판정받기 전까지는 맞은 것으로 둔다
+      return advanceF();
+    }
+    if (x.res) return;
+    if (a === "f-opt") { x.chose = +b.dataset.j; return answerF(x.chose === 0, ""); }
+    if (a === "f-put") { x.put.push(+b.dataset.j); return drawF(); }
+    if (a === "f-back") { x.put.splice(x.put.indexOf(+b.dataset.j), 1); return drawF(); }
+    if (a === "f-idk") return answerF(false, "");
+    if (a === "f-check") {
+      if (x.k === "order") {
+        if (x.put.length < x.tl.w.length) return;
+        var t = x.put.map(function (j) { return x.tl.w[j]; }).join(" ");
+        return answerF(fRight(s, t, false), t.charAt(0).toUpperCase() + t.slice(1) + ".");
+      }
+      var v = $("ftype").value;
+      if (v.trim()) answerF(fRight(s, v, frameOf(x.f).strict), v.trim().replace(/\s+/g, " ")); else $("ftype").focus();
+    }
+  }
+  document.addEventListener("keydown", function (e) {
+    if (Q && e.key === "Enter" && e.target.id === "ftype" && !e.isComposing) { e.preventDefault(); clickF("f-check"); }
+  });
+
+  // ----- 오늘·진도 화면 -----
+  function renderFrames() {
+    if (!FRAMES.length) { $("fWrap").hidden = true; $("fProg").hidden = true; return; }
+    var known = learnedF().length, l = S.f.log[today], held = heldRound(), nc = S.f.c.length, p = held ? null : planRound(!!l), h, sub;
+    $("fSub").textContent = "· " + known + " / " + FRAMES.length;
+    var f = frameOf(held ? held.nw : p.nw), nd = (held ? held.due : p.due).length;
+    if (l && !held) {
+      h = '<div class="dcard done"><div class="dtop"><div class="dl"><span class="dday fd">오늘 한 판 끝</span><span class="dsub">' + Math.floor(l.s / 60) + "분 " + l.s % 60 + "초" + (l.r > 1 ? " · " + l.r + "판" : "") + "</span></div></div>" + btn("lbtn", "f-more", "섞어서 한 판 더");
+    } else {
+      sub = [f ? fName(f) : "", nd ? "복습 " + nd + "개" : "", held ? "" : "약 " + p.min + "분"].filter(Boolean).join(" · ");
+      h = '<div class="dcard"><div class="dtop"><div class="dl"><span class="dday fd">' + (f ? esc(f.t) : nd ? "틀 복습" : "배운 틀 섞어 풀기") + '</span><span class="dsub">' + sub + "</span></div></div>" + btn("pbtn", "f-go", held ? "이어서 하기 · " + held.queue.length + "문제 남음" : "오늘 한 판 시작");
+    }
+    $("g-frame").innerHTML = h + (nc ? btn("lbtn", "f-claims", "내 답도 맞는 것 같은 문장 " + nc + "개") : "") + "</div>";
+    var part = 0;
+    $("fList").innerHTML = FRAMES.map(function (f) {
+      var o = fs(f.id), st = !o.n ? "아직" : o.due ? (o.due <= today ? "복습할 차례" : "복습 " + md(o.due)) : "✓";
+      var head = f.u !== part ? '<li class="unit part">Unit ' + f.u + "</li>" : ""; part = f.u;
+      return head + '<li><button type="button" class="unit' + (o.n && !o.due ? " fin" : "") + '" data-q="f-one" data-f="' + f.id + '"><span class="un">' + f.f + '</span><span class="ut">' + esc(f.t) + '</span><span class="us">' + st + "</span></button></li>";
+    }).join("");
+    $("fSum").textContent = known + " / " + FRAMES.length + " 배움";
+  }
 
   // ===== 시간 재기 (앱을 닫았다 열어도 이어서 잰다) =====
   var iv = null, audio = null, wake = null, alerted = false;
