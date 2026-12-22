@@ -469,6 +469,13 @@ textarea.qtype { height: auto; padding: 12px 16px; font-family: inherit; font-si
 .qfb mark { background: var(--done); color: var(--on-done); border-radius: 5px; padding: 0 3px; }
 .qfb s { color: var(--warn); }
 .wlist .wx span { display: block; }
+.wq { background: var(--surface); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.wq > span:first-child { font-size: 15px; color: var(--muted); }
+.wq .qtype, .qin > .qtype { border-color: var(--line); font-size: 17px; }
+.qin .qtype:focus { border-color: var(--accent); }
+.chk label { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 15px; }
+.chk input { width: 22px; height: 22px; accent-color: var(--accent-ink); }
+.next > .lbtn { flex: none; width: 100%; }
 .dcard > .lbtn { flex: none; width: 100%; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -728,6 +735,7 @@ textarea.qtype { height: auto; padding: 12px 16px; font-family: inherit; font-si
     x.f = x.f && typeof x.f === "object" ? x.f : {};         // 라이팅 틀 연습 (아래 "라이팅 틀 연습" 참고)
     ["d", "m", "log"].forEach(function (k) { if (!x.f[k] || typeof x.f[k] !== "object") x.f[k] = {}; });
     if (!Array.isArray(x.f.c)) x.f.c = [];
+    x.a = x.a && typeof x.a === "object" ? x.a : {};         // 앱에서 쓴 워크북 답
     if (!x.f.from) x.f.from = dayKey(new Date());
     if (!x.seeded) {
       // 시작 상태: 워크북 Unit 1은 C1~C4를 이미 풂 (C5·D 남음)
@@ -859,7 +867,7 @@ textarea.qtype { height: auto; padding: 12px 16px; font-family: inherit; font-si
 
   function wAmt(it) {
     var u = it.u, w = wd(it.key);
-    var a = it.isD ? "D 실전 · " + targetText(u) : "C 연습";
+    var a = it.isD ? "D 실전 · " + targetText(u) : "C 연습" + (SHEETS[it.key] ? " · " + sheetN(it.key) + "문장" : "");
     if (typeof w.min === "number") a += " · " + w.min + "분";
     if (it.isD && u.dMin && typeof w.min === "number") a += w.min <= u.dMin * (u.per ? 2 : 1) ? " (목표 안)" : " (목표보다 " + (w.min - u.dMin * (u.per ? 2 : 1)) + "분 더)";
     return a;
@@ -869,15 +877,15 @@ textarea.qtype { height: auto; padding: 12px 16px; font-family: inherit; font-si
     var w = wd(it.key);
     return '<div class="next"><div class="tag"><span class="badge">다음</span><span>Unit ' + it.u.n + " · " + it.tag + (it.u.draft ? " · 뼈대 단계" : "") + "</span></div>" +
       '<span class="ttl">' + it.label + '</span><span class="dsub">' + wAmt(it) + "</span>" +
-      '<div class="btns"><button type="button" class="pbtn" data-timer="' + it.key + '">' + ICON_PLAY + "시간 재며 시작</button>" +
+      '<div class="btns"><button type="button" class="pbtn" data-q="w-open" data-k="' + it.key + '">' + (sheetText(it.key) ? "이어서 쓰기" : SHEETS[it.key] ? "앱에서 풀기" : "답 쓰기") + "</button>" +
       '<button type="button" class="obtn" data-w="' + it.key + '">완료</button></div>' +
-      '<label class="field">걸린 시간 (직접 적기)<span><input class="num-in" type="number" inputmode="numeric" min="0" max="600" data-min="' + it.key + '" value="' + (typeof w.min === "number" ? w.min : "") + '" aria-label="' + it.tag + ' 걸린 시간(분)"> 분</span></label></div>';
+      '<button type="button" class="lbtn" data-timer="' + it.key + '">PC로 풀 때 · 시간만 재기</button></div>';
   }
 
   function wLine(it) {
     var done = !!wd(it.key).done;
     return '<li class="wl' + (done ? " done" : "") + '"><span class="wt">' + it.tag + '</span><span class="wb"><span class="wn">' + it.label + '</span><span class="wa">' + wAmt(it) + "</span></span>" +
-      (done ? "" : '<button type="button" class="ibtn" data-timer="' + it.key + '" aria-label="' + it.tag + ' 시간 재기">' + ICON_PLAY + "</button>") +
+      (done && !sheetText(it.key) ? "" : '<button type="button" class="ibtn" data-q="w-open" data-k="' + it.key + '" aria-label="' + it.tag + (done ? " 답 보기" : " 앱에서 풀기") + '">' + ICON_PEN + "</button>") +
       '<button type="button" class="cbtn' + (done ? " on" : "") + '" data-w="' + it.key + '" aria-pressed="' + done + '" aria-label="' + it.tag + (done ? " 완료 취소" : " 완료 표시") + '">' + ICON_CHECK + "</button></li>";
   }
 
@@ -1518,6 +1526,7 @@ textarea.qtype { height: auto; padding: 12px 16px; font-family: inherit; font-si
   function pos(w) { return w[1] ? '<span class="qp">' + w[1].split("·").map(function (t) { return { "명": "명사", "동": "동사", "형": "형용사", "부": "부사", "구": "표현" }[t] || t; }).join(" · ") + "</span>" : ""; }
   function drawQ() {
     var w, h;
+    if (Q.mode === "wsheet") return drawSheet();
     if (Q.mode[0] === "f") return drawF();
     if (Q.end) return drawEnd();
     if (Q.mode === "list") return drawList();
@@ -1645,6 +1654,7 @@ textarea.qtype { height: auto; padding: 12px 16px; font-family: inherit; font-si
     if (!b) return;
     var a = b.dataset.q, x = Q && Q.queue ? Q.queue[0] : null;
     if (a.slice(0, 2) === "f-") return clickF(a, b);
+    if (a.slice(0, 2) === "w-") return clickW(a, b);
     if (a === "go") return startStep(+b.dataset.n);
     if (a === "list") return openQ({ mode: "list", n: +b.dataset.n });
     if (a === "rev") return startRev();
@@ -1982,6 +1992,86 @@ textarea.qtype { height: auto; padding: 12px 16px; font-family: inherit; font-si
     }).join("");
     $("fSum").textContent = known + " / " + FRAMES.length + " 배움";
   }
+
+  // ===== 워크북 문제를 앱에서 풀기 =====
+  // S.a[항목] = { e: 영어 답들, k: 한국어 단문들, s: 쓰는 데 걸린 초 }. 문제를 앱에 넣지 않은 항목은 빈 답안지만 나온다.
+  // 저장소가 공개라서 워크북 문장 가운데 개인 정보가 들어간 말은 일반적인 말로 바꿔 넣었다.
+  var SHEETS = {
+    u1C5: { how: "괄호 속 단어를 알맞은 형태로 바꿔 문장 전체를 쓰세요.", q: [
+      ["나는 대학원에서 식품을 공부한다.", "I ___ (study) food at ___"],
+      ["우리 실험실은 매주 시료를 만든다.", "Our laboratory ___ (make) samples ___"],
+      ["작년에 나는 학회에서 포스터를 발표했다.", "Last year, I ___ (present) a poster ___"],
+      ["새 시료는 대조 시료보다 더 어두웠다.", "The new samples ___ (dark) ___ the control samples."],
+      ["실험실에는 분석 장비가 많다.", "There ___ a lot of analytical ___ (equipment) in the laboratory."],
+      ["나는 내년에 논문을 끝내고 싶다.", "I ___ (want, finish) my thesis next year."]] },
+    u1D: { how: "주제: 내가 대학원에서 하는 연구. 한국어 단문 6개를 먼저 쓰고 영어로 옮기세요. 무엇을 공부하는지, 무엇을 했는지, 앞으로 무엇을 할지 씁니다.", ko: 6,
+      chk: ["문장마다 동사가 하나", "지난 일은 과거형", "복수 -s, 3인칭 -s", "비교급은 한 번만", "than(~보다) / then(그다음)", "대문자: I, 첫 글자, 고유명사", "아포스트로피는 '", "철자"] }
+  };
+  var ICON_PEN = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;width:18px;height:18px"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z"></path></svg>';
+  function sheetN(key) { var s = SHEETS[key]; return s ? (s.ko || s.q.length) : 1; }
+  function sheetText(key) { return ((S.a[key] || {}).e || []).join(" ").trim(); }
+  function countW(t) { return (t.match(/[A-Za-z0-9][A-Za-z0-9'’.,%-]*/g) || []).length; }
+  function openSheet(key) {
+    var it = findItem(key); if (!it) return;
+    if (!S.a[key]) S.a[key] = { e: [], k: [], s: 0 };
+    openQ({ mode: "wsheet", key: key, it: it, live: !wd(key).done });
+  }
+  function clockT(s) { return Math.floor(s / 60) + ":" + pad(Math.floor(s % 60)); }
+  function sheetMeta() {
+    var a = S.a[Q.key], m = $("qin").querySelector(".qmeta b"); if (!m) return;
+    m.textContent = countW(a.e.join(" ")) + "단어" + (Q.live ? " · " + clockT(a.s) + (Q.it.isD && Q.it.u.dMin ? " / " + Q.it.u.dMin + "분" : "") : "");
+  }
+  setInterval(function () {
+    if (!Q || Q.mode !== "wsheet" || !Q.live || Q.end || document.hidden) return;
+    var a = S.a[Q.key]; a.s++; if (a.s % 10 === 0) saveState(); sheetMeta();
+  }, 1000);
+  function drawSheet() {
+    var it = Q.it, sh = SHEETS[Q.key], a = S.a[Q.key], n = sheetN(Q.key), h = "", i;
+    var area = function (k, i, rows, label, ph) { return '<textarea class="qtype" data-ans="' + k + '" data-i="' + i + '" rows="' + rows + '"' + (k === "e" ? ' lang="en"' : "") + ' autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="' + label + '" placeholder="' + ph + '">' + esc(a[k][i] || "") + "</textarea>"; };
+    if (Q.end) {
+      frame(1, "", "", '<div class="qend"><span class="qok">' + ICON_CHECK + "</span><h1>" + it.tag + " 끝</h1><p>" + Q.end + '</p></div><p class="qnote">답을 복사해 새 채팅에 붙여 넣으면 채점받을 수 있습니다.</p>' + btn("pbtn rbtn", "w-copy", Q.copied ? "복사했습니다" : "채점받을 답 복사") + btn("lbtn", "x", "닫기") + (Q.manual ? area("m", 0, 8, "직접 복사할 글", "") : ""));
+      if (Q.manual) { var t = $("qin").querySelector('[data-ans="m"]'); t.value = sheetCopy(); t.select(); }
+      return;
+    }
+    h = '<div class="fcard"><span class="qp">Unit ' + it.u.n + " · " + it.tag + '</span><h1>' + esc(it.label) + '</h1><p class="ftip">' + (sh ? sh.how : "문제는 PC 워크북의 Unit " + it.u.n + " " + it.tag + "에 있습니다. 문제 번호를 붙여 답을 쓰세요.") + "</p></div>";
+    if (sh && sh.ko) {
+      h += '<h3><b>1. 한국어 단문</b> 한 문장에 생각 하나</h3>'; for (i = 0; i < n; i++) h += area("k", i, 1, "한국어 단문 " + (i + 1), i + 1 + ".");
+      h += '<h3><b>2. 영어로 옮기기</b></h3>'; for (i = 0; i < n; i++) h += '<div class="wq"><span data-ko="' + i + '">' + (i + 1) + ". " + esc(a.k[i] || "") + "</span>" + area("e", i, 2, "영어 문장 " + (i + 1), "영어로") + "</div>";
+      h += '<h3><b>3. 점검</b></h3><div class="fcard chk">' + sh.chk.map(function (c) { return '<label><input type="checkbox"> ' + c + "</label>"; }).join("") + "</div>";
+    } else if (sh) sh.q.forEach(function (q, i) { h += '<div class="wq"><b>' + (i + 1) + ". " + esc(q[0]) + '</b><span class="fh" lang="en">' + esc(q[1]) + "</span>" + area("e", i, 2, "영어 문장 " + (i + 1), "문장 전체를 쓰세요") + "</div>"; });
+    else h += area("e", 0, 12, "답안", "여기에 쓰세요");
+    h += Q.live ? btn("pbtn rbtn", "w-done", "끝 · 기록") + '<p class="qnote">' + (Q.empty ? "아직 쓴 영어 문장이 없습니다." : "쓰던 답은 자동으로 저장됩니다. 닫았다가 이어서 써도 됩니다.") + "</p>" : btn("pbtn rbtn", "w-end", "채점받을 답 복사하러 가기");
+    frame(0, it.isD ? "D 실전" : it.tag + " 연습", "", h);
+    $("qin").querySelector(".qbar").style.visibility = "hidden";
+    sheetMeta();
+  }
+  function sheetCopy() {
+    var it = Q.it, sh = SHEETS[Q.key], a = S.a[Q.key], n = sheetN(Q.key), m = wd(Q.key).min, o = [];
+    for (var i = 0; i < n; i++) {
+      var ko = sh ? (sh.ko ? a.k[i] : sh.q[i][0]) : "";
+      o.push(sh ? (i + 1) + ". " + (ko || "(한국어 없음)") + "\n→ " + (a.e[i] || "(빈칸)") : a.e[0] || "");
+    }
+    return "IELTS/00_안내/README.md 먼저 읽고 시작해줘.\n워크북 Unit " + it.u.n + "의 " + it.tag + " (" + it.label + ") 폰 앱에서 풀었어. 채점하고, 틀린 건 어느 틀인지 알려줘." + (typeof m === "number" ? " 걸린 시간 " + m + "분." : "") + (Q.key === "u1C5" ? "\n(앱 문제는 워크북 C5에서 고유한 이름만 일반적인 말로 바꾼 것)" : "") + "\n\n" + o.join("\n");
+  }
+  function clickW(a, b) {
+    if (a === "w-open") return openSheet(b.dataset.k);
+    if (!Q || Q.mode !== "wsheet") return;
+    if (a === "w-copy") return copyText(sheetCopy(), function (ok) { if (!Q) return; Q.copied = ok; Q.manual = !ok; drawSheet(); });
+    if (a === "w-end") { var w0 = wd(Q.key); Q.end = countW(sheetText(Q.key)) + "단어" + (typeof w0.min === "number" ? " · " + w0.min + "분" : ""); }
+    if (a === "w-done") {
+      if (!sheetText(Q.key)) { Q.empty = 1; return drawSheet(); }
+      var w = S.w[Q.key] || {}, s = S.a[Q.key], add = Math.max(1, Math.round(s.s / 60));
+      w.min = (typeof w.min === "number" ? w.min : 0) + add; w.done = today; S.w[Q.key] = w; s.s = 0; Q.live = false;
+      Q.end = countW(sheetText(Q.key)) + "단어 · " + add + "분"; buzz(200); saveState();
+    }
+    drawSheet(); $("qview").scrollTop = Q.end ? 0 : $("qview").scrollTop;
+  }
+  document.addEventListener("input", function (e) {
+    var d = e.target.dataset; if (!Q || Q.mode !== "wsheet" || !d || !d.ans || d.ans === "m") return;
+    S.a[Q.key][d.ans][+d.i] = e.target.value;
+    if (d.ans === "k") { var k = $("qin").querySelector('[data-ko="' + d.i + '"]'); if (k) k.textContent = (+d.i + 1) + ". " + e.target.value; }
+    saveState(); sheetMeta();
+  });
 
   // ===== 시간 재기 (앱을 닫았다 열어도 이어서 잰다) =====
   var iv = null, audio = null, wake = null, alerted = false;
