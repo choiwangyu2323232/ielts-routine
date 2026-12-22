@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>IELTS 루틴</title>
-<meta name="theme-color" content="#e6e6ec" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0b11" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#e6e6ec">
+<meta name="color-scheme" content="only light">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* 그레이 네온: 회색 바탕 + 흰 카드 + 진한 카드 두 곳(진행, 탭). 네온색은 면에만 쓰고 글자는 진하게.
-   폰이 다크 모드면 같은 색 구성의 다크 네온으로 바뀐다. 글꼴은 Pretendard(저장소에 포함, 오프라인 가능). */
+   폰 설정과 상관없이 항상 밝은 화면이다. 글꼴은 Pretendard(저장소에 포함, 오프라인 가능). */
 @font-face {
   font-family: "Pretendard";
   src: url("fonts/PretendardVariable.woff2") format("woff2");
@@ -41,32 +41,7 @@
   --on-done: #16161f;
   --warn: #b4361c;
   --font: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b0b11;
-    --surface: #15151f;
-    --field: #0b0b11;
-    --ink: #edecf6;
-    --muted: #9a99ae;
-    --line: #262636;
-    --hero: #15151f;
-    --hero-line: #262636;
-    --hero-ink: #edecf6;
-    --hero-muted: #9a99ae;
-    --hero-track: #262636;
-    --accent: #a594ff;
-    --accent-ink: #b7a9ff;
-    --accent-soft: #24213d;
-    --on-accent: #0b0b11;
-    --done: #5fe3b3;
-    --done-ink: #5fe3b3;
-    --done-soft: #15302a;
-    --on-done: #0b0b11;
-    --warn: #f08a72;
-    color-scheme: dark;
-  }
+  color-scheme: only light;   /* 폰이 다크 모드여도 항상 밝게 */
 }
 
 * { box-sizing: border-box; }
