@@ -1356,17 +1356,51 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
   }
 
   // ----- 소리 -----
-  function speak(w) {
+  // 발음은 미리 만들어 둔 파일(audio/DAY번호.json, 단어 순서대로 mp3)을 쓴다.
+  // 파일을 못 받으면 기기의 영어 음성으로 읽고, 영어 음성이 없으면 소리를 내지 않는다(다른 언어 음성이 영어를 읽지 않게).
+  var clips = {}, playing = null, sayNo = 0;
+  function loadClips(n) {
+    if (!clips[n]) clips[n] = fetch("audio/" + dd(n) + ".json").then(function (r) { if (!r.ok) throw 0; return r.json(); });
+    clips[n].catch(function () { delete clips[n]; });
+    return clips[n];
+  }
+  function hush() {
+    sayNo++;
+    try { if (playing) playing.stop(); } catch (e) {}
+    playing = null;
+    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+  }
+  function speak(n, i) {
+    hush();
     if (S.q.mute) return;
+    var no = sayNo;
+    loadClips(n).then(function (a) {
+      if (no !== sayNo) return;
+      var b = atob(a[i]), u = new Uint8Array(b.length);
+      for (var k = 0; k < b.length; k++) u[k] = b.charCodeAt(k);
+      return new Promise(function (ok, no2) { audio.decodeAudioData(u.buffer, ok, no2); }).then(function (buf) {
+        if (no !== sayNo) return;
+        if (audio.state === "suspended") audio.resume();
+        playing = audio.createBufferSource(); playing.buffer = buf; playing.connect(audio.destination); playing.start();
+      });
+    }).catch(function () { if (no === sayNo) speakDevice(WORDS[n - 1][i][0]); });
+  }
+  function speakDevice(w) {
     try {
-      if (!window.speechSynthesis) return;
-      speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(cleanWord(w).replace(/\bsth\b/g, "something").replace(/\//g, " or ")), v = speechSynthesis.getVoices();
-      u.lang = "en-GB"; u.rate = 0.9;
+      var v = speechSynthesis.getVoices();
       var b = v.filter(function (x) { return /^en[-_]GB/i.test(x.lang); })[0] || v.filter(function (x) { return /^en/i.test(x.lang); })[0];
-      if (b) u.voice = b;
+      if (!b) return;
+      var u = new SpeechSynthesisUtterance(cleanWord(w).replace(/\bsth\b/g, "something").replace(/\//g, " or "));
+      u.voice = b; u.lang = b.lang; u.rate = 0.9;
       speechSynthesis.speak(u);
     } catch (e) {}
+  }
+  // 오늘 쓸 DAY의 발음을 미리 받아 둔다(오프라인 대비)
+  function warmClips() {
+    if (!WORDS.length) return;
+    var n = Math.min(todayDay(), NDAY), a = [n, n + 1, n + 2];
+    dueReviews().forEach(function (r) { a.push(r.m); });
+    a.forEach(function (m) { if (m <= NDAY) loadClips(m).catch(function () {}); });
   }
 
   // ----- 타이핑 채점 -----
@@ -1410,7 +1444,7 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
   function shutQ() {
     if (!Q) return;
     Q = null; $("qview").hidden = true; document.body.style.overflow = "";
-    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+    hush();
     saveState(); render();
   }
   function closeQ() { if (history.state && history.state.q) history.back(); else shutQ(); }
@@ -1470,7 +1504,7 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
       else h += '<div class="qbtns">' + btn("pbtn", "s2", "다음") + "</div>";
       if (Q.i > 0 && !Q.show) h += btn("lbtn", "undo", "앞 단어로 돌아가기");
       frame(Q.i / len, "DAY " + dd(Q.n) + " 거르기", (Q.i + 1) + " / " + len, h);
-      if (Q.said !== Q.i) { Q.said = Q.i; speak(w[0]); }
+      if (Q.said !== Q.i) { Q.said = Q.i; speak(Q.n, Q.i); }
       return;
     }
     var x = Q.queue[0]; w = word(x);
@@ -1490,7 +1524,7 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
         (x.show ? '<div class="qbtns">' + btn("obtn", "bad", "틀렸어") + btn("pbtn", "good", "맞았어") + "</div>" : '<div class="qbtns">' + btn("pbtn", "reveal", "뜻 확인") + '</div><p class="qnote">뜻을 먼저 떠올린 다음 누르세요.</p>');
     }
     frame(Q.ok / Q.total, left, Q.combo >= 3 ? "연속 정답 " + Q.combo : "", h);
-    if (x.k !== "type" && !x.said) { x.said = 1; speak(w[0]); }
+    if (x.k !== "type" && !x.said) { x.said = 1; speak(x.n, x.i); }
     var f = x.k === "type" && !x.res ? $("qtype") : $("qin").querySelector('[data-q="next"]');
     if (f) f.focus({ preventScroll: x.k !== "type" });
   }
@@ -1579,7 +1613,7 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
     var x = Q.queue[0]; if (x.res) return;
     var ok = isRight(word(x)[0], t);
     x.res = ok ? "ok" : "no"; x.typed = t.trim();
-    feel(ok); drawQ(); speak(word(x)[0]);
+    feel(ok); drawQ(); speak(x.n, x.i);
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest ? e.target.closest("[data-q]") : null;
@@ -1590,8 +1624,8 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
     if (a === "rev") return startRev();
     if (!Q) return;
     if (a === "x") return closeQ();
-    if (a === "mute") { S.q.mute = !S.q.mute; if (S.q.mute && window.speechSynthesis) speechSynthesis.cancel(); saveState(); b.innerHTML = S.q.mute ? ICON_MUTE : ICON_SPK; b.setAttribute("aria-label", S.q.mute ? "소리 켜기" : "소리 끄기"); return; }
-    if (a === "say") { var p = b.dataset.w ? b.dataset.w.split("-") : null; return speak(p ? WORDS[p[0] - 1][p[1]][0] : Q.mode === "sort" ? WORDS[Q.n - 1][Q.i][0] : word(x)[0]); }
+    if (a === "mute") { S.q.mute = !S.q.mute; if (S.q.mute) hush(); saveState(); b.innerHTML = S.q.mute ? ICON_MUTE : ICON_SPK; b.setAttribute("aria-label", S.q.mute ? "소리 켜기" : "소리 끄기"); return; }
+    if (a === "say") { var p = b.dataset.w ? b.dataset.w.split("-") : null; return p ? speak(+p[0], +p[1]) : Q.mode === "sort" ? speak(Q.n, Q.i) : speak(x.n, x.i); }
     if (a === "typ") { S.q.typ[Q.n + "-" + b.dataset.j] = typed(Q.n, +b.dataset.j) ? 0 : 1; saveState(); return drawQ(); }
     if (a === "resort") { var o = qd(Q.n); o.s = o.p = rep("0", o.s.length); saveState(); return startStep(Q.n); }
     if (Q.mode === "sort") {
@@ -1814,6 +1848,7 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
   showDate();
   render();
   if (S.sw) showTimer();
+  setTimeout(warmClips, 1500);
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });

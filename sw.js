@@ -1,7 +1,9 @@
 // 오프라인에서도 열리도록 앱 파일을 저장해 둔다.
 // 앱을 고칠 때마다 VERSION을 올리면 폰에 새 버전이 반영된다.
-var VERSION = "v4-1";
+var VERSION = "v4-2";
 var CACHE = "ielts-routine-" + VERSION;
+// 발음 파일은 커서 따로 저장하고, 앱을 고쳐도 지우지 않는다. 발음을 다시 만들면 이 이름을 바꾼다.
+var AUDIO = "ielts-audio-1";
 var FILES = ["./", "index.html", "words.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "fonts/PretendardVariable.woff2"];
 
 self.addEventListener("install", function (e) {
@@ -12,7 +14,7 @@ self.addEventListener("install", function (e) {
 self.addEventListener("activate", function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+      return Promise.all(keys.filter(function (k) { return k.indexOf("ielts-") === 0 && k !== CACHE && k !== AUDIO; }).map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
   );
 });
@@ -36,7 +38,7 @@ self.addEventListener("fetch", function (e) {
       return hit || fetch(e.request).then(function (r) {
         if (r.ok || r.type === "opaque") {
           var copy = r.clone();
-          caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
+          caches.open(e.request.url.indexOf("/audio/") >= 0 ? AUDIO : CACHE).then(function (c) { c.put(e.request, copy); });
         }
         return r;
       });
