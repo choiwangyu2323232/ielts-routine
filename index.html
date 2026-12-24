@@ -1924,8 +1924,10 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
     if (m) a.push(fnorm((m[2] || m[4]) + " " + (m[1] || m[3])));
     return a;
   }
+  // whereas·while을 마침표로 끊은 답은 단어가 다 맞아도 틀리다
+  function cutOff(t) { return /[.!?]\s*(whereas|while)\b/i.test(t); }
   function fRight(s, t, strict) {
-    if (!t.trim() || fAccepts(s).indexOf(fnorm(t)) < 0) return false;
+    if (!t.trim() || cutOff(t) || fAccepts(s).indexOf(fnorm(t)) < 0) return false;
     if (!strict) return true;
     if (/`/.test(t) || !/[.!]\s*$/.test(t)) return false;
     var x = fnorm(t, true), same = [plain(s[0])].concat(s.slice(7)).map(function (e) { return fnorm(e, true); }).filter(function (e) { return e.toLowerCase() === x.toLowerCase(); });
@@ -1951,6 +1953,7 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
   }
   function whyWrong(s, t, c, strict) {
     if (!t.trim()) return "";
+    if (cutOff(t)) return "whereas·while 앞은 마침표가 아니라 쉼표입니다. 혼자서는 문장이 되지 못합니다.";
     if (!c.miss.length && !c.extra.length && strict) return !/[.!]\s*$/.test(t) ? "단어는 다 맞습니다. 문장 끝 마침표가 빠졌습니다." : /`/.test(t) ? "단어는 다 맞습니다. 아포스트로피는 ` 가 아니라 ' 입니다." : "단어는 다 맞습니다. 대문자를 확인하세요.";
     var art = function (w) { return w === "the" || w === "a" || w === "an"; };
     if (c.miss.slice().sort().join() === c.extra.slice().sort().join()) return "단어는 다 맞고 순서만 다릅니다." + (/ than /.test(plain(s[0])) ? " than 바로 뒤에 견주는 대상을 둡니다." : "");
