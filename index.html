@@ -651,6 +651,16 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
         <div id="g-frame"></div>
       </div>
 
+      <div id="spWrap" class="block">
+        <h3>내 철자 연습 <span id="spSub"></span></h3>
+        <div id="g-spell"></div>
+      </div>
+
+      <div id="diWrap" class="block">
+        <h3>받아쓰기 <span>· 배운 단어</span></h3>
+        <div id="g-dict"></div>
+      </div>
+
       <h3>단어 복습 <span id="revSub"></span></h3>
       <div id="g-revgo"></div>
       <ul class="revs" id="g-rev"></ul>
@@ -792,6 +802,7 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
 
 <script src="words.js"></script>
 <script src="frames.js"></script>
+<script src="spell.js"></script>
 <script>
 (function () {
   "use strict";
@@ -857,6 +868,12 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
     if (!Array.isArray(x.f.c)) x.f.c = [];
     x.a = x.a && typeof x.a === "object" ? x.a : {};         // 앱에서 쓴 워크북 답
     if (!x.f.from) x.f.from = dayKey(new Date());
+    x.sp = x.sp && typeof x.sp === "object" ? x.sp : {};     // 내 철자 연습 (아래 "내 철자 연습" 참고)
+    ["d", "log"].forEach(function (k) { if (!x.sp[k] || typeof x.sp[k] !== "object") x.sp[k] = {}; });
+    if (!x.sp.from) x.sp.from = dayKey(new Date());
+    x.di = x.di && typeof x.di === "object" ? x.di : {};     // 받아쓰기 (아래 "받아쓰기" 참고)
+    ["h", "w", "log"].forEach(function (k) { if (!x.di[k] || typeof x.di[k] !== "object") x.di[k] = {}; });
+    if (!x.di.from) x.di.from = dayKey(new Date());
     if (!x.seeded) {
       // 시작 상태: 워크북 Unit 1은 C1~C4를 이미 풂 (C5·D 남음)
       ["u1C1", "u1C2", "u1C3", "u1C4"].forEach(function (k) { if (!x.w[k]) x.w[k] = { done: "pre", min: null }; });
@@ -1032,6 +1049,8 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
     Object.keys(S.w).forEach(function (k) { add(S.w[k] && S.w[k].done); });
     Object.keys(S.q.log).forEach(add);   // 단어 연습을 한 날
     Object.keys(S.f.log).forEach(add);   // 라이팅 틀 연습을 한 날
+    Object.keys(S.sp.log).forEach(add);  // 철자 연습을 한 날
+    Object.keys(S.di.log).forEach(add);  // 받아쓰기를 한 날
     return a;
   }
   function weekStart(k) { var d = parseKey(k), dow = (d.getDay() + 6) % 7; return addDays(k, -dow); }
@@ -1154,6 +1173,8 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
 
     renderRevBtn();
     renderFrames();
+    renderSpell();
+    renderDict();
 
     // 밤: 밀린 복습 — 하루 몫만
     var quota = isRest() ? LATE_QUOTA_REST : LATE_QUOTA;
@@ -1170,6 +1191,8 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
     if (cu || writingToday()) { total++; if (writingToday()) done++; }
     // 틀 연습은 넣은 다음 날부터 할 일로 센다 (이미 다 마친 날의 기록이 바뀌지 않게)
     if (FRAMES.length && (S.f.log[today] || today > S.f.from)) { total++; if (S.f.log[today]) done++; }
+    if (S.sp.log[today] || (today > S.sp.from && spPlan().length)) { total++; if (S.sp.log[today] && !spHeld()) done++; }
+    if (WORDS.length && (S.di.log[today] || today > S.di.from)) { total++; if (S.di.log[today] && !diHeld()) done++; }
     revs.forEach(function (r) { total++; if (revDone(r.m, r.k)) done++; });
     if (isRest()) { var q = Math.min(quota, late.length + ldt); total += q; done += Math.min(ldt, q); }
     $("doneN").textContent = done;
@@ -1534,9 +1557,10 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
     playing = null;
     try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
   }
-  function speak(n, i) {
+  // fail을 주면 소리를 꺼 두었어도 들려주고, 소리를 못 냈을 때 fail을 부른다 (받아쓰기)
+  function speak(n, i, fail) {
     hush();
-    if (S.q.mute) return;
+    if (S.q.mute && !fail) return;
     var no = sayNo;
     loadClips(n).then(function (a) {
       if (no !== sayNo) return;
@@ -1547,7 +1571,7 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
         if (audio.state === "suspended") audio.resume();
         playing = audio.createBufferSource(); playing.buffer = buf; playing.connect(audio.destination); playing.start();
       });
-    }).catch(function () { if (no === sayNo) speakDevice(WORDS[n - 1][i][0]); });
+    }).catch(function () { if (no === sayNo && !speakDevice(WORDS[n - 1][i][0]) && fail) fail(); });
   }
   function speakDevice(w) {
     try {
@@ -1557,6 +1581,7 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
       var u = new SpeechSynthesisUtterance(cleanWord(w).replace(/\bsth\b/g, "something").replace(/\//g, " or "));
       u.voice = b; u.lang = b.lang; u.rate = 0.9;
       speechSynthesis.speak(u);
+      return true;
     } catch (e) {}
   }
   // 오늘 쓸 DAY의 발음을 미리 받아 둔다(오프라인 대비)
@@ -1668,6 +1693,8 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
     var w, h;
     if (Q.mode === "wsheet") return drawSheet();
     if (Q.mode[0] === "f") return drawF();
+    if (Q.mode === "spell") return drawS();
+    if (Q.mode === "dict") return drawD();
     if (Q.end) return drawEnd();
     if (Q.mode === "list") return drawList();
     if (Q.mode === "sort") {
@@ -1793,6 +1820,8 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
     var a = b.dataset.q, x = Q && Q.queue ? Q.queue[0] : null;
     if (a.slice(0, 2) === "f-") return clickF(a, b);
     if (a.slice(0, 2) === "w-") return clickW(a, b);
+    if (a.slice(0, 2) === "s-") return clickS(a);
+    if (a.slice(0, 2) === "d-") return clickD(a);
     if (a === "go") return startStep(+b.dataset.n);
     if (a === "list") return openQ({ mode: "list", n: +b.dataset.n });
     if (a === "rev") return startRev();
@@ -2150,6 +2179,201 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
       return head + '<li><button type="button" class="unit' + (o.n && !o.due ? " fin" : "") + '" data-q="f-one" data-f="' + f.id + '"><span class="un">' + f.f + '</span><span class="ut">' + esc(f.t) + '</span><span class="us">' + st + "</span></button></li>";
     }).join("");
     $("fSum").textContent = known + " / " + FRAMES.length + " 배움";
+  }
+
+  // ===== 내 철자 연습 =====
+  // S.sp = { from: 처음 켠 날, d: 단어별 { r: 이어서 맞힌 횟수, due: 다음에 볼 날(없으면 끝), x: 틀린 횟수 }, log: 날짜별 푼 단어 수, t: 하던 판 }
+  // 하루 5개(1분쯤). 복습할 단어를 먼저 내고 남는 자리에 새 단어를 넣는다. 처음 맞힌 뒤 1·3·7일째에도 맞히면 끝난다.
+  var SPELL = window.SPELL || [], SP_DAY = 5;
+  function spWord(w) { for (var i = 0; i < SPELL.length; i++) if (SPELL[i][0] === w) return SPELL[i]; return null; }
+  function spOf(w) { return S.sp.d[w] || {}; }
+  function spDone() { return SPELL.filter(function (s) { return S.sp.d[s[0]] && !spOf(s[0]).due; }).length; }
+  function spPlan() {
+    var ws = SPELL.map(function (s) { return s[0]; });
+    var due = ws.filter(function (w) { return spOf(w).due && spOf(w).due <= today; }).sort(function (a, b) { return spOf(a).due < spOf(b).due ? -1 : spOf(a).due > spOf(b).due ? 1 : 0; });
+    return due.concat(ws.filter(function (w) { return !S.sp.d[w]; })).slice(0, SP_DAY);
+  }
+  function spHeld() { var t = S.sp.t; return t && t.date === today && Array.isArray(t.queue) && t.queue.length && t.queue.every(function (x) { return spWord(x.w); }) ? t : null; }
+  function spRight(s, t) {
+    var x = t.trim().toLowerCase();
+    return [s[0], us(s[0])].concat(s.slice(2)).indexOf(x) >= 0;
+  }
+  function spSay(w) {
+    for (var n = 0; n < WORDS.length; n++) for (var i = 0; i < WORDS[n].length; i++) if (WORDS[n][i][0] === w) return speak(n + 1, i);
+    hush(); if (!S.q.mute) speakDevice(w);
+  }
+  // 글자마다 견주어 빠진 글자와 잘못 쓴 글자를 표시한다
+  function spMarks(w, t) {
+    var c = compare(w.split("").join(" "), t.toLowerCase().replace(/\s+/g, "").split("").join(" "));
+    var tidy = function (h) { return h.replace(/ /g, "").replace(/<\/(mark|s)><\1>/g, ""); };
+    return { right: tidy(c.right), mine: tidy(c.mine) };
+  }
+  function spStart(more) {
+    var t = more ? null : spHeld(), ws;
+    if (!t) {
+      ws = more ? shuffle(SPELL.map(function (s) { return s[0]; }).filter(function (w) { return S.sp.d[w]; })).slice(0, SP_DAY) : spPlan();
+      if (!ws.length) return;
+      t = { date: today, queue: shuffle(ws).map(function (w) { return { w: w }; }), total: ws.length, ok: 0, wrong: [], more: more ? 1 : 0 };
+    }
+    var q = JSON.parse(JSON.stringify(t)); q.mode = "spell";
+    openQ(q);
+  }
+  function drawS() {
+    if (Q.end) {
+      frame(1, "", "", '<div class="qend"><h1>철자 연습 끝</h1><p>단어 ' + Q.total + "개 · 틀린 단어 " + Q.wrong.length + "개</p><p>" + (spDone() === SPELL.length ? "철자 " + SPELL.length + "개를 모두 익혔습니다" : "익힌 철자 " + spDone() + " / " + SPELL.length) + '</p></div><div style="height:72px"></div><div class="endsheet"><span class="endpeek">' + peek(110, "happy") + "</span>" + btn("pbtn rbtn", "x", "닫기") + "</div>" +
+        (Q.wrong.length ? '<h3>다시 볼 단어</h3><ul class="wlist">' + Q.wrong.map(function (w) { var o = spOf(w); return '<li><span class="wx"><b lang="en">' + esc(w) + "</b>" + esc(spWord(w)[1]) + (o.due ? " · " + mdw(o.due) + "에 다시" : "") + "</span></li>"; }).join("") + "</ul>" : ""));
+      $("qview").scrollTop = 0;
+      return;
+    }
+    var x = Q.queue[0], s = spWord(x.w), h, m, f;
+    h = '<div class="qcard"><span class="qw ko">' + esc(s[1]) + "</span>" + (x.res ? "" : '<span class="qh" lang="en">' + esc(hintOf(s[0])) + "</span>") + "</div>";
+    if (!x.res) h += '<input class="qtype" id="stype" type="text" lang="en" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="영어로 쓰기" placeholder="철자를 끝까지 쓰세요"><div class="qbtns">' + btn("obtn", "s-idk", "모르겠어") + btn("pbtn", "s-check", "확인") + "</div>";
+    else {
+      m = x.res === "no" && x.typed ? spMarks(s[0], x.typed) : null;
+      h += '<div class="qfb v' + (x.res === "ok" ? "" : " no") + '" role="status">' + peek(52, x.res === "ok" ? "happy" : "oops") + '<div><b lang="en">' + (m ? m.right : esc(s[0])) + "</b>" + (m ? '<span lang="en">내 답: ' + m.mine + "</span>" : "") + "<span>" + (x.res === "ok" ? "맞았습니다" : "판 끝에 한 번 더 나옵니다") + '</span></div></div><div class="qbtns"><button type="button" class="spk" data-q="s-say" aria-label="발음 듣기">' + ICON_SPK + "</button>" + btn("pbtn", "s-next", "계속") + "</div>";
+    }
+    frame(Q.ok / Q.total, "내 철자" + (x.re ? " · 한 번 더" : ""), Q.combo >= 3 ? "연속 정답 " + Q.combo : "", h);
+    f = x.res ? $("qin").querySelector('[data-q="s-next"]') : $("stype");
+    if (f) f.focus({ preventScroll: !!x.res });
+  }
+  function spAnswer(t) {
+    var x = Q.queue[0], ok = spRight(spWord(x.w), t);
+    if (x.res) return;
+    x.res = ok ? "ok" : "no"; x.typed = t.trim();
+    feel(ok); drawS(); spSay(x.w);
+  }
+  function spNext() {
+    var x = Q.queue.shift(), ok = x.res === "ok", o = spOf(x.w);
+    // 다음에 볼 날은 그날 처음 쓴 답으로만 정한다. "한 번 더 하기"에서는 틀렸을 때만 다시 넣는다
+    if (!x.re && (!ok || !Q.more)) {
+      o.r = ok ? (o.r || 0) + 1 : 0;
+      if (!ok) { o.x = (o.x || 0) + 1; o.due = addDays(today, REV[0]); }
+      else if (o.r <= REV.length) o.due = addDays(today, REV[o.r - 1] - (o.r > 1 ? REV[o.r - 2] : 0));
+      else delete o.due;
+      S.sp.d[x.w] = o;
+    }
+    if (!x.re) S.sp.log[today] = (S.sp.log[today] || 0) + 1;
+    if (ok) Q.ok++;
+    else { if (Q.wrong.indexOf(x.w) < 0) Q.wrong.push(x.w); Q.queue.push({ w: x.w, re: 1 }); }
+    if (Q.queue.length) S.sp.t = { date: Q.date, queue: Q.queue.map(function (y) { return { w: y.w, re: y.re }; }), total: Q.total, ok: Q.ok, wrong: Q.wrong, more: Q.more };
+    else { delete S.sp.t; Q.end = 1; buzz(120); }
+    saveState(); drawS();
+  }
+  function clickS(a) {
+    if (a === "s-go" || a === "s-more") return spStart(a === "s-more");
+    var x = Q && Q.mode === "spell" && !Q.end ? Q.queue[0] : null;
+    if (!x) return;
+    if (a === "s-say") spSay(x.w);
+    else if (a === "s-next" && x.res) spNext();
+    else if (a === "s-idk") spAnswer("");
+    else if (a === "s-check" && !x.res) { if ($("stype").value.trim()) spAnswer($("stype").value); else $("stype").focus(); }
+  }
+  document.addEventListener("keydown", function (e) {
+    if (Q && e.key === "Enter" && e.target.id === "stype" && !e.isComposing) { e.preventDefault(); clickS("s-check"); }
+  });
+  function renderSpell() {
+    $("spWrap").hidden = !SPELL.length;
+    if (!SPELL.length) return;
+    var held = spHeld(), n = spPlan().length, l = S.sp.log[today], fin = spDone() === SPELL.length, h;
+    $("spSub").textContent = "· 익힘 " + spDone() + " / " + SPELL.length;
+    var card = function (cls, t, sub, b) { return '<div class="dcard' + cls + '"><div class="dtop"><div class="dl"><span class="dday fd">' + t + '</span><span class="dsub">' + sub + "</span></div></div>" + b + "</div>"; };
+    if (held) h = card("", "하던 철자 연습", held.queue.length + "개 남음", btn("pbtn", "s-go", "이어서 하기"));
+    else if (l || !n) h = card(" done", l ? "오늘 철자 끝" : fin ? "모두 익혔습니다" : "오늘은 쉬는 날", l ? "단어 " + l + "개" : fin ? "철자 " + SPELL.length + "개" : "복습할 철자가 없습니다", btn("lbtn", "s-more", "섞어서 한 번 더"));
+    else h = card("", "철자 " + n + "개 쓰기", "약 1분", btn("pbtn", "s-go", "시작"));
+    $("g-spell").innerHTML = h;
+  }
+
+  // ===== 받아쓰기 =====
+  // S.di = { from: 처음 켠 날, h: 들은 단어("DAY-순서") 1, w: 틀린 단어 → 다시 들을 날, log: 날짜별 단어 수, t: 하던 판 }
+  // 하루 8개(2분쯤). 배운 DAY의 한 단어짜리만 낸다. 틀린 단어는 다음 날부터 먼저 나온다.
+  var DI_DAY = 8;
+  function diWord(k) { var p = k.split("-"), d = WORDS[p[0] - 1]; return d && d[p[1]] ? d[p[1]] : null; }
+  function diPool() {
+    var a = [], days = [];
+    for (var n = 1; n <= WORDS.length; n++) if (vd(n).learn) days.push(n);
+    if (!days.length && WORDS.length) days = [1];
+    days.forEach(function (n) { WORDS[n - 1].forEach(function (w, i) { if (/^[a-z]+$/i.test(cleanWord(w[0]))) a.push(n + "-" + i); }); });
+    return a;
+  }
+  function diPick(more) {
+    var pool = diPool(), due = more ? [] : Object.keys(S.di.w).filter(function (k) { return S.di.w[k] <= today && diWord(k); }).sort(function (a, b) { return S.di.w[a] < S.di.w[b] ? -1 : S.di.w[a] > S.di.w[b] ? 1 : 0; }).slice(0, DI_DAY / 2);
+    var rest = pool.filter(function (k) { return !S.di.w[k]; }), fresh = rest.filter(function (k) { return !S.di.h[k]; }), again = rest.filter(function (k) { return S.di.h[k]; });
+    return shuffle(due.concat(shuffle(fresh), shuffle(again)).slice(0, DI_DAY));
+  }
+  function diHeld() { var t = S.di.t; return t && t.date === today && Array.isArray(t.queue) && t.queue.length && t.queue.every(function (x) { return diWord(x.w); }) ? t : null; }
+  // 듣기 연습이라 소리를 꺼 두었어도 단어는 들려준다
+  function diSay(k) {
+    var p = k.split("-"), q = Q;
+    speak(+p[0], +p[1], function () { if (Q === q && $("dino")) $("dino").hidden = false; });
+  }
+  function diStart(more) {
+    var t = more ? null : diHeld(), ks;
+    if (!t) {
+      ks = diPick(more);
+      if (!ks.length) return;
+      t = { date: today, queue: ks.map(function (k) { return { w: k }; }), total: ks.length, ok: 0, wrong: [] };
+    }
+    var q = JSON.parse(JSON.stringify(t)); q.mode = "dict";
+    openQ(q);
+  }
+  function drawD() {
+    if (Q.end) {
+      frame(1, "", "", '<div class="qend"><h1>받아쓰기 끝</h1><p>단어 ' + Q.total + "개 · 틀린 단어 " + Q.wrong.length + '개</p></div><div style="height:72px"></div><div class="endsheet"><span class="endpeek">' + peek(110, "happy") + "</span>" + btn("pbtn rbtn", "x", "닫기") + "</div>" +
+        (Q.wrong.length ? '<h3>다시 들을 단어</h3><ul class="wlist">' + Q.wrong.map(function (k) { var p = k.split("-"); return wordLi(+p[0], +p[1]) + "</li>"; }).join("") + "</ul>" : ""));
+      $("qview").scrollTop = 0;
+      return;
+    }
+    var x = Q.queue[0], w = diWord(x.w), c = cleanWord(w[0]), h, m, f;
+    if (!x.res) {
+      h = '<div class="qcard"><div class="qbtns">' + btn("obtn", "d-say", "다시 듣기") + (x.hint ? "" : btn("obtn", "d-hint", "뜻 보기")) + "</div>" + (x.hint ? '<span class="fh">' + esc(w[2]) + "</span>" : "") + '<p class="qnote" id="dino" hidden>소리를 내지 못했습니다. 인터넷과 폰 소리 크기를 확인하고 "다시 듣기"를 누르세요.</p></div>' +
+        '<input class="qtype" id="dtype" type="text" lang="en" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="들은 단어 쓰기" placeholder="들은 단어를 쓰세요"><div class="qbtns">' + btn("obtn", "d-idk", "모르겠어") + btn("pbtn", "d-check", "확인") + "</div>";
+    } else {
+      m = x.res === "no" && x.typed ? spMarks(c, x.typed) : null;
+      h = '<div class="qcard"><span class="qw ko">' + esc(w[2]) + "</span>" + pos(w) + '</div><div class="qfb v' + (x.res === "ok" ? "" : " no") + '" role="status">' + peek(52, x.res === "ok" ? "happy" : "oops") + '<div><b lang="en">' + (m ? m.right : esc(c)) + "</b>" + (m ? '<span lang="en">내 답: ' + m.mine + "</span>" : "") + "<span>" + (x.res === "ok" ? "맞았습니다" : "판 끝에 한 번 더 나옵니다") + '</span></div></div><div class="qbtns"><button type="button" class="spk" data-q="d-say" aria-label="발음 듣기">' + ICON_SPK + "</button>" + btn("pbtn", "d-next", "계속") + "</div>";
+    }
+    frame(Q.ok / Q.total, "받아쓰기" + (x.re ? " · 한 번 더" : ""), Q.combo >= 3 ? "연속 정답 " + Q.combo : "", h);
+    if (!x.said) { x.said = 1; diSay(x.w); }
+    f = x.res ? $("qin").querySelector('[data-q="d-next"]') : $("dtype");
+    if (f) f.focus({ preventScroll: !!x.res });
+  }
+  function diAnswer(t) {
+    var x = Q.queue[0];
+    if (x.res) return;
+    x.res = isRight(diWord(x.w)[0], t) ? "ok" : "no"; x.typed = t.trim();
+    feel(x.res === "ok"); drawD();
+    if (x.res === "no") diSay(x.w);
+  }
+  function diNext() {
+    var x = Q.queue.shift(), ok = x.res === "ok";
+    if (!x.re) {
+      S.di.h[x.w] = 1; S.di.log[today] = (S.di.log[today] || 0) + 1;
+      if (ok) delete S.di.w[x.w]; else S.di.w[x.w] = addDays(today, 1);
+    }
+    if (ok) Q.ok++;
+    else { if (Q.wrong.indexOf(x.w) < 0) Q.wrong.push(x.w); Q.queue.push({ w: x.w, re: 1 }); }
+    if (Q.queue.length) S.di.t = { date: Q.date, queue: Q.queue.map(function (y) { return { w: y.w, re: y.re }; }), total: Q.total, ok: Q.ok, wrong: Q.wrong };
+    else { delete S.di.t; Q.end = 1; hush(); buzz(120); }
+    saveState(); drawD();
+  }
+  function clickD(a) {
+    if (a === "d-go" || a === "d-more") return diStart(a === "d-more");
+    var x = Q && Q.mode === "dict" && !Q.end ? Q.queue[0] : null, v;
+    if (!x) return;
+    if (a === "d-say") { if ($("dino")) $("dino").hidden = true; diSay(x.w); if ($("dtype")) $("dtype").focus(); }
+    else if (a === "d-next" && x.res) diNext();
+    else if (a === "d-idk") diAnswer("");
+    else if (a === "d-hint" && !x.res) { v = $("dtype").value; x.hint = 1; drawD(); $("dtype").value = v; }
+    else if (a === "d-check" && !x.res) { if ($("dtype").value.trim()) diAnswer($("dtype").value); else $("dtype").focus(); }
+  }
+  document.addEventListener("keydown", function (e) {
+    if (Q && e.key === "Enter" && e.target.id === "dtype" && !e.isComposing) { e.preventDefault(); clickD("d-check"); }
+  });
+  function renderDict() {
+    $("diWrap").hidden = !WORDS.length;
+    if (!WORDS.length) return;
+    var held = diHeld(), l = S.di.log[today];
+    $("g-dict").innerHTML = '<div class="dcard' + (l && !held ? " done" : "") + '"><div class="dtop"><div class="dl"><span class="dday fd">' + (held ? "하던 받아쓰기" : l ? "오늘 받아쓰기 끝" : "단어 " + DI_DAY + "개 듣고 쓰기") + '</span><span class="dsub">' + (held ? held.queue.length + "개 남음" : l ? "단어 " + l + "개" : "영국식 발음 · 약 2분") + "</span></div></div>" +
+      (held ? btn("pbtn", "d-go", "이어서 하기") : l ? btn("lbtn", "d-more", "한 번 더") : btn("pbtn", "d-go", "시작")) + "</div>";
   }
 
   // ===== 워크북 문제를 앱에서 풀기 =====
