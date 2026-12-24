@@ -1,0 +1,30 @@
+// 내 철자 연습 단어: [바른 철자, 뜻, 다른 바른 철자…]
+// 기록은 단어로 저장하므로 순서를 바꾸거나 뒤에 더해도 된다. 저장소가 공개라서 틀리게 쓴 철자는 넣지 않는다.
+window.SPELL = [
+  ["people", "사람들"],
+  ["example", "예, 보기"],
+  ["quality", "품질, 질"],
+  ["children", "아이들 (child의 복수)"],
+  ["village", "마을"],
+  ["they", "그들, 그것들"],
+  ["reason", "이유"],
+  ["building", "건물"],
+  ["huge", "거대한"],
+  ["finally", "마지막으로, 마침내"],
+  ["protect", "보호하다"],
+  ["space", "공간, 우주"],
+  ["younger", "더 젊은, 더 어린"],
+  ["replace", "대체하다"],
+  ["explain", "설명하다"],
+  ["never", "결코 ~ 않다"],
+  ["garden", "정원"],
+  ["coastal", "해안의"],
+  ["retire", "은퇴하다"],
+  ["retirement", "은퇴"],
+  ["political", "정치적인"],
+  ["performance", "성과, 공연"],
+  ["programmes", "프로그램들 (영국식 철자, 복수)"],
+  ["emigrate", "(다른 나라로) 이민 가다"],
+  ["evolve", "진화하다, 발전하다"],
+  ["despatch", "발송, 발송하다", "dispatch"]
+];
