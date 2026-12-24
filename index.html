@@ -519,6 +519,20 @@ header, .bhead { padding: 0; }
 .tile2 { border: 2px solid var(--ink); border-radius: 6px; }
 .wq { border-radius: 0; border-top: 1px solid var(--line); padding: 14px 0; }
 .wq > span:first-child { color: var(--ink); }
+.wq > b { word-break: keep-all; }
+.wdata { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.4; }
+.wdata caption { text-align: left; font-weight: 700; padding-bottom: 6px; }
+.wdata th, .wdata td { border-top: 1px solid var(--line); padding: 7px 8px 7px 0; text-align: left; vertical-align: top; word-break: keep-all; }
+.wpic { overflow-x: auto; border: 1px solid var(--line); }
+.wpic button { display: block; width: 100%; padding: 0; border: 0; background: #ffffff; cursor: zoom-in; }
+.wpic img { display: block; width: 100%; height: auto; }
+.wpic.big button { width: 960px; cursor: zoom-out; }
+.wpicb { display: flex; gap: 10px; }
+.wpicb .lbtn { flex: 1; }
+.wmat summary { min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.wmat .warn { margin: 0; font-size: 14px; color: var(--warn); }
+.wmat { display: flex; flex-direction: column; gap: 8px; }
+.wold { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }
 
 /* 문제 화면 */
 .qview { background: var(--bg); overflow-x: hidden; }
@@ -705,6 +719,7 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
     <button type="button" class="bbtn" id="importBtn">백업에서 되살리기</button>
     <button type="button" class="bbtn armed" id="importGo" hidden></button>
   </div>
+  <input type="file" id="picFile" accept="image/*" hidden>
   <input type="file" id="importFile" accept="application/json,.json" hidden>
   <p class="note" id="backupNote"></p>
 </section>
@@ -961,7 +976,7 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
 
   function wAmt(it) {
     var u = it.u, w = wd(it.key);
-    var a = it.isD ? "D 실전 · " + targetText(u) : "C 연습" + (SHEETS[it.key] ? " · " + sheetN(it.key) + "문장" : "");
+    var a = it.isD ? "D 실전 · " + targetText(u) : "C 연습" + (SHEETS[it.key] ? " · " + sheetN(it.key) + (SHEETS[it.key].pick ? "칸" : "문장") : "");
     if (typeof w.min === "number") a += " · " + w.min + "분";
     if (it.isD && u.dMin && typeof w.min === "number") a += w.min <= u.dMin * (u.per ? 2 : 1) ? " (목표 안)" : " (목표보다 " + (w.min - u.dMin * (u.per ? 2 : 1)) + "분 더)";
     return a;
@@ -2123,8 +2138,43 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
   }
 
   // ===== 워크북 문제를 앱에서 풀기 =====
-  // S.a[항목] = { e: 영어 답들, k: 한국어 단문들, s: 쓰는 데 걸린 초 }. 문제를 앱에 넣지 않은 항목은 빈 답안지만 나온다.
+  // S.a[항목] = { e: 답들, k: 한국어 단문·계획, s: 쓰는 데 걸린 초, old: 문제가 앱에 없을 때 빈 답안지에 쓴 답 }. 문제를 앱에 넣지 않은 항목은 빈 답안지만 나온다.
   // 저장소가 공개라서 워크북 문장 가운데 개인 정보가 들어간 말은 일반적인 말로 바꿔 넣었다.
+  // 교재에서 온 그림과 문제 문장도 넣지 않는다. 그림의 내용은 새로 쓴 표(어림값)로 보여 준다. 정답은 넣지 않는다.
+  // how 안내 · mat 자료(MATS의 이름들) · data 문제 문장 · q [문제, 힌트] · ph 답 칸 안내 · pick 영어 문장이 아닌 답(단어 수 대신 칸 수) · ko 한국어 단문 수
+  // plan 쓰기 전 계획 칸(k에 저장) · rows 답 칸 줄 수 · chk 점검 · note 복사할 때 붙이는 말
+  function dataTable(cap, rows) {
+    return '<table class="wdata"><caption>' + cap + "</caption>" + rows.map(function (r, i) {
+      return "<tr>" + r.map(function (c, j) { return i && j ? "<td>" + c + "</td>" : '<th scope="' + (i ? "row" : "col") + '">' + c + "</th>"; }).join("") + "</tr>";
+    }).join("") + "</table>";
+  }
+  var MATS = {};
+  MATS.birds = { t: "야생 조류 선그래프", h: dataTable("한 나라의 야생 조류 수, 1975~2020년 (단위: 천 마리, 어림값)", [
+    ["집단", "1975", "중간", "2020"],
+    ["Coastal 해안", "111", "1992년쯤 136까지 꾸준히 증가, 2000년 138, 그 뒤 131~138", "134"],
+    ["All species 전체", "111", "99~113 사이에서 오르내림", "109"],
+    ["Woodland 숲", "104", "1976년 108, 2000년 84", "88"],
+    ["Farmland 농지", "110", "1976년 112, 그 뒤 꾸준히 감소, 2002년 58", "56"]]) };
+  MATS.canning = { t: "과일 통조림 공정도", h: dataTable("과일 통조림 공정 14단계", [
+    ["순서", "단계"],
+    ["1~5", "hand picking → transporting → washing → quality checking → cold storing"],
+    ["6~10", "weighing / grading → peeling → coring / slicing → canning → sealing"],
+    ["11~14", "cooking / sterilising → labelling → storage → despatch"]]) };
+  MATS.village = { t: "Stokeford 마을 지도", h: dataTable("Stokeford 마을 지도", [
+    ["", "1930", "2010"],
+    ["농지", "큰길 양쪽에 있음", "없음"],
+    ["집", "큰길가에 10여 채", "큰길과 새 길을 따라 많이 있음"],
+    ["상점", "2곳", "없음"],
+    ["우체국", "있음", "있음"],
+    ["초등학교", "건물 1채", "건물이 더 커짐"],
+    ["큰 저택", "넓은 정원이 있는 집", "양로원. 건물은 더 크고 정원은 더 작음"],
+    ["강·다리·큰길", "있음", "있음"]]) };
+  MATS.hours = { t: "일한 시간 막대그래프", h: dataTable("하루 평균 일한 시간 (어림값)", [
+    ["집단", "유급 노동", "집안일 (무급)", "합계"],
+    ["남편 24–44세", "7.0", "2.5", "9.5"],
+    ["아내 24–44세", "5.5", "5.0", "10.5"],
+    ["남편 45–64세", "6.8", "2.0", "8.8"],
+    ["아내 45–64세", "6.2", "4.5", "10.7"]]) };
   var SHEETS = {
     u1C5: { how: "괄호 속 단어를 알맞은 형태로 바꿔 문장 전체를 쓰세요.", q: [
       ["나는 대학원에서 식품을 공부한다.", "I ___ (study) food at ___"],
@@ -2132,28 +2182,154 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
       ["작년에 나는 학회에서 포스터를 발표했다.", "Last year, I ___ (present) a poster ___"],
       ["새 시료는 대조 시료보다 더 어두웠다.", "The new samples ___ (dark) ___ the control samples."],
       ["실험실에는 분석 장비가 많다.", "There ___ a lot of analytical ___ (equipment) in the laboratory."],
-      ["나는 내년에 논문을 끝내고 싶다.", "I ___ (want, finish) my thesis next year."]] },
+      ["나는 내년에 논문을 끝내고 싶다.", "I ___ (want, finish) my thesis next year."]],
+      note: "앱 문제는 워크북 C5에서 고유한 이름만 일반적인 말로 바꾼 것" },
     u1D: { how: "주제: 내가 대학원에서 하는 연구. 한국어 단문 6개를 먼저 쓰고 영어로 옮기세요. 무엇을 공부하는지, 무엇을 했는지, 앞으로 무엇을 할지 씁니다.", ko: 6,
-      chk: ["문장마다 동사가 하나", "지난 일은 과거형", "복수 -s, 3인칭 -s", "비교급은 한 번만", "than(~보다) / then(그다음)", "대문자: I, 첫 글자, 고유명사", "아포스트로피는 '", "철자"] }
+      chk: ["문장마다 동사가 하나", "지난 일은 과거형", "복수 -s, 3인칭 -s", "비교급은 한 번만", "than(~보다) / then(그다음)", "대문자: I, 첫 글자, 고유명사", "아포스트로피는 '", "철자"] },
+    u2C1: { how: "서론을 틀 1에 맞게 다시 쓰세요. 동사, 명사구, 시간·장소 세 곳을 모두 바꿉니다.", q: [
+      ["The graph displays the numbers of different birds in the one country between 1975 and 2020.", "야생 조류 네 집단의 선그래프"],
+      ["The diagram shows displays fruit is put in cans.", "과일 통조림 공정도"],
+      ["The maps below display Stokeford village in 1930 and in 2010.", "마을 지도 두 장"],
+      ["The cruise passengers number is increase in 2003 more than 1975.", "영국 크루즈 승객의 전체 수(표)와 나이대별 비율(그래프), 1975년과 2003년"]],
+      note: "앱 문제는 워크북 C1의 문장을 같은 실수가 있는 새 문장으로 바꾼 것" },
+    u2C2: { how: "가장 좋은 개요를 하나 고르고, 나머지가 왜 안 되는지 한 줄씩 쓰세요. 고른 문장의 칸은 비워 둡니다.", mat: ["birds"], pick: 1, ph: "안 되는 까닭 한 줄", q: [
+      ["가장 좋은 개요는? (a~d)", "", "a~d 가운데 하나"],
+      ["a) Overall, coastal species were first, all species second, woodland species third and farmland species last."],
+      ["b) Overall, the number of farmland birds fell from about 110,000 to about 56,000."],
+      ["c) Overall, coastal birds became more numerous, whereas woodland and especially farmland birds declined over the period."],
+      ["d) Overall, the government should do more to protect farmland birds."]] },
+    u2C3: { how: "자료 3개의 본문을 두 문단으로 나눈다면 각 문단에 무엇을 넣을지 쓰세요. 한국어로 써도 됩니다.", mat: ["birds", "canning", "village"], pick: 1, ph: "이 문단에 넣을 것", q: [
+      ["야생 조류 선그래프 · 본문 1"], ["야생 조류 선그래프 · 본문 2"],
+      ["과일 통조림 공정도 · 본문 1"], ["과일 통조림 공정도 · 본문 2"],
+      ["Stokeford 지도 · 본문 1"], ["Stokeford 지도 · 본문 2"]] },
+    u2C4: { how: "자료에 있는 내용이면 O, 없는 내용(의견·추측·판단)이면 X를 쓰세요.", mat: ["canning"], pick: 1, rows: 1, ph: "O 또는 X", q: [
+      ["The fruit is picked by hand."],
+      ["Hand picking is the best way to keep fruit fresh."],
+      ["After washing, the quality of the fruit is checked."],
+      ["Clean factories are the most important part of the process."],
+      ["The fruit is kept in cold storage before it is weighed and graded."],
+      ["Workers need to work quickly to avoid poor quality."],
+      ["Once the cans are sealed, they are cooked to sterilise them."],
+      ["Canned fruit is healthier than fresh fruit."]] },
+    u2C5: { how: "서론과 개요 문장을 영어로 쓰세요.", q: [
+      ["이 선그래프는 한 나라의 야생 조류 네 집단의 수가 1975년부터 2020년까지 45년 동안 어떻게 변했는지 보여준다.", "틀 1"],
+      ["전반적으로 해안 조류는 늘어난 반면, 농지 조류는 크게 줄었다.", "틀 2"],
+      ["이 공정은 14단계로 이루어지며, 손으로 과일을 따는 것으로 시작해 출하로 끝난다.", "틀 2"],
+      ["전반적으로 농지가 주택으로 바뀌면서 마을은 훨씬 주거지다워졌다.", "틀 2"]] },
+    u2D: { how: "3분: 큰 특징 2개를 적고 본문을 무엇으로 나눌지 정하기 → 2분: 서론과 개요 → 15분: 본문 쓰고 점검. 160단어 이상 씁니다.",
+      data: '<p class="fh" lang="en">The bar chart shows how many hours a day, on average, husbands and wives in one country did paid and unpaid work in 2019.</p>', mat: ["hours"],
+      plan: ["큰 특징 1", "큰 특징 2", "본문 1", "본문 2"], rows: 14, ph: "서론부터 쓰세요", q: [["답안"]],
+      chk: ["서론에서 동사·명사구·시간을 모두 바꿨다", "개요가 서론 바로 뒤에 있고 숫자가 없다", "본문 두 문단의 첫 문장이 주제를 밝힌다", "자료에 없는 의견이 없다", "체크리스트 1~8번을 확인했다"],
+      note: "앱의 문제 문장은 워크북 D와 뜻은 같고 말만 바꾼 것" },
+    u3C1: { how: "자료에서 답안에 쓸 숫자 6개를 고르고, 각각 무엇인지 번호를 적으세요.<br>①&nbsp;시작과&nbsp;끝 ②&nbsp;최고점·최저점 ③&nbsp;교차·역전 ④&nbsp;가장&nbsp;큰&nbsp;변화 ⑤&nbsp;예외·안정", mat: ["birds"], pick: 1, rows: 1, ph: "집단, 숫자, ①~⑤", q: [
+      ["첫째 숫자"], ["둘째 숫자"], ["셋째 숫자"], ["넷째 숫자"], ["다섯째 숫자"], ["여섯째 숫자"]] },
+    u3C2: { how: "빈칸에 들어갈 말을 쓰세요. 빈칸이 두 개면 쉼표로 나눕니다.", pick: 1, rows: 1, ph: "빈칸에 들어갈 말", q: [
+      ["The number of farmland birds fell ___ about 110,000 ___ roughly 56,000."],
+      ["Coastal birds ___ ___ about 138,000 in 2000."],
+      ["Woodland birds reached a ___ ___ about 84,000 in 2000."],
+      ["By 2020, the number of farmland birds had almost ___."],
+      ["The figure for all species was ___ the same at the end of the period as at the start."],
+      ["Woodland birds ended the period at just ___ 90,000."],
+      ["Coastal birds rose steadily, ___ around 136,000 in 1992."],
+      ["In 1975, coastal and farmland birds stood at 111,000 and 110,000 ___."]] },
+    u3C3: { how: "틀린 곳을 고쳐 문장 전체를 다시 쓰세요.", q: [
+      ["The farmland birds were decreased from 110 to 56."],
+      ["Coastal birds increased to 134,000 from 111,000."],
+      ["The percentage of travellers aged 56–65 rose by 24%.", "실제: 20% → 24%"],
+      ["The number of passengers increased 2.5 times more."],
+      ["In 1980 woodland was 94, in 1985 it was 96, in 1990 it was 91."],
+      ["The number of farmland birds was 56 thousands in 2020."]] },
+    u3C4: { how: "한국어를 영어로 쓰세요. 틀 번호를 참고합니다.", q: [
+      ["농지 조류의 수는 약 11만 마리에서 약 5만 6천 마리로 줄어, 거의 절반이 되었다.", "틀 2·3·4"],
+      ["해안 조류는 2000년에 약 13만 8천 마리로 정점을 찍었다.", "틀 2·3"],
+      ["전체 조류의 수는 처음과 거의 같은 약 10만 9천 마리로 끝났다.", "틀 3·5"],
+      ["크루즈 승객 수는 1975년 397,837명에서 2003년 1,005,231명으로 2배 넘게 늘었다.", "틀 2·4"],
+      ["56–65세 승객 비율은 20%에서 24%로 4%포인트 올랐다.", "틀 2·4"]] },
+    u3D: { how: "본문 두 문단만 새로 씁니다. 서론과 개요는 Unit 2 C5의 1·2번 문장을 그대로 쓴다고 생각하세요. 문단마다 숫자 3~4개에 단위와 어림 표현을 넣고, 두 문단을 합쳐 120단어 이상 씁니다.", mat: ["birds"], rows: 8, ph: "문단 전체를 쓰세요", q: [
+      ["본문 1", "늘어나거나 변화가 적은 집단 (해안, 전체)"], ["본문 2", "줄어든 집단 (농지, 숲)"]] }
   };
   var ICON_PEN = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;width:18px;height:18px"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z"></path></svg>';
   function sheetN(key) { var s = SHEETS[key]; return s ? (s.ko || s.q.length) : 1; }
-  function sheetText(key) { return ((S.a[key] || {}).e || []).join(" ").trim(); }
+  function sheetText(key) { var a = S.a[key] || {}; return (a.e || []).concat(a.old || "").join(" ").trim(); }
   function countW(t) { return (t.match(/[A-Za-z0-9][A-Za-z0-9'’.,%-]*/g) || []).length; }
   function openSheet(key) {
     var it = findItem(key); if (!it) return;
-    if (!S.a[key]) S.a[key] = { e: [], k: [], s: 0 };
+    var a = S.a[key] = S.a[key] || { e: [], k: [], s: 0 };
+    // 문제가 앱에 없던 때 빈 답안지에 쓴 답은 1번 칸에 섞이지 않게 따로 보여 준다 (Unit 1은 처음부터 문제가 있었다)
+    if (sheetN(key) > 1 && it.u.n > 1 && !a.v) { if ((a.e[0] || "").trim()) { a.old = a.e[0]; a.e = []; } a.v = 1; }
     openQ({ mode: "wsheet", key: key, it: it, live: !wd(key).done });
   }
   function clockT(s) { return Math.floor(s / 60) + ":" + pad(Math.floor(s % 60)); }
+  function sheetSize() {
+    var a = S.a[Q.key], sh = SHEETS[Q.key];
+    return sh && sh.pick ? sh.q.filter(function (q, i) { return (a.e[i] || "").trim(); }).length + " / " + sh.q.length + "칸" : countW(a.e.join(" ")) + "단어";
+  }
   function sheetMeta() {
     var a = S.a[Q.key], m = $("qin").querySelector(".qmeta b"); if (!m) return;
-    m.textContent = countW(a.e.join(" ")) + "단어" + (Q.live ? " · " + clockT(a.s) + (Q.it.isD && Q.it.u.dMin ? " / " + Q.it.u.dMin + "분" : "") : "");
+    m.textContent = sheetSize() + (Q.live ? " · " + clockT(a.s) + (Q.it.isD && Q.it.u.dMin ? " / " + Q.it.u.dMin + "분" : "") : "");
   }
   setInterval(function () {
     if (!Q || Q.mode !== "wsheet" || !Q.live || Q.end || document.hidden) return;
     var a = S.a[Q.key]; a.s++; if (a.s % 10 === 0) saveState(); sheetMeta();
   }, 1000);
+  // ----- 폰에 있는 문제 그림 -----
+  // 그림은 이 폰의 IndexedDB에만 둔다. 인터넷에 올리지 않고 백업 파일에도 넣지 않는다.
+  var PICS = {}, picFor = null, picErr = null;   // PICS[자료] = 화면에 쓸 주소
+  function picDb(mode, run, done) {
+    var fail = function () { if (done) { var d = done; done = null; d(false); } };
+    try {
+      var o = indexedDB.open("ielts-pics", 1);
+      o.onupgradeneeded = function () { o.result.createObjectStore("p"); };
+      o.onerror = o.onblocked = fail;
+      o.onsuccess = function () {
+        var db = o.result;
+        try {
+          var t = db.transaction("p", mode);
+          run(t.objectStore("p"));
+          t.oncomplete = function () { db.close(); if (done) { var d = done; done = null; d(true); } };
+          t.onerror = t.onabort = function () { db.close(); fail(); };
+        } catch (e) { db.close(); fail(); }
+      };
+    } catch (e) { fail(); }
+  }
+  function redrawPics() { if (Q && Q.mode === "wsheet" && !Q.end) { var y = $("qview").scrollTop; drawSheet(); $("qview").scrollTop = y; } }
+  function loadPics() {
+    var got = {};
+    picDb("readonly", function (st) {
+      Object.keys(MATS).forEach(function (m) { var g = st.get(m); g.onsuccess = function () { if (g.result) got[m] = g.result; }; });
+    }, function () {
+      Object.keys(got).forEach(function (m) { if (!PICS[m]) PICS[m] = URL.createObjectURL(got[m]); });
+      if (Object.keys(got).length) redrawPics();
+    });
+  }
+  function savePic(m, file) {
+    var url = URL.createObjectURL(file), im = new Image();
+    var bad = function (t) { URL.revokeObjectURL(url); picErr = { m: m, t: t }; redrawPics(); };
+    im.onerror = function () { bad("그림 파일이 아니거나 열 수 없는 그림입니다."); };
+    im.onload = function () {
+      picDb("readwrite", function (st) { st.put(file, m); }, function (ok) {
+        if (!ok) return bad("폰에 저장하지 못했습니다. 저장 공간을 확인하세요.");
+        if (PICS[m]) URL.revokeObjectURL(PICS[m]);
+        PICS[m] = url; picErr = null; redrawPics();
+      });
+    };
+    im.src = url;
+  }
+  function delPic(m) {
+    picDb("readwrite", function (st) { st.delete(m); }, function (ok) {
+      if (ok) { URL.revokeObjectURL(PICS[m]); delete PICS[m]; picErr = null; } else picErr = { m: m, t: "그림을 지우지 못했습니다." };
+      redrawPics();
+    });
+  }
+  function matHtml(m) {
+    var x = MATS[m], b = function (act, t, label) { return '<button type="button" class="lbtn" data-q="' + act + '" data-m="' + m + '" aria-label="' + x.t + " " + label + '">' + t + "</button>"; };
+    return '<div class="wmat">' + (PICS[m]
+      ? '<div class="wpic"><button type="button" data-q="w-zoom" aria-label="' + x.t + ' 크게 보기"><img src="' + PICS[m] + '" alt="' + x.t + '"></button></div><p class="qnote">그림을 누르면 커집니다.</p><details><summary>표로 보기</summary>' + x.h + '</details><div class="wpicb">' + b("w-pic", "그림 바꾸기", "그림 바꾸기") + b("w-picdel", "그림 지우기", "그림 지우기") + "</div>"
+      : x.h + b("w-pic", x.t + " 그림 넣기", "그림 넣기")) + (picErr && picErr.m === m ? '<p class="warn" role="alert">' + picErr.t + "</p>" : "") + "</div>";
+  }
+  $("picFile").addEventListener("change", function () { var f = this.files && this.files[0]; if (f && picFor) savePic(picFor, f); });
+  loadPics();
+  function chkList(sh) { return '<div class="fcard chk">' + sh.chk.map(function (c) { return '<label><input type="checkbox"> ' + c + "</label>"; }).join("") + "</div>"; }
   function drawSheet() {
     var it = Q.it, sh = SHEETS[Q.key], a = S.a[Q.key], n = sheetN(Q.key), h = "", i;
     var area = function (k, i, rows, label, ph) { return '<textarea class="qtype" data-ans="' + k + '" data-i="' + i + '" rows="' + rows + '"' + (k === "e" ? ' lang="en"' : "") + ' autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="' + label + '" placeholder="' + ph + '">' + esc(a[k][i] || "") + "</textarea>"; };
@@ -2162,36 +2338,49 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
       if (Q.manual) { var t = $("qin").querySelector('[data-ans="m"]'); t.value = sheetCopy(); t.select(); }
       return;
     }
-    h = '<div class="fcard"><span class="qp">Unit ' + it.u.n + " · " + it.tag + '</span><h1>' + esc(it.label) + '</h1><p class="ftip">' + (sh ? sh.how : "문제는 PC 워크북의 Unit " + it.u.n + " " + it.tag + "에 있습니다. 문제 번호를 붙여 답을 쓰세요.") + "</p></div>";
+    h = '<div class="fcard"><span class="qp">Unit ' + it.u.n + " · " + it.tag + '</span><h1>' + esc(it.label) + '</h1><p class="ftip">' + (sh ? sh.how : "문제는 PC 워크북의 Unit " + it.u.n + " " + it.tag + "에 있습니다. 문제 번호를 붙여 답을 쓰세요.") + "</p>" + (sh && sh.data || "") + (sh && sh.mat || []).map(matHtml).join("") + "</div>";
+    if (a.old) h += '<div class="wq"><b>전에 빈 답안지에 쓴 답</b><div class="wold">' + esc(a.old) + "</div></div>";
     if (sh && sh.ko) {
       h += '<h3><b>1. 한국어 단문</b> 한 문장에 생각 하나</h3>'; for (i = 0; i < n; i++) h += area("k", i, 1, "한국어 단문 " + (i + 1), i + 1 + ".");
       h += '<h3><b>2. 영어로 옮기기</b></h3>'; for (i = 0; i < n; i++) h += '<div class="wq"><span data-ko="' + i + '">' + (i + 1) + ". " + esc(a.k[i] || "") + "</span>" + area("e", i, 2, "영어 문장 " + (i + 1), "영어로") + "</div>";
-      h += '<h3><b>3. 점검</b></h3><div class="fcard chk">' + sh.chk.map(function (c) { return '<label><input type="checkbox"> ' + c + "</label>"; }).join("") + "</div>";
-    } else if (sh) sh.q.forEach(function (q, i) { h += '<div class="wq"><b>' + (i + 1) + ". " + esc(q[0]) + '</b><span class="fh" lang="en">' + esc(q[1]) + "</span>" + area("e", i, 2, "영어 문장 " + (i + 1), "문장 전체를 쓰세요") + "</div>"; });
+      h += '<h3><b>3. 점검</b></h3>' + chkList(sh);
+    } else if (sh) {
+      if (sh.plan) sh.plan.forEach(function (p, i) { h += '<div class="wq"><b>' + p + "</b>" + area("k", i, 1, p, "한국어로 짧게") + "</div>"; });
+      sh.q.forEach(function (q, i) {
+        h += '<div class="wq"><b' + (/[가-힣]/.test(q[0]) ? "" : ' lang="en"') + ">" + (sh.q.length > 1 && !/^[a-d]\) /.test(q[0]) ? i + 1 + ". " : "") + esc(q[0]) + "</b>" + (q[1] ? '<span class="fh"' + (/[가-힣]/.test(q[1]) ? "" : ' lang="en"') + ">" + esc(q[1]) + "</span>" : "") +
+          area("e", i, sh.rows || 2, (sh.pick ? "답 " : "영어 문장 ") + (i + 1), q[2] || sh.ph || "문장 전체를 쓰세요") + "</div>";
+      });
+      if (sh.chk) h += '<h3><b>점검</b></h3>' + chkList(sh);
+    }
     else h += area("e", 0, 12, "답안", "여기에 쓰세요");
-    h += Q.live ? btn("pbtn rbtn", "w-done", "끝 · 기록") + '<p class="qnote">' + (Q.empty ? "아직 쓴 영어 문장이 없습니다." : "쓰던 답은 자동으로 저장됩니다. 닫았다가 이어서 써도 됩니다.") + "</p>" : btn("pbtn rbtn", "w-end", "채점받을 답 복사하러 가기");
+    h += Q.live ? btn("pbtn rbtn", "w-done", "끝 · 기록") + '<p class="qnote">' + (Q.empty ? (sh && sh.pick ? "아직 쓴 답이 없습니다." : "아직 쓴 영어 문장이 없습니다.") : "쓰던 답은 자동으로 저장됩니다. 닫았다가 이어서 써도 됩니다.") + "</p>" : btn("pbtn rbtn", "w-end", "채점받을 답 복사하러 가기");
     frame(0, it.isD ? "D 실전" : it.tag + " 연습", "", h);
     $("qin").querySelector(".qbar").style.visibility = "hidden";
     sheetMeta();
   }
   function sheetCopy() {
     var it = Q.it, sh = SHEETS[Q.key], a = S.a[Q.key], n = sheetN(Q.key), m = wd(Q.key).min, o = [];
+    if (sh && sh.plan) sh.plan.forEach(function (p, i) { if ((a.k[i] || "").trim()) o.push(p + ": " + a.k[i]); });
     for (var i = 0; i < n; i++) {
       var ko = sh ? (sh.ko ? a.k[i] : sh.q[i][0]) : "";
       o.push(sh ? (i + 1) + ". " + (ko || "(한국어 없음)") + "\n→ " + (a.e[i] || "(빈칸)") : a.e[0] || "");
     }
-    return "IELTS/00_안내/README.md 먼저 읽고 시작해줘.\n워크북 Unit " + it.u.n + "의 " + it.tag + " (" + it.label + ") 폰 앱에서 풀었어. 채점하고, 틀린 건 어느 틀인지 알려줘." + (typeof m === "number" ? " 걸린 시간 " + m + "분." : "") + (Q.key === "u1C5" ? "\n(앱 문제는 워크북 C5에서 고유한 이름만 일반적인 말로 바꾼 것)" : "") + "\n\n" + o.join("\n");
+    if (a.old) o.push("\n[문제가 앱에 없을 때 쓴 답]\n" + a.old);
+    return "IELTS/00_안내/README.md 먼저 읽고 시작해줘.\n워크북 Unit " + it.u.n + "의 " + it.tag + " (" + it.label + ") 폰 앱에서 풀었어. 채점하고, 틀린 건 어느 틀인지 알려줘." + (typeof m === "number" ? " 걸린 시간 " + m + "분." : "") + (sh && sh.note ? "\n(" + sh.note + ")" : "") + (sh && sh.mat ? "\n(본 자료: " + sh.mat.map(function (m) { return MATS[m].t + (PICS[m] ? " 그림" : "의 어림값 표"); }).join(", ") + ")" : "") + "\n\n" + o.join("\n");
   }
   function clickW(a, b) {
     if (a === "w-open") return openSheet(b.dataset.k);
     if (!Q || Q.mode !== "wsheet") return;
+    if (a === "w-pic") { picFor = b.dataset.m; $("picFile").value = ""; return $("picFile").click(); }
+    if (a === "w-picdel") return delPic(b.dataset.m);
+    if (a === "w-zoom") { b.parentNode.classList.toggle("big"); return; }
     if (a === "w-copy") return copyText(sheetCopy(), function (ok) { if (!Q) return; Q.copied = ok; Q.manual = !ok; drawSheet(); });
-    if (a === "w-end") { var w0 = wd(Q.key); Q.end = countW(sheetText(Q.key)) + "단어" + (typeof w0.min === "number" ? " · " + w0.min + "분" : ""); }
+    if (a === "w-end") { var w0 = wd(Q.key); Q.end = sheetSize() + (typeof w0.min === "number" ? " · " + w0.min + "분" : ""); }
     if (a === "w-done") {
       if (!sheetText(Q.key)) { Q.empty = 1; return drawSheet(); }
       var w = S.w[Q.key] || {}, s = S.a[Q.key], add = Math.max(1, Math.round(s.s / 60));
       w.min = (typeof w.min === "number" ? w.min : 0) + add; w.done = today; S.w[Q.key] = w; s.s = 0; Q.live = false;
-      Q.end = countW(sheetText(Q.key)) + "단어 · " + add + "분"; buzz(200); saveState();
+      Q.end = sheetSize() + " · " + add + "분"; buzz(200); saveState();
     }
     drawSheet(); $("qview").scrollTop = Q.end ? 0 : $("qview").scrollTop;
   }
