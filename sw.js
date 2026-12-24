@@ -1,6 +1,6 @@
 // 오프라인에서도 열리도록 앱 파일을 저장해 둔다.
 // 앱을 고칠 때마다 VERSION을 올리면 폰에 새 버전이 반영된다.
-var VERSION = "v6-4";
+var VERSION = "v6-5";
 var CACHE = "ielts-routine-" + VERSION;
 // 발음 파일은 커서 따로 저장하고, 앱을 고쳐도 지우지 않는다. 발음을 다시 만들면 이 이름을 바꾼다.
 var AUDIO = "ielts-audio-1";
