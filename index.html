@@ -537,6 +537,7 @@ header, .bhead { padding: 0; }
 .piclist li:first-child { border-top: 0; }
 .piclist .lbtn { width: 100%; }
 .piclist .warn { margin: 0; font-size: 14px; color: var(--warn); }
+.wpass { margin: 0; font-size: 16px; line-height: 1.75; }
 .wold { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }
 
 /* 문제 화면 */
@@ -688,7 +689,7 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
   </div>
 
   <h2>문제 그림 <small id="picSum"></small></h2>
-  <p class="note">워크북 그림을 미리 넣어 두면 Unit 2·3 문제에 나옵니다. 이 폰에만 저장되고, 안 넣으면 표로 풉니다.</p>
+  <p class="note">워크북 그림을 미리 넣어 두면 Unit 2~7 문제에 나옵니다. 이 폰에만 저장되고, 안 넣으면 표로 풉니다.</p>
   <div class="card"><ul class="piclist" id="picList"></ul></div>
 
   <div id="fProg" class="tab">
@@ -802,16 +803,17 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
   function words(n) { return n === 66 ? 49 : 50; }
   var REV = [1, 3, 7];               // DAY 번호 기준 복습 간격
 
-  // 워크북 Unit (Writing_워크북_초안 v0.2 목차 기준). draft = 아직 뼈대라 C 항목이 바뀔 수 있음
+  // 워크북 Unit (Writing_워크북_초안 v0.3 목차 기준). draft = 아직 뼈대라 C 항목이 바뀔 수 있음
+  // d2 = D 실전 두 편을 따로 푸는 Unit의 둘째 편 (항목 이름은 D와 D2)
   // per = D 실전이 두 편이라 목표 시간이 한 편 기준
   var UNITS = [
     { n: 1, part: "Part 0 공통", t: "완전한 문장 만들기", c: ["고쳐 쓰기 — 진단 답안의 내 문장", "고르기", "바꿔 쓰기 — 같은 뜻, 다른 틀", "한국어를 영어로", "힌트 있는 영작 — D로 가는 다리"], d: "내 연구를 6문장으로", dMin: 10 },
     { n: 2, part: "Part 1 Task 1", t: "Task 1 공통 틀: 서론·개요·본문", c: ["내 서론 고쳐 쓰기", "개요 고르기 — 야생 조류 선그래프", "본문 묶기", "그림 밖 문장 찾기 — 과일 통조림", "한국어를 영어로 — 서론과 개요"], d: "막대그래프", dMin: 20 },
     { n: 3, t: "세부 고르기: 수치와 단위", c: ["고를 숫자 표시", "빈칸 채우기 — 야생 조류", "고쳐 쓰기", "한국어를 영어로"], d: "선그래프 본문 2문단", dMin: 12 },
-    { n: 4, t: "선그래프: 증감과 추세", draft: true, c: ["내 선그래프 문장 고치기", "동사·부사 짝 고르기", "동사형↔명사형 바꿔 쓰기", "한국어를 영어로"], d: "야생 조류 다시 쓰기 + 새 선그래프", dMin: 20, per: true },
-    { n: 5, t: "막대·표·파이: 비교", draft: true, c: ["연습 1", "연습 2", "연습 3", "연습 4"], d: "과학관 가상 데이터 + 파이차트", dMin: 20, per: true },
-    { n: 6, t: "공정도: 현재 수동태와 순서", draft: true, c: ["능동→수동 바꾸기", "과일 통조림 단계 이름 넣기", "연결어 빈칸", "한국어를 영어로"], d: "과일 통조림 다시 쓰기 + 소시지 공정", dMin: 20, per: true },
-    { n: 7, t: "지도: 변화 동사와 위치", draft: true, c: ["내 지도 문장 고치기", "Stokeford 변화를 변화 동사로", "위치 전치사 빈칸", "한국어를 영어로"], d: "Stokeford 다시 쓰기 + 새 지도", dMin: 20, per: true },
+    { n: 4, t: "선그래프: 증감과 추세", c: ["고쳐 쓰기 — 문장 전체를 다시 쓰기", "고르기", "바꿔 쓰기 — 동사형 ↔ 명사형", "한국어를 영어로", "힌트 있는 영작 — D로 가는 다리"], d: "야생 조류 다시 쓰기", d2: "새 선그래프 — 육류 소비", dMin: 20 },
+    { n: 5, t: "막대·표·파이: 비교", c: ["고쳐 쓰기 — 문장 전체를 다시 쓰기", "빈칸 채우기 — 크루즈 자료", "바꿔 쓰기 — 같은 뜻, 다른 틀", "한국어를 영어로", "힌트 있는 영작 — D로 가는 다리"], d: "표 + 막대그래프 — 과학관 방문객", d2: "파이차트 — 가계 지출", dMin: 20 },
+    { n: 6, t: "공정도: 현재 수동태와 순서", c: ["고쳐 쓰기 — 문장 전체를 다시 쓰기", "빈칸 채우기 — 과일 통조림 14단계", "바꿔 쓰기 — 능동 → 수동, 두 문장 → 한 문장", "한국어를 영어로", "힌트 있는 영작 — D로 가는 다리"], d: "과일 통조림 다시 쓰기", d2: "새 공정도 — 유화형 소시지", dMin: 20 },
+    { n: 7, t: "지도: 변화 동사와 위치", c: ["고쳐 쓰기 — 문장 전체를 다시 쓰기", "변화 동사 넣기 — Stokeford", "바꿔 쓰기와 옮기기", "한국어를 영어로", "힌트 있는 영작 — D로 가는 다리"], d: "Stokeford 다시 쓰기", d2: "새 지도 — 대학 캠퍼스", dMin: 20 },
     { n: 8, part: "Part 2 Task 2", t: "문제 읽기: 핵심어와 질문 개수", draft: true, c: ["핵심어 표시·유형 판별", "이탈 문장 찾기", "원인/결과 분류"], d: "문제 3개 계획만 세우기", dMin: 15 },
     { n: 9, t: "아이디어 만들기: 한글 단문 먼저", draft: true, c: ["주제당 5분 드릴", "관점 체크리스트 빈칸", "한글 단문→영어"], d: "진단 3주제 아이디어 표" },
     { n: 10, t: "입장 문장 쓰기", draft: true, c: ["꼬인 입장 문장 고치기", "유형별 입장 문장 짝짓기", "한국어를 영어로"], d: "문제 5개 서론만 쓰기" },
@@ -899,7 +901,8 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
   function itemsOf(u) {
     var a = [], n = cCount(u);
     for (var i = 1; i <= n; i++) a.push({ u: u, key: "u" + u.n + "C" + i, tag: "C" + i, label: u.c[i - 1] || "C" + i + " 연습", isD: false });
-    a.push({ u: u, key: "u" + u.n + "D", tag: "D", label: u.d, isD: true });
+    a.push({ u: u, key: "u" + u.n + "D", tag: u.d2 ? "D①" : "D", label: u.d, isD: true });
+    if (u.d2) a.push({ u: u, key: "u" + u.n + "D2", tag: "D②", label: u.d2, isD: true });
     return a;
   }
   function wd(key) { return S.w[key] || {}; }
@@ -1260,11 +1263,11 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
     var h = "", fin = 0;
     UNITS.forEach(function (u) {
       if (u.part) h += '<li class="unit part">' + u.part + "</li>";
-      var its = itemsOf(u), cs = its.filter(function (x) { return !x.isD; }), d = its[its.length - 1];
+      var its = itemsOf(u), cs = its.filter(function (x) { return !x.isD; }), ds = its.filter(function (x) { return x.isD; }), dn = ds.filter(isDoneW).length;
       var cd = cs.filter(isDoneW).length, f = unitFinished(u);
       if (f) fin++;
       h += '<li><button type="button" class="unit' + (f ? " fin" : "") + (cu === u ? " now" : "") + (selUnit === u.n ? " sel" : "") + '" data-unit="' + u.n + '">' +
-        '<span class="un">' + u.n + '</span><span class="ut">' + u.t + '</span><span class="us">C ' + cd + "/" + cs.length + " · D " + (isDoneW(d) ? "✓" : "–") + "</span></button></li>";
+        '<span class="un">' + u.n + '</span><span class="ut">' + u.t + '</span><span class="us">C ' + cd + "/" + cs.length + " · D " + (dn === ds.length ? "✓" : dn ? dn + "/" + ds.length : "–") + "</span></button></li>";
     });
     $("uList").innerHTML = h;
     $("uSum").textContent = fin + " / 16 Unit 끝";
@@ -1273,7 +1276,7 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
     var u = selUnit ? unitFind(selUnit) : null;
     if (!u) { ed.hidden = true; return; }
     var its2 = itemsOf(u), cs2 = its2.filter(function (x) { return !x.isD; });
-    var cMin = sumMin(cs2), dMin = wd("u" + u.n + "D").min;
+    var cMin = sumMin(cs2), dMin = sumMin(its2.filter(function (x) { return x.isD; }));
     var cn = cCount(u);
     ed.innerHTML =
       '<div class="editor-head"><b>Unit ' + u.n + "</b><span class=\"note\">" + u.t + "</span></div>" +
@@ -1288,8 +1291,8 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
   function renderTimeChart() {
     var rows = [];
     UNITS.forEach(function (u) {
-      var m = wd("u" + u.n + "D").min, c = sumMin(itemsOf(u).filter(function (x) { return !x.isD; }));
-      if (typeof m === "number" || c !== null) rows.push({ u: u, d: typeof m === "number" ? m : null, c: c, t: u.dMin ? u.dMin * (u.per ? 2 : 1) : null });
+      var ds = itemsOf(u).filter(function (x) { return x.isD && typeof wd(x.key).min === "number"; }), m = sumMin(ds), c = sumMin(itemsOf(u).filter(function (x) { return !x.isD; }));
+      if (typeof m === "number" || c !== null) rows.push({ u: u, d: typeof m === "number" ? m : null, c: c, t: u.dMin ? u.dMin * (u.per ? 2 : ds.length || 1) : null });
     });
     var box = $("timeChart");
     if (!rows.length) { box.innerHTML = '<p class="note">C·D 걸린 시간을 기록하면 Unit별로 목표와 비교해 보여 줍니다.</p>'; return; }
@@ -2171,19 +2174,40 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
     ["11~14", "cooking / sterilising → labelling → storage → despatch"]]) };
   MATS.village = { t: "Stokeford 마을 지도", h: dataTable("Stokeford 마을 지도", [
     ["", "1930", "2010"],
-    ["농지", "큰길 양쪽에 있음", "없음"],
-    ["집", "큰길가에 10여 채", "큰길과 새 길을 따라 많이 있음"],
+    ["농지", "북동쪽과 남서쪽 (남서쪽은 강 옆)", "없음"],
+    ["집", "북쪽 큰길가에 10여 채", "남쪽까지 큰길 양옆과 새 길을 따라 많이 있음"],
     ["상점", "2곳", "없음"],
     ["우체국", "있음", "있음"],
-    ["초등학교", "건물 1채", "건물이 더 커짐"],
-    ["큰 저택", "넓은 정원이 있는 집", "양로원. 건물은 더 크고 정원은 더 작음"],
+    ["초등학교", "큰길 동쪽, 건물 1채", "같은 자리, 건물이 더 커짐"],
+    ["큰 저택", "남동쪽, 넓은 정원이 있는 집", "양로원. 건물은 더 크고 정원은 더 작음"],
     ["강·다리·큰길", "있음", "있음"]]) };
+  MATS.cruise = { t: "크루즈 승객 자료", own: 1, h: dataTable("영국 크루즈 승객, 1975년과 2003년 (비율은 어림값)", [
+    ["", "1975", "2003"],
+    ["전체 승객 수", "397,837", "1,005,231"],
+    ["25 or under", "8%", "3%"],
+    ["26–35", "5%", "7%"],
+    ["36–45", "10%", "12%"],
+    ["46–55", "12%", "14%"],
+    ["56–65", "20%", "24%"],
+    ["66 or older", "45%", "40%"]]) };
+  // 직접 만든 가상 자료 그림은 앱에 들어 있다 (own = 폰에서 그림을 넣지 않는 자료)
+  MATS.meat = { t: "육류 소비 선그래프", own: 1, src: "img/meat.png", alt: "1985년부터 2025년까지 1인당 한 해 육류 소비량(kg) 선그래프. 닭고기, 소고기, 돼지고기, 양고기" };
+  MATS.museum = { t: "과학관 방문객 막대그래프", own: 1, src: "img/museum.png", alt: "2005년과 2025년 과학관 방문객의 나이대별 비율 막대그래프", h: dataTable("Number of visitors", [["Year", "Visitors"], ["2005", "182,400"], ["2025", "563,200"]]) };
+  MATS.spending = { t: "가계 지출 파이차트", own: 1, src: "img/spending.png", alt: "1995년과 2025년 가계 지출 항목별 비율 파이차트" };
+  MATS.sausage = { t: "유화형 소시지 공정도", own: 1, src: "img/sausage.png", alt: "원료육 손질부터 저온 저장까지 유화형 소시지 공정 10단계 그림" };
+  MATS.campus = { t: "대학 캠퍼스 지도", own: 1, src: "img/campus.png", alt: "1995년과 2025년 대학 캠퍼스 지도 두 장. 위쪽이 북쪽" };
   MATS.hours = { t: "일한 시간 막대그래프", h: dataTable("하루 평균 일한 시간 (어림값)", [
     ["집단", "유급 노동", "집안일 (무급)", "합계"],
     ["남편 24–44세", "7.0", "2.5", "9.5"],
     ["아내 24–44세", "5.5", "5.0", "10.5"],
     ["남편 45–64세", "6.8", "2.0", "8.8"],
     ["아내 45–64세", "6.2", "4.5", "10.7"]]) };
+  var ESSAY = "20분 안에 150단어 이상 씁니다. 두 편은 다른 날에 쓰세요.", REASK = "앱의 문제 문장은 워크북 D ①과 뜻은 같고 말만 바꾼 것";
+  function ask(t) { return '<p class="fh" lang="en">' + t + "</p>"; }
+  var CHK4 = ["서로 다른 증감 동사를 3개 이상 썼고, 앞에 be동사가 없다 (틀 1)", "정점·저점·변동·안정 중 하나 이상을 썼다 (틀 4)", "has + p.p.가 없다. by + 연도에는 had + p.p.를 썼다 (틀 5)", "순위가 바뀐 때를 썼다 (틀 6)", "두 문단을 추세로 나눴다. first / then / finally가 없다 (틀 7)", "수치에 단위(kg, 천 마리)를 붙였다 (Unit 3)", "체크리스트 1~8번을 확인했다"];
+  var CHK5 = ["Overall 개요가 서론 바로 뒤에 있고 숫자가 없다 (Unit 2)", "accounted for / made up으로 비율을 썼다 (틀 2)", "than 바로 뒤에 견줄 짝이 같은 모양으로 있다 (틀 4)", "배수 비교를 한 번 이상 썼고 as로 닫았다 (틀 5)", "최상급 앞에 the가 있다 (틀 6)", "whereas / while을 문장 안에서 썼다 (틀 8)", "모든 조각·막대를 나열하지 않았다", "체크리스트 1~8번을 확인했다"];
+  var CHK6 = ["개요에 단계 수, 시작, 끝이 있다 (틀 4)", "모든 단계 번호를 지웠다 (틀 6)", "is/are + p.p.를 8번 이상 썼다 (틀 1)", "연결어가 네 가지 이상이고, Once나 After로 앞 단계를 받은 문장이 있다 (틀 3)", "they, workers가 주어인 문장이 없다 (틀 1·2)", "important, need to, should가 없다 (Unit 2 틀 4)", "체크리스트 1~8번을 확인했다"];
+  var CHK7 = ["개요가 서론 바로 뒤에 있고, 답안 끝에 요약을 되풀이하지 않았다 (틀 6)", "was/were + p.p. 변화 동사를 5번 이상 썼다 (틀 1)", "disappeared, became, remained 앞에 be동사가 없다 (틀 2)", "방향을 나침반으로 확인했고, 방향 앞에 the가 있다 (틀 3)", "연도 앞이 모두 in 또는 by이고, 현재형이 없다 (틀 4)", "바뀐 건물의 '전'과 '후'를 한 문장에 썼다 (틀 5)", "그대로인 것 한 문장이 있다 (틀 5)", "체크리스트 1~8번을 확인했다"];
   var SHEETS = {
     u1C5: { how: "괄호 속 단어를 알맞은 형태로 바꿔 문장 전체를 쓰세요.", q: [
       ["나는 대학원에서 식품을 공부한다.", "I ___ (study) food at ___"],
@@ -2255,7 +2279,191 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
       ["크루즈 승객 수는 1975년 397,837명에서 2003년 1,005,231명으로 2배 넘게 늘었다.", "틀 2·4"],
       ["56–65세 승객 비율은 20%에서 24%로 4%포인트 올랐다.", "틀 2·4"]] },
     u3D: { how: "본문 두 문단만 새로 씁니다. 서론과 개요는 Unit 2 C5의 1·2번 문장을 그대로 쓴다고 생각하세요. 문단마다 숫자 3~4개에 단위와 어림 표현을 넣고, 두 문단을 합쳐 120단어 이상 씁니다.", mat: ["birds"], rows: 8, ph: "문단 전체를 쓰세요", q: [
-      ["본문 1", "늘어나거나 변화가 적은 집단 (해안, 전체)"], ["본문 2", "줄어든 집단 (농지, 숲)"]] }
+      ["본문 1", "늘어나거나 변화가 적은 집단 (해안, 전체)"], ["본문 2", "줄어든 집단 (농지, 숲)"]] },
+    u4C1: { how: "틀린 곳을 고쳐 문장 전체를 다시 쓰고, 끝에 틀 번호도 적으세요. 수치는 아래 자료를 봅니다.", mat: ["birds"], q: [
+      ["coastal was became most high species in every years.", "1976년 이후"],
+      ["coastal birds growth was not stop and keep up.", "1992년까지"],
+      ["farmland was became most low group after 1980."],
+      ["after 1980, all species more high than woodland and farmland but lower then coastal."],
+      ["The number of woodland birds were fallen slight."],
+      ["There was a sharply fall of farmland birds."],
+      ["The number of coastal birds has increased between 1975 to 1992."],
+      ["The figure for all species was fluctuated from 99,000 to 113,000."]],
+      note: "1~4번은 워크북 C1의 문장을 같은 실수가 있는 새 문장으로 바꾼 것" },
+    u4C2: { how: "괄호 안에서 맞는 것을 골라 쓰세요. 괄호가 두 개면 쉼표로 나눕니다.", pick: 1, rows: 1, ph: "맞는 말", q: [
+      ["The number of farmland birds (was / were) about 110,000 in 1975."],
+      ["The figure for woodland birds (fell / was fallen) to about 84,000 in 2000."],
+      ["Coastal birds increased (steady / steadily) until 1992."],
+      ["There was a (slight / slightly) increase in the number of woodland birds after 2000."],
+      ["There was a fall (in / of) the number of farmland birds."],
+      ["The number fluctuated between 131,000 (to / and) 138,000."],
+      ["By 2020, the number of farmland birds (almost halved / had almost halved)."],
+      ["Coastal birds peaked (at / to) about 138,000 in 2000."],
+      ["The number of farmland birds fell (sharply / sharp) in (the / 관사 없음) 1980s."],
+      ["The figure for farmland birds (remained / was remained) stable after 2002."]] },
+    u4C3: { how: "화살표 뒤에 주어진 말로 시작해 같은 뜻의 문장을 쓰세요.", q: [
+      ["The number of farmland birds fell sharply.", "→ There was ___ (틀 3)"],
+      ["There was a steady increase in the number of coastal birds.", "→ The number of coastal birds ___ (틀 1·2)"],
+      ["The number of woodland birds declined slightly over the period.", "→ The period saw ___ (틀 3)"],
+      ["In 2000, coastal birds reached a peak of about 138,000.", "→ Coastal birds peaked ___ (틀 4)"],
+      ["In around 1980, woodland species overtook farmland species.", "→ In around 1980, the number of farmland birds fell ___ (틀 6: 농지 쪽에서 보면?)"],
+      ["The number of farmland birds was about 110,000 in 1975 and about 56,000 in 2020.", "→ By 2020, the number of farmland birds ___ (틀 5)"]] },
+    u4C4: { how: "한국어를 영어로 쓰세요. 틀 번호를 참고합니다.", q: [
+      ["농지 조류의 수는 1975년부터 2002년까지 급격히 줄었다.", "틀 1·2·5"],
+      ["해안 조류의 수는 1992년까지 꾸준히 늘었다.", "틀 1·2"],
+      ["전체 조류의 수는 99,000마리와 113,000마리 사이에서 오르내렸다.", "틀 4"],
+      ["농지 조류의 수가 크게 감소했다. (There was로 시작)", "틀 3"],
+      ["해안 조류와 농지 조류의 격차는 이 기간 동안 벌어졌다.", "틀 5·6"],
+      ["2020년까지 농지 조류의 수는 거의 절반이 되어 있었다.", "틀 5"]] },
+    u4C5: { how: "그림을 보며 괄호 속 단어를 알맞은 형태로 바꿔 문장 전체를 쓰세요.", mat: ["meat"], q: [
+      ["닭고기 소비는 1985년 10kg에서 2025년 38kg으로 꾸준히 늘었다.", "Chicken consumption ___ (rise) ___ from ___"],
+      ["소고기 소비는 1990년에 31kg으로 정점을 찍었다.", "Beef consumption ___ (peak) ___"],
+      ["돼지고기 수치는 21kg과 24kg 사이에서 오르내렸다.", "The figure for pork ___ (fluctuate) ___"],
+      ["양고기 소비가 서서히 감소했다.", "There ___ a ___ (gradual) decline ___ lamb consumption."],
+      ["닭고기는 2000년과 2005년 사이에 소고기를 추월했다.", "Chicken ___ (overtake) beef ___"],
+      ["2025년까지 소고기 소비는 거의 절반이 되어 있었다.", "By 2025, beef consumption ___ almost ___ (halve)"]] },
+    u4D: { how: ESSAY + " 진단 답안은 다 쓴 뒤에 엽니다.", data: ask("The graph gives the population of several types of wild birds in one country, 1975–2020."), mat: ["birds"], rows: 14, ph: "서론부터 쓰세요", q: [["답안"]], chk: CHK4, note: REASK },
+    u4D2: { how: ESSAY + " 연습용으로 만든 가상 자료입니다.", data: ask("The graph below shows the average annual consumption of four types of meat per person in one country between 1985 and 2025."), mat: ["meat"],
+      plan: ["큰 특징 1", "큰 특징 2", "본문 1 (늘거나 그대로)", "본문 2 (줄어듦)"], rows: 14, ph: "서론부터 쓰세요", q: [["답안"]], chk: CHK4 },
+    u5C1: { how: "틀린 곳을 고쳐 문장 전체를 다시 쓰고, 끝에 틀 번호도 적으세요.", mat: ["cruise"], q: [
+      ["The total passengers number was increase in 2003 more than 1975."],
+      ["In 1975, 25 or under and 66 or older is more high than 2003."],
+      ["66 or older people is the 45 percent in 1975."],
+      ["26–35 old people is more low than 25 under.", "1975년"],
+      ["In 2003, second is 56–65, same with the 1975."],
+      ["Although the share of older passengers fell, but it remained the largest."],
+      ["In 2003, the number of passengers was twice more than 1975."],
+      ["66 or older was most high percent in both years."]],
+      note: "1~5번은 워크북 C1의 문장을 같은 실수가 있는 새 문장으로 바꾼 것" },
+    u5C2: { how: "빈칸에 들어갈 말을 쓰세요. 빈칸이 여러 개면 쉼표로 나눕니다.", mat: ["cruise"], pick: 1, rows: 1, ph: "빈칸에 들어갈 말", q: [
+      ["Passengers ___ 66 or older ___ ___ 45% of the total in 1975."],
+      ["The share of passengers aged 25 or under was ___ in 1975 ___ in 2003."],
+      ["In 2003, the 26–35 age group was ___ than the youngest group."],
+      ["People aged 66 or older made up ___ ___ share in both years."],
+      ["In 1975, the smallest group was the 26–35 age group, ___ in 2003 it was those aged 25 or under."],
+      ["In 1975, the percentage of passengers aged 36–45 was twice ___ high ___ that of the 26–35 age group."],
+      ["In 1975, ___ half of all passengers were aged 66 or older."],
+      ["The second largest group in 2003 was ___ ___ ___ in 1975."],
+      ["The number of passengers ___ (be) much higher in 2003 than in 1975."],
+      ["The proportion of travellers aged 56–65 increased ___ 4 percentage points.", "Unit 3 복습"]] },
+    u5C3: { how: "화살표 뒤에 주어진 말로 시작해 같은 뜻의 문장을 쓰세요.", q: [
+      ["People aged 66 or older accounted for 45% of passengers in 1975.", "→ In 1975, 45% of ___ (틀 2)"],
+      ["The share of the youngest group was higher in 1975 than in 2003.", "→ In 2003, the share of the youngest group ___ (틀 4: 2003년 쪽에서 보면?)"],
+      ["In 1975, no age group was larger than those aged 66 or older.", "→ In 1975, those aged 66 or older were ___ (틀 6)"],
+      ["In 1975, the 56–65 group made up 20% and the 36–45 group made up 10%.", "→ In 1975, the figure for the 56–65 group was twice ___ (틀 5)"],
+      ["The share of older passengers fell. In contrast, the share of those aged 56–65 rose.", "→ The share of older passengers fell, ___ (틀 8: 한 문장으로)"],
+      ["The share of older passengers fell, but it remained the largest.", "→ Although ___ (틀 8)"]] },
+    u5C4: { how: "한국어를 영어로 쓰세요. 틀 번호를 참고합니다.", mat: ["cruise"], q: [
+      ["66세 이상 승객이 두 해 모두 가장 큰 비중을 차지했다.", "틀 1·6"],
+      ["25세 이하 승객의 비율은 2003년보다 1975년에 더 높았다.", "틀 1·4"],
+      ["1975년 승객의 거의 절반이 66세 이상이었다.", "틀 2·3"],
+      ["1975년에 56–65세의 비율은 36–45세의 두 배였다.", "틀 1·5"],
+      ["1975년에는 26–35세의 비율이 가장 낮았던 반면, 2003년에는 25세 이하가 가장 낮았다.", "틀 6·8"],
+      ["2003년에 두 번째로 큰 집단은 1975년과 같았다.", "틀 6·7"]] },
+    u5C5: { how: "그림을 보며 괄호 속 단어를 알맞은 형태로 바꿔 문장 전체를 쓰세요.", mat: ["spending"], q: [
+      ["1995년에는 식비가 가계 지출의 36%를 차지했다.", "In 1995, food ___ (account) ___ of household spending."],
+      ["식비의 비율은 2025년보다 1995년에 더 높았다.", "The proportion of spending on food ___ (high) ___"],
+      ["2025년에는 주거비가 가장 큰 비중을 차지했다.", "In 2025, housing ___ (make) up ___ (large) ___"],
+      ["2025년에 가정은 식비의 거의 두 배를 주거비에 썼다.", "In 2025, households ___ (spend) nearly twice ___ on housing ___"],
+      ["교통비의 비율은 12%와 13%로 거의 그대로였다.", "The share of transport ___ (remain) almost ___"],
+      ["식비는 18%로 떨어진 반면 주거비는 34%로 올랐다.", "Food ___ (fall) to 18%, ___ housing ___ (rise) ___"]] },
+    u5D: { how: ESSAY + " 연습용으로 만든 가상 자료입니다.", data: ask("The table and chart below show the total number of visitors to a science museum in one city and their percentage by age group in 2005 and 2025."), mat: ["museum"],
+      plan: ["개요 — 전체 변화 + 연령 구성의 큰 변화", "본문 1 — 총 방문객, 가장 큰 집단, 가장 크게 변한 집단", "본문 2 — 나머지 집단을 묶어 비교"], rows: 14, ph: "서론부터 쓰세요", q: [["답안"]], chk: CHK5 },
+    u5D2: { how: ESSAY + " 연습용으로 만든 가상 자료입니다.", data: ask("The pie charts below show the average household spending by category in one country in 1995 and 2025."), mat: ["spending"],
+      plan: ["큰 특징 1", "큰 특징 2", "본문 1", "본문 2"], rows: 14, ph: "서론부터 쓰세요", q: [["답안"]], chk: CHK5 },
+    u6C1: { how: "틀린 곳을 고쳐 문장 전체를 다시 쓰고, 끝에 틀 번호도 적으세요. 괄호에 단계가 있으면 그 단계 이름을 넣어 씁니다.", mat: ["canning"], q: [
+      ["the process is have 3 part."],
+      ["first part is need to find bad fruit.", "quality checking 단계로"],
+      ["next, they need to make fruit easy to eat.", "peeling, coring / slicing 단계로"],
+      ["they close the cans and make kill bad cells.", "sealing, cooking / sterilising 단계로"],
+      ["The process is consisted of 14 stages."],
+      ["After wash, the fruit is check."],
+      ["The fruit is keep in cold storage."],
+      ["Once the cans will be sealed, they are cook."]],
+      note: "1~4번은 워크북 C1의 문장을 같은 실수가 있는 새 문장으로 바꾼 것" },
+    u6C2: { how: "글을 읽고 1~14번은 괄호 속 동사를 알맞은 형태로, ㉠~㉣은 보기의 연결어로 채우세요. 그 아래 다섯 문장은 괄호 안에서 맞는 것을 고릅니다.",
+      data: '<p class="fh">보기: Once / where / Finally / Following this</p><p class="wpass" lang="en">The fruit <b>(1 pick)</b> ___ by hand and <b>(2 transport)</b> ___ by lorry to a place <b>㉠</b>___ it <b>(3 wash)</b> ___. It <b>(4 check)</b> ___ for quality and then <b>(5 store)</b> ___ at a low temperature. <b>㉡</b>___, the fruit <b>(6 weigh and grade)</b> ___. It <b>(7 peel)</b> ___, <b>(8 core and slice)</b> ___ and <b>(9 put)</b> ___ into cans. <b>㉢</b>___ the cans <b>(10 seal)</b> ___, they <b>(11 cook)</b> ___ to sterilise them. A label <b>(12 attach)</b> ___ to each can, and the cans <b>(13 keep)</b> ___ in storage. <b>㉣</b>___, they <b>(14 despatch)</b> ___ by lorry.</p>',
+      mat: ["canning"], pick: 1, rows: 1, ph: "빈칸에 들어갈 말", q: [
+      ["pick"], ["transport"], ["wash"], ["check"], ["store"], ["weigh and grade"], ["peel"], ["core and slice"], ["put"], ["seal"], ["cook"], ["attach"], ["keep"], ["despatch"],
+      ["㉠"], ["㉡"], ["㉢"], ["㉣"],
+      ["Each can (is labelled / are labelled).", "", "맞는 말"],
+      ["The number of stages (is / are) fourteen.", "", "맞는 말"],
+      ["The fruit (ripens / is ripened) naturally on the tree.", "", "맞는 말"],
+      ["The cans are kept in (storage / a storage).", "", "맞는 말"],
+      ["The fruit is picked by (hand / the hand).", "", "맞는 말"]],
+      note: "15~18번은 연결어 ㉠~㉣, 19~23번은 워크북 C2의 고르기 1~5번" },
+    u6C3: { how: "화살표 뒤에 주어진 말로 시작해 문장을 바꿔 쓰세요.", q: [
+      ["Workers pick the fruit by hand.", "→ The fruit ___ (틀 1)"],
+      ["Machines seal the cans.", "→ The cans ___ (틀 1)"],
+      ["They keep the fruit in cold storage.", "→ The fruit ___ (틀 1)"],
+      ["The fruit is washed. Then it is checked for quality.", "→ After ___ (틀 3: being)"],
+      ["The cans are sealed. Then they are cooked.", "→ Once ___ (틀 3)"],
+      ["There are 14 stages in the process.", "→ The process ___ (틀 2·4)"]] },
+    u6C4: { how: "한국어를 영어로 쓰세요. 틀 번호를 참고합니다.", q: [
+      ["과일은 손으로 수확된 뒤 트럭으로 운송된다.", "틀 1·5"],
+      ["과일은 무게를 재고 등급을 나누기 전에 저온 저장고에 보관된다.", "틀 1·3·5"],
+      ["과일은 껍질을 벗기고 심을 제거하고 썰어서 캔에 담는다.", "틀 1·6"],
+      ["캔이 밀봉되면 살균하기 위해 가열된다.", "틀 3·5"],
+      ["각 캔에 라벨이 붙는다.", "틀 1"],
+      ["이 공정은 크게 세 단계로 나눌 수 있다.", "틀 4"]] },
+    u6C5: { how: "그림을 보며 괄호 속 단어를 알맞은 형태로 바꿔 문장 전체를 쓰세요. 아는 것을 더 쓰지 말고 그림에 있는 것만 씁니다.", mat: ["sausage"], q: [
+      ["이 공정은 10단계로 이루어진다.", "The process ___ (consist) ___"],
+      ["먼저 돼지고기 원료육을 손질한 뒤 분쇄한다.", "First, the raw pork ___ (trim) and then ___ (grind)."],
+      ["분쇄육을 소금, 향신료와 섞는다.", "The minced pork ___ (mix) ___ salt and spices."],
+      ["유화물이 준비되면 케이싱에 충전한다.", "___ the emulsion ___ ready, it ___ (stuff) ___ casings."],
+      ["소시지는 80°C의 뜨거운 물에서 가열된다.", "The sausages ___ (cook) in hot water ___"],
+      ["냉각된 뒤 소시지는 진공 포장된다.", "After ___ (cool), the sausages ___ (put) into vacuum packs."]] },
+    u6D: { how: ESSAY + " 쓰기 전에 단계에 번호부터 붙이세요. 진단 답안은 다 쓴 뒤에 엽니다.", data: ask("The diagram gives the steps for putting fruit into cans."), mat: ["canning"], rows: 14, ph: "서론부터 쓰세요", q: [["답안"]], chk: CHK6, note: REASK },
+    u6D2: { how: ESSAY + " 단순하게 만든 가상 그림이라 실제 공정의 온도·순서와 다를 수 있으니 그림만 보고 씁니다.", data: ask("The diagram below shows how emulsion-type sausages are made."), mat: ["sausage"],
+      plan: ["단계 수", "시작", "끝", "본문 1에 넣을 단계", "본문 2에 넣을 단계"], rows: 14, ph: "서론부터 쓰세요", q: [["답안"]], chk: CHK6 },
+    u7C1: { how: "틀린 곳을 고쳐 문장 전체를 다시 쓰고, 끝에 틀 번호도 적으세요. 자료를 보고 방향과 사실도 함께 고칩니다.", mat: ["village"], q: [
+      ["stokeford is more evolve than 1930 in 2010."],
+      ["at 1930 there are 5 big bulldings."],
+      ["north and south have 2 farmlands.", "1930년"],
+      ["gardens of retirement home is more small than 1930.", "2010년"],
+      ["but small house is more many than 1930 now.", "2010년"],
+      ["but, the shop is close now.", "2010년까지"],
+      ["The large house was become a retirement home."],
+      ["The post office was remained same place."]],
+      note: "1~6번은 워크북 C1의 문장을 같은 실수가 있는 새 문장으로 바꾼 것" },
+    u7C2: { how: "1~7번은 보기의 동사를 알맞은 형태로 한 번씩 쓰고, 8~12번은 빈칸에 들어갈 말을 쓰세요. 빈칸이 두 개면 쉼표로 나눕니다.<br><b>보기:</b> convert / extend / build / disappear / replace / reduce / remain", mat: ["village"], pick: 1, rows: 1, ph: "빈칸에 들어갈 말", q: [
+      ["The large house ___ into a retirement home."],
+      ["The primary school ___ between 1930 and 2010."],
+      ["The farmland ___ by housing."],
+      ["By 2010, the two shops ___."],
+      ["The gardens ___ in size."],
+      ["New houses ___ along the main road."],
+      ["The river and the bridge ___ unchanged."],
+      ["The primary school was ___ the east ___ the main road."],
+      ["In 1930, there was farmland in ___ northeast ___ the village."],
+      ["In the southwest, the farmland lay ___ the river ___ the main road."],
+      ["New houses were built ___ both sides of the main road."],
+      ["The number of houses ___ (be) much higher in 2010 than in 1930."]] },
+    u7C3: { how: "1~5번은 화살표 뒤에 주어진 말로 바꿔 쓰고, 6번은 답안 끝에 쓴 요약을 서론 바로 뒤에 올 개요 한두 문장으로 옮기세요.", q: [
+      ["There were two shops in 1930, but there were no shops in 2010.", "→ By 2010, ___ (틀 4)"],
+      ["People turned the large house into a retirement home.", "→ The large house ___ (틀 1)"],
+      ["Housing took the place of the farmland.", "→ The farmland ___ (틀 1: 옛것을 주어로)"],
+      ["The bridge did not change.", "→ The bridge ___ (틀 2)"],
+      ["The gardens were bigger in 1930 than in 2010.", "→ The gardens were ___ in 2010 ___ (Unit 1 틀 6: 2010년 쪽에서 보면?)"],
+      ["finally, there is a lot of small house and the school is more big. but shop is gone, farmland is gone and gardens are more small. so stokeford is very big village now.", "→ Overall, ___ (틀 6)"]],
+      note: "6번은 워크북 C3의 요약 문단을 내용이 같은 새 글로 바꾼 것" },
+    u7C4: { how: "한국어를 영어로 쓰세요. 틀 번호를 참고합니다.", q: [
+      ["1930년에는 마을 남서쪽에 농지가 있었다.", "틀 3·4"],
+      ["대저택은 양로원으로 바뀌었다.", "틀 1"],
+      ["초등학교는 확장되었고, 정원은 줄어들었다.", "틀 1"],
+      ["2010년까지 상점들은 사라졌다.", "틀 2·4"],
+      ["남쪽 큰길 양옆을 따라 새 집들이 지어졌다.", "틀 1·3"],
+      ["강, 다리, 우체국은 그대로였다.", "틀 2·5"]] },
+    u7C5: { how: "그림을 보며 괄호 속 단어를 알맞은 형태로 바꿔 문장 전체를 쓰세요.", mat: ["campus"], q: [
+      ["1995년에는 캠퍼스 북동쪽에 농지가 있었다.", "In 1995, there ___ farmland ___"],
+      ["구내식당은 학생회관으로 바뀌었다.", "The canteen ___ (convert) ___ a student centre."],
+      ["도서관은 북쪽으로 확장되었다.", "The library ___ (extend) to ___"],
+      ["운동장은 주차장으로 대체되었다.", "The sports ground ___ (replace) ___ a car park."],
+      ["2025년까지 숲은 사라졌다.", "By 2025, the woodland ___ (disappear)."],
+      ["연못과 과학 건물은 그대로였다.", "The pond and the science building ___ (remain) ___"]] },
+    u7D: { how: ESSAY + " 쓰기 전에 사라짐 / 바뀜 / 새로 생김 / 그대로를 나눠 보세요. 진단 답안은 다 쓴 뒤에 엽니다.", data: ask("The two maps show Stokeford village in 1930 and 2010."), mat: ["village"], rows: 14, ph: "서론부터 쓰세요", q: [["답안"]], chk: CHK7, note: REASK },
+    u7D2: { how: ESSAY + " 연습용으로 만든 가상 지도이고, 위쪽이 북쪽입니다.", data: ask("The maps below show the campus of a university in 1995 and in 2025."), mat: ["campus"],
+      plan: ["사라짐·바뀜", "새로 생김·커짐", "그대로"], rows: 14, ph: "서론부터 쓰세요", q: [["답안"]], chk: CHK7 }
   };
   var ICON_PEN = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;width:18px;height:18px"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z"></path></svg>';
   function sheetN(key) { var s = SHEETS[key]; return s ? (s.ko || s.q.length) : 1; }
@@ -2312,8 +2520,9 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
     } catch (e) { fail(); }
   }
   // 진도 탭: 그 문제까지 가지 않아도 그림을 미리 넣어 둔다
+  function picMats() { return Object.keys(MATS).filter(function (m) { return !MATS[m].own; }); }
   function renderPics() {
-    var ms = Object.keys(MATS);
+    var ms = picMats();
     $("picSum").textContent = ms.filter(function (m) { return PICS[m]; }).length + " / " + ms.length + " 넣음";
     $("picList").innerHTML = ms.map(function (m) {
       return "<li><b>" + MATS[m].t + "</b>" + (PICS[m] ? picHtml(m) : picBtn(m, "w-pic", "그림 넣기")) + picWarn(m) + "</li>";
@@ -2323,7 +2532,7 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
   function loadPics() {
     var got = {};
     picDb("readonly", function (st) {
-      Object.keys(MATS).forEach(function (m) { var g = st.get(m); g.onsuccess = function () { if (g.result) got[m] = g.result; }; });
+      picMats().forEach(function (m) { var g = st.get(m); g.onsuccess = function () { if (g.result) got[m] = g.result; }; });
     }, function () {
       Object.keys(got).forEach(function (m) { if (!PICS[m]) PICS[m] = URL.createObjectURL(got[m]); });
       if (Object.keys(got).length) redrawPics();
@@ -2351,10 +2560,12 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
   function picBtn(m, act, t) { return '<button type="button" class="lbtn" data-q="' + act + '" data-m="' + m + '" aria-label="' + MATS[m].t + " " + t + '">' + t + "</button>"; }
   function picWarn(m) { return picErr && picErr.m === m ? '<p class="warn" role="alert">' + picErr.t + "</p>" : ""; }
   function picHtml(m, more) {
-    return '<div class="wpic"><button type="button" data-q="w-zoom" aria-label="' + MATS[m].t + ' 크게 보기"><img src="' + PICS[m] + '" alt="' + MATS[m].t + '"></button></div><p class="qnote">그림을 누르면 커집니다.</p>' + (more || "") +
+    return zoomPic(PICS[m], MATS[m].t) + (more || "") +
       '<div class="wpicb">' + picBtn(m, "w-pic", "그림 바꾸기") + picBtn(m, "w-picdel", "그림 지우기") + "</div>";
   }
+  function zoomPic(src, alt) { return '<div class="wpic"><button type="button" data-q="w-zoom" aria-label="' + alt + ' 크게 보기"><img src="' + src + '" alt="' + alt + '"></button></div><p class="qnote">그림을 누르면 커집니다.</p>'; }
   function matHtml(m) {
+    if (MATS[m].own) return '<div class="wmat">' + (MATS[m].h || "") + (MATS[m].src ? zoomPic(MATS[m].src, MATS[m].alt) : "") + "</div>";
     return '<div class="wmat">' + (PICS[m] ? picHtml(m, "<details><summary>표로 보기</summary>" + MATS[m].h + "</details>") : MATS[m].h + picBtn(m, "w-pic", MATS[m].t + " 그림 넣기")) + picWarn(m) + "</div>";
   }
   $("picFile").addEventListener("cancel", function () { if (!document.hidden) picking = false; });
@@ -2398,7 +2609,7 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
       o.push(sh ? (i + 1) + ". " + (ko || "(한국어 없음)") + "\n→ " + (a.e[i] || "(빈칸)") : a.e[0] || "");
     }
     if (a.old) o.push("\n[문제가 앱에 없을 때 쓴 답]\n" + a.old);
-    return "IELTS/00_안내/README.md 먼저 읽고 시작해줘.\n워크북 Unit " + it.u.n + "의 " + it.tag + " (" + it.label + ") 폰 앱에서 풀었어. 채점하고, 틀린 건 어느 틀인지 알려줘." + (typeof m === "number" ? " 걸린 시간 " + m + "분." : "") + (sh && sh.note ? "\n(" + sh.note + ")" : "") + (sh && sh.mat ? "\n(본 자료: " + sh.mat.map(function (m) { return MATS[m].t + (PICS[m] ? " 그림" : "의 어림값 표"); }).join(", ") + ")" : "") + "\n\n" + o.join("\n");
+    return "IELTS/00_안내/README.md 먼저 읽고 시작해줘.\n워크북 Unit " + it.u.n + "의 " + it.tag + " (" + it.label + ") 폰 앱에서 풀었어. 채점하고, 틀린 건 어느 틀인지 알려줘." + (typeof m === "number" ? " 걸린 시간 " + m + "분." : "") + (sh && sh.note ? "\n(" + sh.note + ")" : "") + (sh && sh.mat ? "\n(본 자료: " + sh.mat.map(function (m) { return MATS[m].t + (PICS[m] || MATS[m].src ? " 그림" : MATS[m].own ? "" : "의 어림값 표"); }).join(", ") + ")" : "") + "\n\n" + o.join("\n");
   }
   function clickW(a, b) {
     if (a === "w-open") return openSheet(b.dataset.k);
