@@ -532,6 +532,11 @@ header, .bhead { padding: 0; }
 .wmat summary { min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .wmat .warn { margin: 0; font-size: 14px; color: var(--warn); }
 .wmat { display: flex; flex-direction: column; gap: 8px; }
+.piclist { list-style: none; margin: 0; padding: 0; }
+.piclist li { display: flex; flex-direction: column; gap: 8px; padding: 14px 0; border-top: 1px solid var(--line); }
+.piclist li:first-child { border-top: 0; }
+.piclist .lbtn { width: 100%; }
+.piclist .warn { margin: 0; font-size: 14px; color: var(--warn); }
 .wold { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }
 
 /* 문제 화면 */
@@ -681,6 +686,10 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
     <ul class="units" id="uList"></ul>
     <div class="editor" id="uEdit" hidden></div>
   </div>
+
+  <h2>문제 그림 <small id="picSum"></small></h2>
+  <p class="note">워크북 그림을 미리 넣어 두면 Unit 2·3 문제에 나옵니다. 이 폰에만 저장되고, 안 넣으면 표로 풉니다.</p>
+  <div class="card"><ul class="piclist" id="picList"></ul></div>
 
   <div id="fProg" class="tab">
     <h2>라이팅 틀 <small id="fSum"></small></h2>
@@ -2302,7 +2311,15 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
       };
     } catch (e) { fail(); }
   }
-  function redrawPics() { if (Q && Q.mode === "wsheet" && !Q.end) { var y = $("qview").scrollTop; drawSheet(); $("qview").scrollTop = y; } }
+  // 진도 탭: 그 문제까지 가지 않아도 그림을 미리 넣어 둔다
+  function renderPics() {
+    var ms = Object.keys(MATS);
+    $("picSum").textContent = ms.filter(function (m) { return PICS[m]; }).length + " / " + ms.length + " 넣음";
+    $("picList").innerHTML = ms.map(function (m) {
+      return "<li><b>" + MATS[m].t + "</b>" + (PICS[m] ? picHtml(m) : picBtn(m, "w-pic", "그림 넣기")) + picWarn(m) + "</li>";
+    }).join("");
+  }
+  function redrawPics() { renderPics(); if (Q && Q.mode === "wsheet" && !Q.end) { var y = $("qview").scrollTop; drawSheet(); $("qview").scrollTop = y; } }
   function loadPics() {
     var got = {};
     picDb("readonly", function (st) {
@@ -2331,14 +2348,18 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
       redrawPics();
     });
   }
+  function picBtn(m, act, t) { return '<button type="button" class="lbtn" data-q="' + act + '" data-m="' + m + '" aria-label="' + MATS[m].t + " " + t + '">' + t + "</button>"; }
+  function picWarn(m) { return picErr && picErr.m === m ? '<p class="warn" role="alert">' + picErr.t + "</p>" : ""; }
+  function picHtml(m, more) {
+    return '<div class="wpic"><button type="button" data-q="w-zoom" aria-label="' + MATS[m].t + ' 크게 보기"><img src="' + PICS[m] + '" alt="' + MATS[m].t + '"></button></div><p class="qnote">그림을 누르면 커집니다.</p>' + (more || "") +
+      '<div class="wpicb">' + picBtn(m, "w-pic", "그림 바꾸기") + picBtn(m, "w-picdel", "그림 지우기") + "</div>";
+  }
   function matHtml(m) {
-    var x = MATS[m], b = function (act, t, label) { return '<button type="button" class="lbtn" data-q="' + act + '" data-m="' + m + '" aria-label="' + x.t + " " + label + '">' + t + "</button>"; };
-    return '<div class="wmat">' + (PICS[m]
-      ? '<div class="wpic"><button type="button" data-q="w-zoom" aria-label="' + x.t + ' 크게 보기"><img src="' + PICS[m] + '" alt="' + x.t + '"></button></div><p class="qnote">그림을 누르면 커집니다.</p><details><summary>표로 보기</summary>' + x.h + '</details><div class="wpicb">' + b("w-pic", "그림 바꾸기", "그림 바꾸기") + b("w-picdel", "그림 지우기", "그림 지우기") + "</div>"
-      : x.h + b("w-pic", x.t + " 그림 넣기", "그림 넣기")) + (picErr && picErr.m === m ? '<p class="warn" role="alert">' + picErr.t + "</p>" : "") + "</div>";
+    return '<div class="wmat">' + (PICS[m] ? picHtml(m, "<details><summary>표로 보기</summary>" + MATS[m].h + "</details>") : MATS[m].h + picBtn(m, "w-pic", MATS[m].t + " 그림 넣기")) + picWarn(m) + "</div>";
   }
   $("picFile").addEventListener("cancel", function () { if (!document.hidden) picking = false; });
   $("picFile").addEventListener("change", function () { if (!document.hidden) setTimeout(function () { picking = false; }, 1000); var f = this.files && this.files[0]; if (f && picFor) savePic(picFor, f); });
+  renderPics();
   loadPics();
   function chkList(sh) { return '<div class="fcard chk">' + sh.chk.map(function (c) { return '<label><input type="checkbox"> ' + c + "</label>"; }).join("") + "</div>"; }
   function drawSheet() {
@@ -2381,10 +2402,10 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
   }
   function clickW(a, b) {
     if (a === "w-open") return openSheet(b.dataset.k);
-    if (!Q || Q.mode !== "wsheet") return;
-    if (a === "w-pic") { picFor = b.dataset.m; picking = true; $("picFile").value = ""; return $("picFile").click(); }
+    if (a === "w-pic") { picFor = b.dataset.m; picking = !!Q; $("picFile").value = ""; return $("picFile").click(); }
     if (a === "w-picdel") return delPic(b.dataset.m);
     if (a === "w-zoom") { b.parentNode.classList.toggle("big"); return; }
+    if (!Q || Q.mode !== "wsheet") return;
     if (a === "w-copy") return copyText(sheetCopy(), function (ok) { if (!Q) return; Q.copied = ok; Q.manual = !ok; drawSheet(); });
     if (a === "w-end") { var w0 = wd(Q.key); Q.end = sheetSize() + (typeof w0.min === "number" ? " · " + w0.min + "분" : ""); }
     if (a === "w-done") {
