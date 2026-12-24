@@ -580,6 +580,35 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
 .qtype:focus-visible { outline: 0; border-bottom-color: var(--accent); }
 .qfb, .qfb.no { background: none; padding: 0; font-size: 19px; color: var(--ink); }
 .qcard > .qbtns { align-self: stretch; width: 100%; margin-top: 0; }
+.nlist { list-style: none; margin: 0; padding: 0; border-top: 3px solid var(--ink); }
+.nrow { border-bottom: 1px solid var(--line); }
+.nhead { display: flex; align-items: center; gap: 12px; min-height: 68px; }
+.nmark { flex: none; width: 24px; height: 24px; border: 2px solid var(--line); border-radius: 50%; display: grid; place-items: center; }
+.nmark svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.nrow.on .nmark { background: var(--done); border-color: var(--done); color: var(--on-done); }
+.ntext { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border: 0; background: none; text-align: left; font: inherit; color: inherit; }
+button.ntext { cursor: pointer; }
+.ntext b { font-size: 16px; font-weight: 700; }
+.ntext b i { display: inline-block; width: 7px; height: 7px; margin: 0 0 3px 8px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.ntext[aria-expanded="true"] b i { transform: rotate(225deg); margin-bottom: -1px; }
+.ntext span { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nrow.on .ntext b { color: var(--muted); font-weight: 600; }
+.ngo { flex: none; min-width: 76px; min-height: 44px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 8px; background: none; font-size: 14px; font-weight: 700; cursor: pointer; }
+.ngo.sub { border-color: transparent; background: var(--field); font-weight: 600; }
+.nbody { padding: 0 0 16px; }
+.nbody:not([hidden]) { display: flex; flex-direction: column; gap: 10px; }
+.nbody .group:empty, #g-claims:empty { display: none; }
+#g-claims { padding-bottom: 12px; }
+#g-claims .lbtn { width: 100%; }
+.nrow.now { margin: 0 -16px; padding: 0 16px; background: var(--accent); border-color: transparent; }
+.nrow.now .nhead { min-height: 92px; }
+.nrow.now .nmark { border-color: var(--ink); }
+.nrow.now .ntext b { font-size: 20px; font-weight: 800; }
+.nrow.now .ntext span, .nrow.now h3, .nrow.now .nbody > .note, .nrow.now #lateWrap .note { color: var(--ink); }
+.nrow.now .ntext b i { border-color: var(--ink); }
+.nrow.now .ngo { min-width: 88px; min-height: 52px; background: var(--ink); color: #ffffff; font-size: 16px; font-weight: 800; }
+.nrow.now .next, .nrow.now .rchip:not(.on) { background: var(--surface); }
+.nrow.now .group { padding: 0 12px; border-radius: 8px; }
 .lscript { margin: 4px 0 16px; font-size: 17px; line-height: 1.6; }
 .lscript p { margin: 0 0 6px; }
 .lscript mark { background: var(--done); color: var(--on-done); border-radius: 5px; padding: 1px 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
@@ -642,44 +671,36 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
 
     <div class="block" id="nightBlock">
       <div class="bhead">
-        <h2>밤 <small>라이팅 + 복습</small></h2>
+        <h2>밤 <small id="nightSub"></small></h2>
         <button type="button" class="plan" data-plan="night" id="planNight"></button>
       </div>
-      <h3 id="wHead"></h3>
-      <div id="g-next"></div>
-      <ul class="group" id="g-write"></ul>
-      <p class="note" id="wNote"></p>
-
-      <div id="fWrap" class="block">
-        <h3>라이팅 틀 연습 <span id="fSub"></span></h3>
-        <div id="g-frame"></div>
-      </div>
-
-      <div id="spWrap" class="block">
-        <h3>내 철자 연습 <span id="spSub"></span></h3>
-        <div id="g-spell"></div>
-      </div>
-
-      <div id="diWrap" class="block">
-        <h3>받아쓰기 <span>· 배운 단어</span></h3>
-        <div id="g-dict"></div>
-      </div>
-
-      <div id="liWrap" class="block">
-        <h3>요지 듣기 <span id="liSub"></span></h3>
-        <div id="g-listen"></div>
-      </div>
-
-      <h3>단어 복습 <span id="revSub"></span></h3>
-      <div id="g-revgo"></div>
-      <ul class="revs" id="g-rev"></ul>
-      <p class="note" id="revNote"></p>
-
-      <div id="lateWrap" hidden>
-        <h3>밀린 복습 · 오늘 몫 <b id="lateSub"></b></h3>
-        <ul class="revs" id="g-late"></ul>
-        <p class="note" id="lateNote"></p>
-      </div>
+      <ul class="nlist">
+        <li class="nrow" id="n-w">
+          <div class="nhead"></div>
+          <div class="nbody" hidden>
+            <h3 id="wHead"></h3>
+            <div id="g-next"></div>
+            <ul class="group" id="g-write"></ul>
+            <p class="note" id="wNote"></p>
+          </div>
+        </li>
+        <li class="nrow" id="n-f"><div class="nhead"></div><div id="g-claims"></div></li>
+        <li class="nrow" id="n-sp"><div class="nhead"></div></li>
+        <li class="nrow" id="n-di"><div class="nhead"></div></li>
+        <li class="nrow" id="n-li"><div class="nhead"></div></li>
+        <li class="nrow" id="n-rev">
+          <div class="nhead"></div>
+          <div class="nbody" hidden>
+            <ul class="revs" id="g-rev"></ul>
+            <p class="note" id="revNote"></p>
+            <div id="lateWrap" class="block" hidden>
+              <h3>밀린 복습 · 오늘 몫 <b id="lateSub"></b></h3>
+              <ul class="revs" id="g-late"></ul>
+              <p class="note" id="lateNote"></p>
+            </div>
+          </div>
+        </li>
+      </ul>
     </div>
   </div>
 </section>
@@ -1169,11 +1190,9 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
     for (var li = 0; li < list.length; li++) if (!isDoneW(list[li])) { nextIt = list[li]; break; }
     var folded = fin.length > 0, more = folded && wMore === fin.length && nextIt;
     $("g-next").innerHTML = !folded ? (nextIt ? wNext(nextIt) : "") :
-      '<div class="dcard done"><div class="dtop"><div class="dl"><span class="dday fd">오늘 라이팅 끝</span><span class="dsub">' +
-      (fin.length <= 3 ? fin.map(function (it) { return "Unit " + it.u.n + " " + it.tag; }).join(", ") : fin.length + "개") + " 끝냄</span></div></div>" +
-      '<button type="button" class="lbtn" data-wfin="1" aria-expanded="' + wFin + '">' + (wFin ? "접기" : "오늘 끝낸 것 보기") + "</button>" +
-      (wFin ? '<ul class="group">' + fin.map(wLine).join("") + "</ul>" : "") +
-      (nextIt && !more ? '<button type="button" class="lbtn" data-wmore="' + fin.length + '">하나 더 하기 · ' + nextIt.tag + " " + nextIt.label + "</button>" : "") + "</div>" +
+      '<button type="button" class="lbtn" data-wfin="1" aria-expanded="' + wFin + '" style="width:100%">' + (wFin ? "접기" : "오늘 끝낸 것 보기") + "</button>" +
+      (wFin ? '<ul class="group" style="margin-top:10px">' + fin.map(wLine).join("") + "</ul>" : "") +
+      (nextIt && !more ? '<button type="button" class="lbtn" data-wmore="' + fin.length + '" style="width:100%;margin-top:8px">하나 더 하기 · ' + nextIt.tag + " " + nextIt.label + "</button>" : "") +
       (more ? '<div style="margin-top:12px">' + wNext(nextIt) + "</div>" : "");
     $("g-write").innerHTML = folded ? "" : list.filter(function (it) { return it !== nextIt; }).map(wLine).join("");
     $("wNote").textContent = folded ? "" : (rest.length > shown.length ? "이 Unit에 " + (rest.length - shown.length) + "개가 더 남았습니다 (진도 탭). " : "") +
@@ -1182,14 +1201,6 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
     // 밤: 오늘 복습
     var revs = todayReviews(nn);
     $("g-rev").innerHTML = revs.map(function (r) { return revChip(r, false); }).join("");
-    $("revSub").textContent = revs.length ? "· DAY " + dd(nn) + " 기준" : "";
-    $("revNote").textContent = revs.length ? "" : "복습은 DAY 02부터 나옵니다 (DAY 01은 다음 날 밤에 1일 후 복습).";
-
-    renderRevBtn();
-    renderFrames();
-    renderSpell();
-    renderDict();
-    renderListen();
 
     // 밤: 밀린 복습 — 하루 몫만
     var quota = isRest() ? LATE_QUOTA_REST : LATE_QUOTA;
@@ -1198,19 +1209,24 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
     $("lateSub").textContent = Math.min(ldt, quota) + " / " + quota;
     $("g-late").innerHTML = lateShow.map(function (r) { return revChip(r, true); }).join("");
     var after = late.length - lateShow.length;
+    $("revNote").textContent = dueReviews().some(function (r) { return !qd(r.m).tested; }) ? "앱에서 테스트를 안 본 DAY는 15개만 뽑아 확인합니다." : "";
     $("lateNote").textContent = (left === 0 ? "오늘 몫을 다 했습니다. " : "") + (after > 0 ? "나머지 " + after + "개는 내일 이후에 나옵니다. " : "") + "가장 최근에 밀린 것부터 나옵니다.";
 
-    // 진행 수
+    // 밤에 할 일을 한 줄씩 보여 준다. 연습은 넣은 다음 날부터 오늘 할 일로 센다 (이미 다 마친 날의 기록이 바뀌지 않게)
+    var restQ = isRest() ? Math.min(quota, late.length + ldt) : 0;
+    var rows = [
+      { id: "n-w", name: "라이팅", show: !!cu || folded, count: !!cu || writingToday(), done: writingToday(), body: 1,
+        sub: folded ? (fin.length <= 3 ? fin.map(function (it) { return "Unit " + it.u.n + " " + it.tag; }).join(", ") : fin.length + "개") + " 끝냄" : nextIt ? "Unit " + nextIt.u.n + " " + nextIt.tag + " · " + nextIt.label : "",
+        go: !folded && nextIt ? ["w-open", sheetText(nextIt.key) ? "이어서" : "시작", nextIt.key] : null },
+      frameRow(), spellRow(), dictRow(), listenRow(),
+      revRow(revs, restQ, ldt)
+    ];
+    renderNight(rows);
+
+    // 진행 수: 새 DAY 하나와 밤의 줄마다 하나
     var total = 0, done = 0;
     if (n <= NDAY && !(isRest() && vd(n).learn !== today)) { total++; if (vd(n).learn) done++; }
-    if (cu || writingToday()) { total++; if (writingToday()) done++; }
-    // 틀 연습은 넣은 다음 날부터 할 일로 센다 (이미 다 마친 날의 기록이 바뀌지 않게)
-    if (FRAMES.length && (S.f.log[today] || today > S.f.from)) { total++; if (S.f.log[today]) done++; }
-    if (S.sp.log[today] || (today > S.sp.from && spPlan().length)) { total++; if (S.sp.log[today] && !spHeld()) done++; }
-    if (WORDS.length && (S.di.log[today] || today > S.di.from)) { total++; if (S.di.log[today] && !diHeld()) done++; }
-    if (LISTEN.length && (S.li.log[today] || today > S.li.from)) { total++; if (S.li.log[today] && !liHeld()) done++; }
-    revs.forEach(function (r) { total++; if (revDone(r.m, r.k)) done++; });
-    if (isRest()) { var q = Math.min(quota, late.length + ldt); total += q; done += Math.min(ldt, q); }
+    rows.forEach(function (x) { if (x.show && x.count) { total++; if (x.done) done++; } });
     $("doneN").textContent = done;
     $("totalN").textContent = total;
     var C = 2 * Math.PI * 48, frac = total ? done / total : 0;
@@ -1220,7 +1236,7 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
     $("heroTitle").innerHTML = total === 0 ? "오늘은<br>쉬는 날" : all ? "오늘 할 일<br>끝!" : leftN + "개만 더 하면<br>오늘 끝";
     $("banner").hidden = !all;
 
-    var mark = all ? 2 : done > 0 ? 1 : 0, prev = S.hist[today] || 0;
+    var mark = all ? 2 : done > 0 || act[today] ? 1 : 0, prev = S.hist[today] || 0;
     if (mark !== prev) { if (mark) S.hist[today] = mark; else delete S.hist[today]; saveState(); }
 
     // 누적·이번 주 (연속 기록은 세지 않는다)
@@ -1551,11 +1567,33 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
     var left = Math.max(0, (isRest() ? LATE_QUOTA_REST : LATE_QUOTA) - lateDoneToday(nn));
     return a.concat(lateSorted(nn).slice(0, left));
   }
-  function renderRevBtn() {
-    var due = WORDS.length ? dueReviews() : [], c = 0, seen = {};
+  function revRow(revs, restQ, ldt) {
+    var due = WORDS.length ? dueReviews() : [], c = 0, seen = {}, left = revs.filter(function (r) { return !revDone(r.m, r.k); }).length;
     due.forEach(function (r) { if (!seen[r.m]) { seen[r.m] = 1; c += revPool(r.m).length; } });
-    $("g-revgo").innerHTML = !due.length ? "" : '<button type="button" class="pbtn rbtn" data-q="rev">' + (c ? "단어 복습 시작 · " + c + "개" : "틀린 단어 없음 · 복습 완료로 표시") + "</button>" +
-      (due.some(function (r) { return !qd(r.m).tested; }) ? '<p class="note" style="margin-top:6px">앱에서 테스트를 안 본 DAY는 15개만 뽑아 확인합니다.</p>' : "");
+    var must = revs.length > 0 || restQ > 0, done = must && !left && ldt >= restQ;
+    return { id: "n-rev", name: "단어 복습", show: must || due.length > 0 || !$("lateWrap").hidden, count: must, done: done, body: 1,
+      sub: done ? (due.length ? "오늘 것 끝 · 밀린 단어 " + c + "개 남음" : "오늘 것 끝") : due.length ? (c ? "단어 " + c + "개" : "틀린 단어 없음") + " · DAY " + due.map(function (r) { return dd(r.m); }).filter(function (d, i, a) { return a.indexOf(d) === i; }).join(", ") : "학습 표시가 없는 DAY가 있습니다",
+      go: due.length ? ["rev", c ? "시작" : "완료"] : null };
+  }
+
+  // ----- 밤 할 일 목록 -----
+  // 한 줄 = { id, name, sub, show, count: 오늘 할 일로 세는가, done, go: [동작, 말, 항목], body: 눌러서 펼치는 내용이 있는가 }
+  var nOpen = "";
+  function goBtn(cls, g, label) { return '<button type="button" class="' + cls + '" data-q="' + g[0] + '"' + (g[2] ? ' data-k="' + g[2] + '"' : "") + ">" + (label || g[1]) + "</button>"; }
+  function renderNight(rows) {
+    var on = rows.filter(function (x) { return x.show; }), cnt = on.filter(function (x) { return x.count; }), left = on.filter(function (x) { return !x.done && x.go; });
+    var next = left.filter(function (x) { return x.count; })[0] || left[0];
+    $("nightSub").textContent = cnt.length ? cnt.length + "개 중 " + cnt.filter(function (x) { return x.done; }).length + "개 끝" : "라이팅 + 복습";
+    // 다음에 할 줄 하나만 빨간 시트로 올린다. 낮에는 새 단어가 먼저라서 새 단어를 끝낸 뒤부터 올린다
+    var day = vd(Math.min(todayDay(), NDAY)), lift = nightFirst() || isRest() || day.learn === today;
+    rows.forEach(function (x) {
+      var li = $(x.id), open = nOpen === x.id && !!x.body, t = "<b>" + x.name + (x.body ? "<i></i>" : "") + "</b><span>" + esc(x.sub) + "</span>";
+      li.hidden = !x.show;
+      li.className = "nrow" + (x.done ? " on" : "") + (lift && x === next ? " now" : "");
+      li.querySelector(".nhead").innerHTML = '<span class="nmark" role="img" aria-label="' + (x.done ? "끝" : "아직") + '">' + (x.done ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>' : "") + "</span>" +
+        (x.body ? '<button type="button" class="ntext" data-q="n-open" data-k="' + x.id + '" aria-expanded="' + open + '">' + t + "</button>" : '<div class="ntext">' + t + "</div>") + (x.go ? goBtn("ngo" + (x.done ? " sub" : ""), x.go) : "");
+      if (x.body) li.querySelector(".nbody").hidden = !open;
+    });
   }
 
   // ----- 소리 -----
@@ -1841,6 +1879,7 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
     if (a.slice(0, 2) === "s-") return clickS(a);
     if (a.slice(0, 2) === "d-") return clickD(a);
     if (a.slice(0, 2) === "l-") return clickL(a, b);
+    if (a === "n-open") { nOpen = nOpen === b.dataset.k ? "" : b.dataset.k; render(); return; }
     if (a === "go") return startStep(+b.dataset.n);
     if (a === "list") return openQ({ mode: "list", n: +b.dataset.n });
     if (a === "rev") return startRev();
@@ -2179,18 +2218,11 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
   });
 
   // ----- 오늘·진도 화면 -----
-  function renderFrames() {
-    if (!FRAMES.length) { $("fWrap").hidden = true; $("fProg").hidden = true; return; }
-    var known = learnedF().length, l = S.f.log[today], held = heldRound(), nc = S.f.c.length, p = held ? null : planRound(!!l), h, sub;
-    $("fSub").textContent = "· " + known + " / " + FRAMES.length;
+  function frameRow() {
+    if (!FRAMES.length) { $("fProg").hidden = true; return { id: "n-f", show: false, name: "", sub: "" }; }
+    var known = learnedF().length, l = S.f.log[today], held = heldRound(), nc = S.f.c.length, p = held ? null : planRound(!!l);
     var f = frameOf(held ? held.nw : p.nw), nd = (held ? held.due : p.due).length;
-    if (l && !held) {
-      h = '<div class="dcard done"><div class="dtop"><div class="dl"><span class="dday fd">오늘 한 판 끝</span><span class="dsub">' + Math.floor(l.s / 60) + "분 " + l.s % 60 + "초" + (l.r > 1 ? " · " + l.r + "판" : "") + "</span></div></div>" + btn("lbtn", "f-more", "섞어서 한 판 더");
-    } else {
-      sub = [f ? fName(f) : "", nd ? "복습 " + nd + "개" : "", held ? "" : "약 " + p.min + "분"].filter(Boolean).join(" · ");
-      h = '<div class="dcard"><div class="dtop"><div class="dl"><span class="dday fd">' + (f ? esc(f.t) : nd ? "틀 복습" : "배운 틀 섞어 풀기") + '</span><span class="dsub">' + sub + "</span></div></div>" + btn("pbtn", "f-go", held ? "이어서 하기 · " + held.queue.length + "문제 남음" : "오늘 한 판 시작");
-    }
-    $("g-frame").innerHTML = h + (nc ? btn("lbtn", "f-claims", "내 답도 맞는 것 같은 문장 " + nc + "개") : "") + "</div>";
+    $("g-claims").innerHTML = nc ? btn("lbtn", "f-claims", "내 답도 맞는 것 같은 문장 " + nc + "개") : "";
     var part = 0;
     $("fList").innerHTML = FRAMES.map(function (f) {
       var o = fs(f.id), st = !o.n ? "아직" : o.due ? (o.due <= today ? "복습할 차례" : "복습 " + md(o.due)) : "✓";
@@ -2198,6 +2230,9 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
       return head + '<li><button type="button" class="unit' + (o.n && !o.due ? " fin" : "") + '" data-q="f-one" data-f="' + f.id + '"><span class="un">' + f.f + '</span><span class="ut">' + esc(f.t) + '</span><span class="us">' + st + "</span></button></li>";
     }).join("");
     $("fSum").textContent = known + " / " + FRAMES.length + " 배움";
+    return { id: "n-f", name: "틀 연습", show: true, count: !!l || today > S.f.from, done: !!l,
+      sub: held ? held.queue.length + "문제 남음" : l ? Math.floor(l.s / 60) + "분 " + l.s % 60 + "초 · 배운 틀 " + known + " / " + FRAMES.length : [f ? f.t : nd ? "틀 복습" : "배운 틀 섞어 풀기", "약 " + p.min + "분"].join(" · "),
+      go: held ? ["f-go", "이어서"] : l ? ["f-more", "한 판 더"] : ["f-go", "시작"] };
   }
 
   // ===== 내 철자 연습 =====
@@ -2290,16 +2325,11 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
   document.addEventListener("keydown", function (e) {
     if (Q && e.key === "Enter" && e.target.id === "stype" && !e.isComposing) { e.preventDefault(); clickS("s-check"); }
   });
-  function renderSpell() {
-    $("spWrap").hidden = !SPELL.length;
-    if (!SPELL.length) return;
-    var held = spHeld(), n = spPlan().length, l = S.sp.log[today], fin = spDone() === SPELL.length, h;
-    $("spSub").textContent = "· 익힘 " + spDone() + " / " + SPELL.length;
-    var card = function (cls, t, sub, b) { return '<div class="dcard' + cls + '"><div class="dtop"><div class="dl"><span class="dday fd">' + t + '</span><span class="dsub">' + sub + "</span></div></div>" + b + "</div>"; };
-    if (held) h = card("", "하던 철자 연습", held.queue.length + "개 남음", btn("pbtn", "s-go", "이어서 하기"));
-    else if (l || !n) h = card(" done", l ? "오늘 철자 끝" : fin ? "모두 익혔습니다" : "오늘은 쉬는 날", l ? "단어 " + l + "개" : fin ? "철자 " + SPELL.length + "개" : "복습할 철자가 없습니다", btn("lbtn", "s-more", "섞어서 한 번 더"));
-    else h = card("", "철자 " + n + "개 쓰기", "약 1분", btn("pbtn", "s-go", "시작"));
-    $("g-spell").innerHTML = h;
+  function spellRow() {
+    var held = spHeld(), n = spPlan().length, l = S.sp.log[today], k = spDone(), done = !held && (!!l || !n);
+    return { id: "n-sp", name: "철자", show: SPELL.length > 0, count: !!l || (today > S.sp.from && n > 0), done: done,
+      sub: held ? held.queue.length + "개 남음" : done ? (k === SPELL.length ? "모두 익힘 · " : l ? "" : "오늘은 쉬는 날 · ") + "익힌 단어 " + k + " / " + SPELL.length : n + "개 쓰기 · 약 1분",
+      go: held ? ["s-go", "이어서"] : done ? ["s-more", "한 번 더"] : ["s-go", "시작"] };
   }
 
   // ===== 받아쓰기 =====
@@ -2387,12 +2417,11 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
   document.addEventListener("keydown", function (e) {
     if (Q && e.key === "Enter" && e.target.id === "dtype" && !e.isComposing) { e.preventDefault(); clickD("d-check"); }
   });
-  function renderDict() {
-    $("diWrap").hidden = !WORDS.length;
-    if (!WORDS.length) return;
-    var held = diHeld(), l = S.di.log[today];
-    $("g-dict").innerHTML = '<div class="dcard' + (l && !held ? " done" : "") + '"><div class="dtop"><div class="dl"><span class="dday fd">' + (held ? "하던 받아쓰기" : l ? "오늘 받아쓰기 끝" : "단어 " + DI_DAY + "개 듣고 쓰기") + '</span><span class="dsub">' + (held ? held.queue.length + "개 남음" : l ? "단어 " + l + "개" : "영국식 발음 · 약 2분") + "</span></div></div>" +
-      (held ? btn("pbtn", "d-go", "이어서 하기") : l ? btn("lbtn", "d-more", "한 번 더") : btn("pbtn", "d-go", "시작")) + "</div>";
+  function dictRow() {
+    var held = diHeld(), l = S.di.log[today], done = !held && !!l;
+    return { id: "n-di", name: "받아쓰기", show: WORDS.length > 0, count: !!l || today > S.di.from, done: done,
+      sub: held ? held.queue.length + "개 남음" : done ? "단어 " + l + "개 들음" : "배운 단어 " + DI_DAY + "개 · 약 2분",
+      go: held ? ["d-go", "이어서"] : done ? ["d-more", "한 번 더"] : ["d-go", "시작"] };
   }
 
   // ===== 요지 듣기 =====
@@ -2489,13 +2518,11 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
     else if (a === "l-open") { x.open = 1; drawL(); }
     else if (a === "l-next" && x.res) liNext();
   }
-  function renderListen() {
-    $("liWrap").hidden = !LISTEN.length;
-    if (!LISTEN.length) return;
-    var held = liHeld(), l = S.li.log[today];
-    $("liSub").textContent = "· 들은 것 " + LISTEN.filter(function (_, i) { return S.li.h[i]; }).length + " / " + LISTEN.length;
-    $("g-listen").innerHTML = '<div class="dcard' + (l && !held ? " done" : "") + '"><div class="dtop"><div class="dl"><span class="dday fd">' + (held ? "하던 요지 듣기" : l ? "오늘 듣기 끝" : "짧은 말 " + LI_DAY + "개 듣기") + '</span><span class="dsub">' + (held ? held.queue.length + "개 남음" : l ? l + "개 들음" : "대화·안내·발표 · 약 3분") + "</span></div></div>" +
-      (held ? btn("pbtn", "l-go", "이어서 하기") : l ? btn("lbtn", "l-more", "3개 더 듣기") : btn("pbtn", "l-go", "시작")) + "</div>";
+  function listenRow() {
+    var held = liHeld(), l = S.li.log[today], done = !held && !!l;
+    return { id: "n-li", name: "요지 듣기", show: LISTEN.length > 0, count: !!l || today > S.li.from, done: done,
+      sub: held ? held.queue.length + "개 남음" : done ? l + "개 들음 · 모두 " + LISTEN.filter(function (_, i) { return S.li.h[i]; }).length + " / " + LISTEN.length : "짧은 말 " + LI_DAY + "개 · 약 3분",
+      go: held ? ["l-go", "이어서"] : done ? ["l-more", LI_DAY + "개 더"] : ["l-go", "시작"] };
   }
 
   // ===== 워크북 문제를 앱에서 풀기 =====
