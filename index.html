@@ -2257,8 +2257,18 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
     var a = S.a[key] = S.a[key] || { e: [], k: [], s: 0 };
     // 문제가 앱에 없던 때 빈 답안지에 쓴 답은 1번 칸에 섞이지 않게 따로 보여 준다 (Unit 1은 처음부터 문제가 있었다)
     if (sheetN(key) > 1 && it.u.n > 1 && !a.v) { if ((a.e[0] || "").trim()) { a.old = a.e[0]; a.e = []; } a.v = 1; }
-    openQ({ mode: "wsheet", key: key, it: it, live: !wd(key).done });
+    var live = !wd(key).done;
+    if (live) { a.s = 0; saveState(); }   // 나갔다 오면 시간은 처음부터 잰다. 답은 그대로 둔다
+    openQ({ mode: "wsheet", key: key, it: it, live: live });
   }
+  // 다른 앱에 갔다 오거나 화면이 꺼졌다 켜져도 처음부터 잰다. 그림을 고르러 간 것은 나간 것으로 치지 않는다
+  var picking = false;
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) return;
+    if (picking) { picking = false; return; }
+    if (!Q || Q.mode !== "wsheet" || !Q.live || Q.end) return;
+    S.a[Q.key].s = 0; saveState(); sheetMeta();
+  });
   function clockT(s) { return Math.floor(s / 60) + ":" + pad(Math.floor(s % 60)); }
   function sheetSize() {
     var a = S.a[Q.key], sh = SHEETS[Q.key];
@@ -2327,7 +2337,8 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
       ? '<div class="wpic"><button type="button" data-q="w-zoom" aria-label="' + x.t + ' 크게 보기"><img src="' + PICS[m] + '" alt="' + x.t + '"></button></div><p class="qnote">그림을 누르면 커집니다.</p><details><summary>표로 보기</summary>' + x.h + '</details><div class="wpicb">' + b("w-pic", "그림 바꾸기", "그림 바꾸기") + b("w-picdel", "그림 지우기", "그림 지우기") + "</div>"
       : x.h + b("w-pic", x.t + " 그림 넣기", "그림 넣기")) + (picErr && picErr.m === m ? '<p class="warn" role="alert">' + picErr.t + "</p>" : "") + "</div>";
   }
-  $("picFile").addEventListener("change", function () { var f = this.files && this.files[0]; if (f && picFor) savePic(picFor, f); });
+  $("picFile").addEventListener("cancel", function () { if (!document.hidden) picking = false; });
+  $("picFile").addEventListener("change", function () { if (!document.hidden) setTimeout(function () { picking = false; }, 1000); var f = this.files && this.files[0]; if (f && picFor) savePic(picFor, f); });
   loadPics();
   function chkList(sh) { return '<div class="fcard chk">' + sh.chk.map(function (c) { return '<label><input type="checkbox"> ' + c + "</label>"; }).join("") + "</div>"; }
   function drawSheet() {
@@ -2353,7 +2364,7 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
       if (sh.chk) h += '<h3><b>점검</b></h3>' + chkList(sh);
     }
     else h += area("e", 0, 12, "답안", "여기에 쓰세요");
-    h += Q.live ? btn("pbtn rbtn", "w-done", "끝 · 기록") + '<p class="qnote">' + (Q.empty ? (sh && sh.pick ? "아직 쓴 답이 없습니다." : "아직 쓴 영어 문장이 없습니다.") : "쓰던 답은 자동으로 저장됩니다. 닫았다가 이어서 써도 됩니다.") + "</p>" : btn("pbtn rbtn", "w-end", "채점받을 답 복사하러 가기");
+    h += Q.live ? btn("pbtn rbtn", "w-done", "끝 · 기록") + '<p class="qnote">' + (Q.empty ? (sh && sh.pick ? "아직 쓴 답이 없습니다." : "아직 쓴 영어 문장이 없습니다.") : "쓰던 답은 자동으로 저장됩니다. 닫거나 다른 앱에 다녀오면 답은 남고 시간은 0:00부터 다시 잽니다.") + "</p>" : btn("pbtn rbtn", "w-end", "채점받을 답 복사하러 가기");
     frame(0, it.isD ? "D 실전" : it.tag + " 연습", "", h);
     $("qin").querySelector(".qbar").style.visibility = "hidden";
     sheetMeta();
@@ -2371,7 +2382,7 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
   function clickW(a, b) {
     if (a === "w-open") return openSheet(b.dataset.k);
     if (!Q || Q.mode !== "wsheet") return;
-    if (a === "w-pic") { picFor = b.dataset.m; $("picFile").value = ""; return $("picFile").click(); }
+    if (a === "w-pic") { picFor = b.dataset.m; picking = true; $("picFile").value = ""; return $("picFile").click(); }
     if (a === "w-picdel") return delPic(b.dataset.m);
     if (a === "w-zoom") { b.parentNode.classList.toggle("big"); return; }
     if (a === "w-copy") return copyText(sheetCopy(), function (ok) { if (!Q) return; Q.copied = ok; Q.manual = !ok; drawSheet(); });
