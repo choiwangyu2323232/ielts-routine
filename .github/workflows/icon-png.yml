@@ -25,9 +25,39 @@ jobs:
           cp pwa-512.png pwa-maskable.png
       - name: Commit
         run: |
+          mkdir -p /tmp/icons
+          cp apple-touch-icon.png pwa-192.png pwa-512.png pwa-maskable.png /tmp/icons/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add apple-touch-icon.png pwa-192.png pwa-512.png pwa-maskable.png
-          git diff --cached --quiet && exit 0
+          git reset --hard
+          git fetch origin main
+          git checkout -B main origin/main
+          cp /tmp/icons/*.png .
+          python3 << 'PY'
+          from pathlib import Path
+          html = Path("index.html").read_text()
+          html = html.replace('href="icon-192.png"', 'href="pwa-192.png"')
+          html = html.replace('<link rel="apple-touch-icon" href="icon.svg">', '<link rel="apple-touch-icon" href="apple-touch-icon.png">')
+          html = html.replace('<link rel="apple-touch-icon" href="pwa-192.png">', '<link rel="apple-touch-icon" href="apple-touch-icon.png">')
+          html = html.replace('<link rel="icon" href="icon.svg">', '<link rel="icon" href="pwa-192.png" type="image/png">')
+          Path("index.html").write_text(html)
+          man = Path("manifest.webmanifest").read_text()
+          for a, b in (("icon-192.png", "pwa-192.png"), ("icon-512.png", "pwa-512.png"), ("icon-maskable-512.png", "pwa-maskable.png")):
+              man = man.replace(a, b)
+          Path("manifest.webmanifest").write_text(man)
+          sw = Path("sw.js").read_text()
+          sw = sw.replace("chuksan-v26", "chuksan-v27").replace('"v3-9"', '"v3-10"').replace('"v7-3"', '"v7-4"')
+          sw = sw.replace("icon-192.png", "pwa-192.png").replace("icon-512.png", "pwa-512.png").replace("icon-maskable-512.png", "pwa-maskable.png")
+          if "apple-touch-icon.png" not in sw:
+              sw = sw.replace("'icon.svg'", "'icon.svg', 'apple-touch-icon.png', 'pwa-192.png', 'pwa-512.png', 'pwa-maskable.png'")
+          if "apple-touch-icon.png" not in sw:
+              sw = sw.replace("'pwa-192.png'", "'apple-touch-icon.png', 'pwa-192.png'")
+          Path("sw.js").write_text(sw)
+          PY
+          git add apple-touch-icon.png pwa-192.png pwa-512.png pwa-maskable.png index.html manifest.webmanifest sw.js
+          if git diff --cached --quiet; then
+            echo "no changes"
+            exit 0
+          fi
           git commit -m "아이콘 PNG"
-          git push
+          git push origin main
