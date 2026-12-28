@@ -1,14 +1,15 @@
 // 오프라인에서도 열리도록 앱 파일을 저장해 둔다.
 // 앱을 고칠 때마다 VERSION을 올리면 폰에 새 버전이 반영된다.
-var VERSION = "v7-0";
+var VERSION = "v7-1";
 var CACHE = "ielts-routine-" + VERSION;
 // 발음 파일은 커서 따로 저장하고, 앱을 고쳐도 지우지 않는다. 발음을 다시 만들면 이 이름을 바꾼다.
 var AUDIO = "ielts-audio-1";
 var FILES = ["./", "index.html", "words.js", "frames.js", "spell.js", "listen.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "fonts/PretendardVariable.woff2",
   "img/meat.png", "img/museum.png", "img/spending.png", "img/sausage.png", "img/campus.png"];
 
+// 새 버전을 깔 때는 브라우저가 잠시 들고 있던 옛 파일이 섞이지 않게 바뀌었는지 물어보고 받는다.
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, { cache: "no-cache" }); })); }));
   self.skipWaiting();
 });
 
