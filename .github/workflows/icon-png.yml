@@ -46,7 +46,7 @@ jobs:
               man = man.replace(a, b)
           Path("manifest.webmanifest").write_text(man)
           sw = Path("sw.js").read_text()
-          sw = sw.replace("chuksan-v26", "chuksan-v27").replace('"v3-9"', '"v3-10"').replace('"v7-3"', '"v7-4"')
+          sw = sw.replace("chuksan-v27", "chuksan-v28").replace('"v3-10"', '"v3-11"').replace('"v7-4"', '"v7-5"')
           sw = sw.replace("icon-192.png", "pwa-192.png").replace("icon-512.png", "pwa-512.png").replace("icon-maskable-512.png", "pwa-maskable.png")
           if "apple-touch-icon.png" not in sw:
               sw = sw.replace("'icon.svg'", "'icon.svg', 'apple-touch-icon.png', 'pwa-192.png', 'pwa-512.png', 'pwa-maskable.png'")
