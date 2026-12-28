@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" translate="no">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -26,6 +26,9 @@
   --ink: #16161a;
   --muted: #5d5d68;
   --line: #dcdce2;
+  --edge: #85858f;        /* 누르거나 쓰는 칸의 테두리 (흰 바탕에서 3.6:1) */
+  --press: #e2e2e8;       /* 누르는 동안의 회색 */
+  --ink-press: #3a3a42;   /* 누르는 동안의 검정 */
   --hero: #ffffff;
   --hero-line: #16161a;
   --hero-ink: #16161a;
@@ -34,6 +37,7 @@
   --accent: #ff4b55;      /* 빨간 시트 */
   --accent-ink: #cf1f2e;  /* 빨간 글씨(뜻) */
   --accent-soft: #ffe8e9;
+  --accent-press: #f0404b; /* 누르는 동안의 빨간 시트 */
   --on-accent: #16161a;
   --done: #16161a;
   --done-ink: #16161a;
@@ -45,7 +49,9 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scroll-padding: 20px 0 calc(96px + env(safe-area-inset-bottom)); }
+html:has(.timer:not([hidden])) { scroll-padding-bottom: calc(250px + env(safe-area-inset-bottom)); }
+::selection { background: var(--accent); color: var(--ink); }
 body {
   margin: 0;
   background: var(--bg);
@@ -55,9 +61,37 @@ body {
   line-height: 1.5;
   -webkit-tap-highlight-color: transparent;
   font-variant-numeric: tabular-nums;
+  word-break: keep-all; overflow-wrap: break-word;   /* 한글은 낱말 가운데서 끊지 않는다 */
 }
 button, input { font: inherit; color: inherit; }
-button:focus-visible, input:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
+button, input, textarea, summary, label { touch-action: manipulation; }
+input, textarea { caret-color: var(--accent-ink); }
+::placeholder { color: #6e6e79; opacity: 1; font-weight: 500; }
+:focus-visible { outline: 3px solid var(--ring, var(--accent-ink)); outline-offset: 2px; }
+.cover, .sheet, .endsheet, .nrow.now { --ring: var(--ink); }   /* 빨간 시트 위에서는 빨간 테가 안 보인다 */
+h1, h2, .qask, .say, .dday, .ttl { text-wrap: balance; }
+.note, .finish, .banner, .ftip, .qnote, .qend p { text-wrap: pretty; }
+.nb { white-space: nowrap; }
+
+/* 누름 표시: 폰에서는 누르는 동안, 마우스로는 올렸을 때 바탕이 한 단계 바뀐다.
+   바탕색을 정한 규칙이 여러 곳에 있어 !important로 한 번에 덮는다. 색은 --hit로 고른다. */
+button { --hit: var(--press); transition: background-color .12s ease-out; }
+button:active:not(:disabled, .hc) { background-color: var(--hit) !important; }
+@media (hover: hover) { button:hover:not(:disabled, .hc) { background-color: var(--hit) !important; } }
+.obtn, .ngo, .qopt, .tile2, .rchip, .cbtn, .unit, .tv-d, .timer-btns button, .qtop button, .spk { --hit: var(--field); }
+.pbtn, .bbtn.armed, .chip.on, .cbtn.on, .rchip.on, .cell.all, .qopt.ok, .nrow.now .ngo, .timer-btns .go, .plan-edit button { --hit: var(--ink-press); }
+.sheet .obtn, .sheet .lbtn, .endsheet .lbtn, .tv-p { --hit: var(--accent-press); }
+.unit.sel, .restbtn { --hit: var(--accent-soft); }
+.ngo.sub { --hit: var(--press); }
+.plan, .timer-row, .tabbar button, button.ntext, .main, .wpic button { --hit: transparent; }
+@media (hover: hover) {
+  .plan:hover, button.ntext:hover b, .item:not(.done) .main:hover .name { text-decoration: underline; text-underline-offset: 4px; }
+  .tabbar button:hover { color: var(--ink); }
+  .restbtn:hover { box-shadow: inset 0 0 0 2px var(--accent-ink); }
+  .hc:hover { outline: 2px solid var(--muted); outline-offset: 1px; }
+}
+.plan:active, .tabbar button:active, button.ntext:active, .main:active { opacity: .6; }
+.restbtn:active { box-shadow: inset 0 0 0 2px var(--accent-ink); }
 
 .wrap {
   max-width: 520px;
@@ -87,7 +121,8 @@ h1 { margin: 0; font-weight: 800; font-size: 28px; line-height: 1.25; letter-spa
 .ring-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .ring-in .n { font-size: 34px; font-weight: 800; line-height: 1; }
 .ring-in .n span { font-size: 18px; color: var(--hero-muted); }
-.ring-in small { font-size: 11px; color: var(--hero-muted); margin-top: 4px; }
+.ring .arc.none { stroke: none; }   /* 0개일 때 둥근 끝이 점으로 남지 않게 */
+.ring-in small { font-size: 12px; color: var(--hero-muted); margin-top: 4px; }
 .hero-r { display: flex; flex-direction: column; gap: 10px; min-width: 0; flex: 1; }
 .hero h1 { font-size: 23px; font-weight: 800; line-height: 1.25; letter-spacing: -0.5px; }
 .mini { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--hero-muted); }
@@ -118,25 +153,24 @@ h3 b { color: var(--ink); font-weight: 600; }
 
 /* 계획 문장 (언제·어디서) */
 .plan {
-  border: 0; background: none; padding: 4px 0; min-height: 32px;
-  font-size: 12px; font-weight: 600; color: var(--muted);
+  border: 0; background: none; padding: 4px 0; min-height: 44px; margin: -7px 0;
+  font-size: 13px; font-weight: 600; color: var(--muted);
   text-align: right; cursor: pointer; overflow-wrap: anywhere; max-width: 60%;
 }
 .plan.set { color: var(--accent-ink); font-weight: 700; }
 .plan-edit { display: flex; gap: 6px; width: 100%; }
-.plan-edit input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--accent); background: var(--surface); }
-.plan-edit button { border: 0; background: var(--accent); color: var(--on-accent); border-radius: 12px; padding: 0 14px; font-weight: 700; cursor: pointer; }
+.plan-edit input { flex: 1; min-width: 0; min-height: 48px; padding: 10px 12px; border: 2px solid var(--ink); background: var(--surface); }
+.plan-edit button { border: 0; min-width: 64px; background: var(--ink); color: #ffffff; padding: 0 14px; font-weight: 700; cursor: pointer; }
 
 /* 낮: 새 DAY 카드 */
 .dcard { background: var(--surface); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .dtop { display: flex; align-items: center; gap: 12px; }
 .dtop .dl { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.dday { align-self: flex-start; font-size: 28px; font-weight: 800; line-height: 1.1; letter-spacing: -0.5px; padding: 0 2px; }
-.dcard.done .dday { background: linear-gradient(transparent 58%, var(--done) 58%); }
+.dday { align-self: flex-start; font-size: 28px; font-weight: 800; line-height: 1.1; letter-spacing: -0.5px; }
 .dsub { font-size: 13px; color: var(--muted); }
 .cbtn {
   width: 48px; height: 48px; flex: none; border-radius: 50%;
-  border: 2px solid var(--line); background: none; cursor: pointer;
+  border: 2px solid var(--edge); background: none; cursor: pointer;
   display: grid; place-items: center; color: transparent;
 }
 .cbtn svg { width: 22px; height: 22px; }
@@ -144,8 +178,8 @@ h3 b { color: var(--ink); font-weight: 600; }
 .field { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
 .field span { display: flex; align-items: center; gap: 6px; color: var(--ink); }
 .num-in {
-  width: 56px; height: 40px; padding: 0 6px;
-  border-radius: 11px; border: 1.5px solid var(--line); background: var(--field);
+  width: 60px; height: 44px; padding: 0 6px;
+  border: 1.5px solid var(--edge); background: var(--surface);
   text-align: center; font-size: 16px; font-weight: 700; color: var(--ink);
 }
 .restbtn {
@@ -159,7 +193,7 @@ h3 b { color: var(--ink); font-weight: 600; }
   padding: 16px; display: flex; flex-direction: column; gap: 12px;
 }
 .next .tag { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
-.badge { font-size: 11px; font-weight: 700; color: var(--on-accent); background: var(--accent); border-radius: 6px; padding: 3px 7px; }
+.badge { font-size: 12px; font-weight: 700; color: var(--on-accent); background: var(--accent); border-radius: 6px; padding: 3px 7px; }
 .next .ttl { font-size: 18px; font-weight: 700; line-height: 1.35; }
 .next .btns { display: flex; gap: 8px; }
 .pbtn {
@@ -193,10 +227,10 @@ h3 b { color: var(--ink); font-weight: 600; }
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
 }
 .rchip b { font-size: 17px; font-weight: 800; }
-.rchip span { font-size: 11px; color: var(--muted); }
+.rchip span { font-size: 12px; color: var(--muted); }
 .rchip.on { background: var(--done); color: var(--on-done); }
 .rchip.on span { color: var(--on-done); font-weight: 700; }
-.rchip em { font-style: normal; font-size: 10px; color: var(--warn); }
+.rchip em { font-style: normal; font-size: 12px; color: var(--warn); }
 
 /* 진도 탭의 Unit 편집에 쓰는 줄 (입력칸 포함) */
 ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -206,12 +240,13 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
   flex: 1; min-width: 0; display: grid; grid-template-columns: 30px 1fr 30px; align-items: center; gap: 10px;
   text-align: left; background: none; border: 0; padding: 12px; min-height: 60px; cursor: pointer;
 }
+.main:focus-visible, .wpic button:focus-visible { outline-offset: -3px; }   /* 바깥 칸에 잘리지 않게 안쪽으로 */
 .num { font-size: 14px; font-weight: 700; color: var(--muted); text-align: center; line-height: 1.15; }
 .body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .name { font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
 .amt { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .hint { color: var(--accent-ink); font-size: 12px; }
-.check { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; color: transparent; font-size: 15px; font-weight: 800; }
+.check { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--edge); display: grid; place-items: center; color: transparent; font-size: 15px; font-weight: 800; }
 .item.done .check { background: var(--done); border-color: var(--done); color: var(--on-done); }
 .item.done .name { text-decoration: line-through; text-decoration-color: var(--muted); }
 .tbtn { flex: none; width: 58px; margin: 8px 8px 8px 0; border-radius: 12px; border: 0; background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; font-size: 13px; line-height: 1.25; cursor: pointer; }
@@ -239,18 +274,18 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
 .editor-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .editor-head b { font-size: 18px; font-weight: 800; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-.chip { border: 0; background: var(--field); border-radius: 999px; padding: 8px 14px; font-size: 14px; cursor: pointer; }
+.chip { border: 0; background: var(--field); min-height: 44px; padding: 8px 14px; font-size: 14px; cursor: pointer; }
 .chip.on { background: var(--done); color: var(--on-done); font-weight: 700; }
 .stepper { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
-.sbtn { width: 40px; height: 36px; flex: none; border-radius: 10px; border: 0; background: var(--field); cursor: pointer; font-size: 17px; line-height: 1; }
+.sbtn { width: 44px; height: 44px; flex: none; border-radius: 10px; border: 0; background: var(--field); cursor: pointer; font-size: 17px; line-height: 1; }
 .sbtn:disabled { opacity: .35; cursor: default; }
 
 .units { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.unit { width: 100%; display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: baseline; text-align: left; border: 0; background: none; border-radius: 12px; padding: 9px 6px; cursor: pointer; }
+.unit { width: 100%; display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: baseline; text-align: left; border: 0; background: none; border-radius: 8px; min-height: 44px; padding: 9px 6px; cursor: pointer; }
 .unit .un { font-weight: 700; color: var(--muted); text-align: center; }
 .unit .ut { overflow-wrap: anywhere; }
 .unit .us { font-size: 12px; color: var(--muted); white-space: nowrap; }
-.unit.part { cursor: default; padding: 10px 6px 2px; font-size: 12px; color: var(--muted); font-weight: 700; display: block; }
+.unit.part { cursor: default; min-height: 0; padding: 10px 6px 2px; font-size: 12px; color: var(--muted); font-weight: 700; display: block; }
 .unit.fin .ut { color: var(--done-ink); }
 .unit.now { box-shadow: inset 0 0 0 2px var(--accent); }
 .unit.sel { background: var(--accent-soft); }
@@ -277,7 +312,7 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
 .timer-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .timer-bar i { display: block; height: 100%; width: 0; background: var(--accent); }
 .timer-btns { display: flex; gap: 8px; }
-.timer-btns button { flex: 1; height: 50px; border: 1.5px solid var(--line); background: none; border-radius: 15px; font-weight: 700; cursor: pointer; }
+.timer-btns button { flex: 1; height: 50px; border: 1.5px solid var(--edge); background: none; border-radius: 15px; font-weight: 700; cursor: pointer; }
 .timer-btns .go { background: var(--done); border-color: var(--done); color: var(--on-done); flex: 2; }
 
 /* 탭: 떠 있는 진한 막대 */
@@ -301,12 +336,12 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
 /* 차트 */
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .chart .gl { stroke: var(--line); stroke-width: 1; }
-.chart .ax { fill: var(--muted); font-size: 10px; font-family: var(--font); }
+.chart .ax { fill: var(--muted); font-size: 11.5px; font-family: var(--font); }
 .chart .bar { fill: var(--done); }
 .chart .bar.sel { fill: var(--accent); }
 .chart .hit { fill: transparent; cursor: pointer; }
 .chart .avg { stroke: var(--accent-ink); stroke-width: 1.5; stroke-dasharray: 4 3; }
-.chart .avgt { fill: var(--accent-ink); font-size: 10px; font-weight: 700; }
+.chart .avgt { fill: var(--accent-ink); font-size: 11.5px; font-weight: 700; }
 .trow { display: grid; grid-template-columns: 34px 1fr 92px; gap: 8px; align-items: center; font-size: 13px; padding: 4px 0; }
 .trow .tu { color: var(--muted); font-weight: 700; }
 .trow .tv { text-align: right; color: var(--muted); }
@@ -321,8 +356,8 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
 .tile { background: var(--surface); border-radius: 20px; padding: 14px 12px; display: flex; flex-direction: column; gap: 2px; }
 .tile b { font-size: 30px; font-weight: 800; line-height: 1.1; }
 .tile span { font-size: 12px; color: var(--muted); }
-.heat { display: grid; grid-template-columns: 18px 1fr; gap: 4px; font-size: 10px; color: var(--muted); }
-.heat .months { grid-column: 2; display: grid; gap: 3px; height: 14px; }
+.heat { display: grid; grid-template-columns: 18px 1fr; gap: 4px; font-size: 12px; color: var(--muted); }
+.heat .months { grid-column: 2; display: grid; gap: 3px; height: 18px; }
 .heat .months span { white-space: nowrap; overflow: visible; }
 .heat .wd { display: grid; grid-template-rows: repeat(7, 1fr); gap: 3px; }
 .heat .wd span { display: flex; align-items: center; }
@@ -346,7 +381,8 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
 .timer-row > span:first-child { display: flex; flex-direction: column; }
 
 /* 시간 재기 화면 */
-.tview { position: fixed; inset: 0; z-index: 20; background: var(--bg); overflow-y: auto; }
+.tview { position: fixed; inset: 0; z-index: 20; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; }
+.tview:focus, .qview:focus { outline: none; }   /* 화면 전체가 초점을 받을 때만. 안의 단추에는 테가 있다 */
 .tview[hidden] { display: none; }
 .tv-in { max-width: 520px; min-height: 100%; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .tv-top { align-self: stretch; display: flex; justify-content: space-between; align-items: center; }
@@ -363,34 +399,36 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
 .tview.over .tv-wave { stroke: var(--warn); }
 .tv-c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 .tv-sec { font-size: clamp(56px, 19vw, 78px); font-weight: 800; letter-spacing: -2px; line-height: 1; }
-.tv-c b { font-size: 15px; font-weight: 700; color: var(--muted); }
+.tv-c b { max-width: 62%; font-size: 15px; font-weight: 700; line-height: 1.35; text-align: center; text-wrap: balance; color: var(--muted); }
 .tview.over .tv-c b { color: var(--warn); }
 .tv-btns { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
 .tv-btns button { border: 0; cursor: pointer; display: grid; place-items: center; }
 .tv-btns svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .tv-x { width: 72px; height: 72px; border-radius: 50%; background: var(--surface); color: var(--ink); }
+.tv-btns .tv-x.armed, .timer-btns .armed { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent-ink); --hit: var(--accent-soft); }
 .tv-p { width: 104px; height: 88px; border-radius: 30px; background: var(--accent); color: var(--on-accent); }
 .tv-p svg { fill: currentColor; stroke: none; width: 30px; height: 30px; }
 .tv-d { height: 72px; border-radius: 22px 36px 36px 22px; background: var(--hero); color: var(--hero-ink); border: 1px solid var(--hero-line) !important; padding: 0 20px; font-size: 16px; font-weight: 700; display: flex !important; align-items: center; gap: 6px; }
 .tv-d svg { width: 20px; height: 20px; stroke-width: 3; }
 .tv-next { align-self: stretch; margin-top: auto; background: var(--surface); border-radius: 22px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; }
 .tv-next:empty { display: none; }
+.tv-ask { margin: -6px 0 0; min-height: 21px; font-size: 14px; font-weight: 600; color: var(--accent-ink); }
 .tv-next .wt { width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-ink); display: grid; place-items: center; font-size: 13px; flex: none; }
 .tv-next small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
 .tv-next em { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 500; color: var(--muted); text-align: right; }
 
 /* 단어 연습 */
 .dcard .pbtn, .rbtn { flex: none; width: 100%; }
-.dcard .links { display: flex; gap: 8px; }
+.links { display: flex; gap: 8px; }
 .lbtn { flex: 1; min-height: 44px; border: 0; border-radius: 13px; background: var(--field); font-size: 14px; font-weight: 600; cursor: pointer; }
-.qview { position: fixed; inset: 0; z-index: 30; background: var(--bg); overflow-y: auto; }
+.qview { position: fixed; inset: 0; z-index: 30; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; }
 .qview[hidden] { display: none; }
 .qin { max-width: 520px; min-height: 100%; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px; }
 .qtop { display: flex; align-items: center; gap: 12px; }
 .qtop button { width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: var(--surface); display: grid; place-items: center; cursor: pointer; }
 .qtop svg, .spk svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .qbar { flex: 1; height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; }
-.qbar i { display: block; height: 100%; border-radius: 6px; background: var(--done); transition: width .25s ease; }
+.qbar i { display: block; height: 100%; background: var(--done); transform-origin: left; transition: transform .25s ease-out; }
 .qmeta { display: flex; justify-content: space-between; min-height: 20px; font-size: 13px; color: var(--muted); padding: 0 4px; }
 .qmeta b { color: var(--accent-ink); }
 .qcard { background: var(--surface); border-radius: 26px; padding: 26px 18px; min-height: 190px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
@@ -447,7 +485,7 @@ textarea.qtype { height: auto; padding: 12px 16px; font-family: inherit; font-si
 .slot .qp { font-size: 13px; color: var(--muted); padding: 10px 6px; }
 .pool { display: flex; flex-wrap: wrap; gap: 8px; }
 .tile2 { min-height: 44px; border: 1.5px solid var(--line); border-radius: 13px; background: var(--surface); padding: 8px 13px; font-size: 16px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; }
-.tile2.gone { background: var(--line); color: transparent; cursor: default; }
+.tile2.gone { background: var(--field); color: transparent; cursor: default; }
 .pbtn.off { opacity: .4; }
 .qfb .ans { font-size: 17px; font-weight: 700; margin: 4px 0; }
 .qfb mark { background: var(--done); color: var(--on-done); border-radius: 5px; padding: 0 3px; }
@@ -455,7 +493,6 @@ textarea.qtype { height: auto; padding: 12px 16px; font-family: inherit; font-si
 .wlist .wx span { display: block; }
 .wq { background: var(--surface); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
 .wq > span:first-child { font-size: 15px; color: var(--muted); }
-.wq .qtype, .qin > .qtype { border-color: var(--line); font-size: 17px; }
 .qin .qtype:focus { border-color: var(--accent); }
 .chk label { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 15px; }
 .chk input { width: 22px; height: 22px; accent-color: var(--accent-ink); }
@@ -480,14 +517,15 @@ header, .bhead { padding: 0; }
 .lbtn, .restbtn, .bbtn, .num-in, .cell, .item, .banner, .chip, .ibtn, .plan-edit input, .plan-edit button { border-radius: 8px; }
 .bbtn { background: var(--field); }
 .bbtn.armed, .badge { background: var(--ink); color: #ffffff; }
-.ibtn, .tbtn { background: var(--field); color: var(--ink); }
+.ibtn { background: var(--field); color: var(--ink); }
+.tbtn { background: var(--surface); border: 1.5px solid var(--edge); color: var(--ink); border-radius: 8px; }
 .unit.now { box-shadow: inset 0 0 0 2px var(--ink); }
 .cell.now { outline-color: var(--accent); }
-.dcard.done .dday { background: none; }
 .heat-legend i.full, .hc.full { box-shadow: inset 0 0 0 2px var(--accent); }
 .hc.today { outline-color: var(--accent); }
 .tabbar { left: 0; right: 0; bottom: 0; max-width: none; height: calc(66px + env(safe-area-inset-bottom)); padding: 0 6px env(safe-area-inset-bottom); border: 0; border-top: 2px solid var(--ink); border-radius: 0; box-shadow: none; }
 .tabbar button.on { color: var(--ink); }
+@media (min-width: 560px) { .tabbar { padding-inline: calc((100% - 520px) / 2); } }   /* 넓은 화면에서도 본문 너비에 모은다 */
 .timer { bottom: calc(78px + env(safe-area-inset-bottom)); border-color: var(--ink); border-radius: 8px; box-shadow: 0 6px 0 rgba(22,22,26,.12); }
 .timer-btns button { border-radius: 8px; }
 .tv-back, .tv-tag, .tv-x, .tv-next { background: var(--field); }
@@ -505,7 +543,7 @@ header, .bhead { padding: 0; }
 .edge svg, .perch svg, .endpeek svg { display: block; }
 .cover { margin: 0 -16px; padding: 22px 16px 16px; background: var(--accent); position: relative; }
 .cover::before, .sheet::before { content: ""; position: absolute; left: 50%; top: 9px; width: 56px; height: 5px; margin-left: -28px; border-radius: 3px; background: var(--ink); }
-.cover .wrow { border-color: #d9323d; }
+.cover .wrow { border-color: var(--accent-ink); }
 .cover .pbtn { margin-top: 14px; }
 
 /* 틀 연습·워크북 */
@@ -517,13 +555,14 @@ header, .bhead { padding: 0; }
 .qask { padding: 0; font-size: 24px; }
 .slot { border-radius: 8px; border-color: var(--ink); }
 .tile2 { border: 2px solid var(--ink); border-radius: 6px; }
+.tile2.gone { border-color: var(--line); }
 .wq { border-radius: 0; border-top: 1px solid var(--line); padding: 14px 0; }
 .wq > span:first-child { color: var(--ink); }
 .wq > b { word-break: keep-all; }
 .wdata { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.4; }
 .wdata caption { text-align: left; font-weight: 700; padding-bottom: 6px; }
 .wdata th, .wdata td { border-top: 1px solid var(--line); padding: 7px 8px 7px 0; text-align: left; vertical-align: top; word-break: keep-all; }
-.wpic { overflow-x: auto; border: 1px solid var(--line); }
+.wpic { overflow-x: auto; overscroll-behavior-x: contain; border: 1px solid var(--line); }
 .wpic button { display: block; width: 100%; padding: 0; border: 0; background: #ffffff; cursor: zoom-in; }
 .wpic img { display: block; width: 100%; height: auto; }
 .wpic.big button { width: 960px; cursor: zoom-out; }
@@ -564,18 +603,19 @@ header, .bhead { padding: 0; }
 .sheet { position: absolute; inset: 0; background: var(--accent); padding: 34px 16px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; }
 .sheet.drag { touch-action: none; cursor: grab; }
 .sheet .say { margin: auto 0; text-align: center; font-size: 18px; font-weight: 700; line-height: 1.45; }
-.sheet.down { top: 112px; animation: slip .22s ease-out; }
+.sheet.down { top: 112px; box-shadow: 0 112px 0 var(--accent); animation: slip .22s ease-out; }
 .sheet .obtn { background: var(--accent); }
 .sheet .lbtn { flex: none; background: none; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
 .perch { position: absolute; right: 22px; bottom: 100%; margin-bottom: -1px; }
 .under { overflow: visible; } .qin { overflow: hidden; }
-@keyframes slip { from { top: 0; } }
+@keyframes slip { from { transform: translateY(-112px); } }
 .qbtns.sit { position: relative; margin-top: 34px; }
 .qbtns.sit .peek { position: absolute; right: 20px; bottom: 100%; margin-bottom: -1px; }
 .qopt { border: 2px solid var(--ink); border-radius: 8px; font-size: 17px; }
 .qopt.ok { background: var(--ink); border-color: var(--ink); color: #ffffff; }
 .qopt.no { border-color: var(--line); color: var(--muted); text-decoration: line-through; }
 .qtype { border: 0; border-bottom: 3px solid var(--ink); border-radius: 0; padding: 0; font-size: 26px; font-weight: 800; }
+.qtype::placeholder { font-size: 18px; }
 textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; padding: 12px; font-size: 18px; font-weight: 600; }
 .qtype:focus-visible { outline: 0; border-bottom-color: var(--accent); }
 .qfb, .qfb.no { background: none; padding: 0; font-size: 19px; color: var(--ink); }
@@ -583,7 +623,7 @@ textarea.qtype, .wq .qtype { border: 2px solid var(--ink); border-radius: 8px; p
 .nlist { list-style: none; margin: 0; padding: 0; border-top: 3px solid var(--ink); }
 .nrow { border-bottom: 1px solid var(--line); }
 .nhead { display: flex; align-items: center; gap: 12px; min-height: 68px; }
-.nmark { flex: none; width: 24px; height: 24px; border: 2px solid var(--line); border-radius: 50%; display: grid; place-items: center; }
+.nmark { flex: none; width: 24px; height: 24px; border: 2px solid var(--edge); border-radius: 50%; display: grid; place-items: center; }
 .nmark svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
 .nrow.on .nmark { background: var(--done); border-color: var(--done); color: var(--on-done); }
 .ntext { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border: 0; background: none; text-align: left; font: inherit; color: inherit; }
@@ -623,15 +663,14 @@ button.ntext { cursor: pointer; }
 .endpeek { position: absolute; right: 24px; bottom: 100%; margin-bottom: -1px; }
 .wlist { border-radius: 0; padding: 0; border-top: 3px solid var(--ink); }
 .wlist .wx { color: var(--accent-ink); font-weight: 600; }
-@media (prefers-reduced-motion: reduce) { .sheet.down { animation: none; } }
-
 @media (prefers-reduced-motion: reduce) {
+  .sheet.down { animation: none; }
   .ring .arc, .qbar i { transition: none; }
 }
 </style>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap" id="wrap">
 
 <!-- ===== 오늘 ===== -->
 <section class="tab" id="tab-today">
@@ -771,12 +810,13 @@ button.ntext { cursor: pointer; }
   </div>
   <input type="file" id="picFile" accept="image/*" hidden>
   <input type="file" id="importFile" accept="application/json,.json" hidden>
-  <p class="note" id="backupNote"></p>
+  <p class="note" id="backupNote" role="status"></p>
 </section>
 
-</div>
+</main>
 
-<div class="timer" id="timer" hidden aria-live="polite">
+<p class="vh" id="tSay" role="status"></p>
+<div class="timer" id="timer" role="group" aria-label="시간 재기" hidden>
   <div class="timer-in">
     <button type="button" class="timer-row" id="tOpen" aria-label="시간 재기 화면 크게 보기">
       <span>
@@ -795,7 +835,7 @@ button.ntext { cursor: pointer; }
 </div>
 
 <!-- 시간 재기 화면 (GitHub의 Material 3 Expressive 타이머 앱에서 가져온 물결 고리) -->
-<div class="tview" id="tview" hidden role="dialog" aria-modal="true" aria-labelledby="tvTitle">
+<div class="tview" id="tview" hidden role="dialog" aria-modal="true" aria-labelledby="tvTitle" tabindex="-1">
   <div class="tv-in">
     <div class="tv-top">
       <button type="button" class="tv-back" id="tvMin" aria-label="작게 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
@@ -817,15 +857,16 @@ button.ntext { cursor: pointer; }
       <button type="button" class="tv-p" id="tvPause" aria-label="일시정지"></button>
       <button type="button" class="tv-d" id="tvDone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>끝 · 기록</button>
     </div>
+    <p class="tv-ask" id="tvAsk" role="status"></p>
     <div class="tv-next" id="tvNext"></div>
   </div>
 </div>
 
 <!-- 단어·틀 연습 화면 -->
-<div class="qview" id="qview" hidden role="dialog" aria-modal="true" aria-label="연습"><div class="qin" id="qin"></div></div>
+<div class="qview" id="qview" hidden role="dialog" aria-modal="true" aria-label="연습" tabindex="-1"><div class="qin" id="qin"></div></div>
 
-<nav class="tabbar" aria-label="화면">
-  <button type="button" data-tab="today" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg>오늘</button>
+<nav class="tabbar" id="tabbar" aria-label="화면">
+  <button type="button" data-tab="today" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg>오늘</button>
   <button type="button" data-tab="prog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"></rect><rect x="13" y="4" width="7" height="7" rx="2"></rect><rect x="4" y="13" width="7" height="7" rx="2"></rect><rect x="13" y="13" width="7" height="7" rx="2"></rect></svg>진도</button>
   <button type="button" data-tab="log"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg>기록</button>
 </nav>
@@ -920,6 +961,29 @@ button.ntext { cursor: pointer; }
 
   var $ = function (id) { return document.getElementById(id); };
 
+  // ===== 초점과 겹친 화면 =====
+  // 화면을 다시 그리면 누르던 단추가 새것으로 바뀐다. 키보드와 화면 낭독기가 자리를 잃지 않게 같은 단추를 찾아 준다.
+  function spotOf() {
+    var a = document.activeElement, q = "";
+    if (!a || a.tagName !== "BUTTON") return null;
+    if (a.id) return "#" + a.id;
+    [].forEach.call(a.attributes, function (t) { if (t.name.indexOf("data-") === 0) q += "[" + t.name + '="' + t.value.replace(/["\\]/g, "\\$&") + '"]'; });
+    return q ? "button" + q : null;
+  }
+  function backTo(spot, root) {
+    var a = document.activeElement;
+    if (!spot || (a && a !== document.body && a.isConnected && a.getClientRects().length)) return false;   // 살아 있는 초점은 건드리지 않는다
+    return [].some.call((root || document).querySelectorAll(spot), function (b) { if (b.disabled || !b.getClientRects().length) return false; b.focus({ preventScroll: true }); return true; });
+  }
+  // 연습·시간 재기 화면이 덮고 있는 동안 뒤 화면은 눌리지도 굴러가지도 않는다
+  var opener = null;
+  function cover() {
+    var q = !$("qview").hidden, t = !$("tview").hidden;
+    ["wrap", "tabbar", "timer"].forEach(function (id) { $(id).inert = q || t; });
+    $("tview").inert = q;
+    document.body.style.overflow = q || t ? "hidden" : "";
+  }
+
   // ===== 단어 =====
   function vd(n) { return S.v[n] || {}; }
   function setV(n, f, val) { var o = S.v[n] || {}; o[f] = val; S.v[n] = o; }
@@ -991,7 +1055,7 @@ button.ntext { cursor: pointer; }
       (done && v.learn !== today ? '<span class="hint">' + fmtDate(v.learn) + " 끝냄</span>" : "") +
       "</span>" +
       '<span class="check" aria-hidden="true">✓</span></button></div>' +
-      '<div class="sub"><label>기본 테스트 틀린 개수 <input class="num-in" type="number" inputmode="numeric" min="0" max="' + words(n) + '" data-wrong="' + n + '" value="' + (typeof v.wrong === "number" ? v.wrong : "") + '" aria-label="DAY ' + dd(n) + ' 틀린 개수"></label> / ' + words(n) + "</div></li>";
+      '<div class="sub"><label>기본 테스트 틀린 개수 <input class="num-in" type="number" autocomplete="off" enterkeyhint="done" inputmode="numeric" min="0" max="' + words(n) + '" data-wrong="' + n + '" value="' + (typeof v.wrong === "number" ? v.wrong : "") + '" aria-label="DAY ' + dd(n) + ' 틀린 개수"></label> / ' + words(n) + "</div></li>";
     return h;
   }
 
@@ -1009,7 +1073,7 @@ button.ntext { cursor: pointer; }
       '<span class="body"><span class="name">' + it.label + '</span><span class="amt">' + amt + "</span></span>" +
       '<span class="check" aria-hidden="true">✓</span></button>' +
       '<button type="button" class="tbtn" data-timer="' + it.key + '" aria-label="' + it.tag + ' 시간 재기">시간<br>재기</button></div>' +
-      '<div class="sub"><label>걸린 시간 <input class="num-in" type="number" inputmode="numeric" min="0" max="600" data-min="' + it.key + '" value="' + (typeof w.min === "number" ? w.min : "") + '" aria-label="' + it.tag + ' 걸린 시간(분)"></label>분' +
+      '<div class="sub"><label>걸린 시간 <input class="num-in" type="number" autocomplete="off" enterkeyhint="done" inputmode="numeric" min="0" max="600" data-min="' + it.key + '" value="' + (typeof w.min === "number" ? w.min : "") + '" aria-label="' + it.tag + ' 걸린 시간(분)"></label>분' +
       (meta ? '<span class="meta">· ' + meta + "</span>" : "") + "</div></li>";
   }
 
@@ -1025,7 +1089,7 @@ button.ntext { cursor: pointer; }
       '<span class="dday">DAY ' + dd(n) + '</span><span class="dsub">' + TOPICS[n - 1] + " · " + words(n) + "개" +
       (done ? " · " + (v.learn === today ? "끝냄" : fmtDate(v.learn) + " 끝냄") : " · 기본 테스트까지") + "</span></div>" +
       '<button type="button" class="cbtn' + (done ? " on" : "") + '" data-learn="' + n + '" aria-pressed="' + done + '" aria-label="DAY ' + dd(n) + (done ? " 완료 취소" : " 완료 표시") + '">' + ICON_CHECK + "</button></div>" + practiceHtml(n, true) +
-      '<label class="field">기본 테스트 틀린 개수<span><input class="num-in" type="number" inputmode="numeric" min="0" max="' + words(n) + '" data-wrong="' + n + '" value="' + (typeof v.wrong === "number" ? v.wrong : "") + '" aria-label="DAY ' + dd(n) + ' 틀린 개수"> / ' + words(n) + "</span></label></div>";
+      '<label class="field">기본 테스트 틀린 개수<span><input class="num-in" type="number" autocomplete="off" enterkeyhint="done" inputmode="numeric" min="0" max="' + words(n) + '" data-wrong="' + n + '" value="' + (typeof v.wrong === "number" ? v.wrong : "") + '" aria-label="DAY ' + dd(n) + ' 틀린 개수"> / ' + words(n) + "</span></label></div>";
   }
 
   function revChip(r, late) {
@@ -1118,7 +1182,7 @@ button.ntext { cursor: pointer; }
     var el = $(which === "day" ? "planDay" : "planNight"), t = (S.plan[which] || "").trim();
     if (planEdit === which) {
       if (el.tagName !== "BUTTON") return;   // 이미 입력 중이면 쓰던 글자를 지키려고 그대로 둔다
-      el.outerHTML = '<div class="plan-edit" id="' + el.id + '"><input type="text" maxlength="60" data-planin="' + which + '" value="' + esc(t) + '" placeholder="' +
+      el.outerHTML = '<div class="plan-edit" id="' + el.id + '"><input type="text" maxlength="60" autocomplete="off" enterkeyhint="done" data-planin="' + which + '" value="' + esc(t) + '" placeholder="' +
         (which === "day" ? "예: 점심 먹고 나서 연구실 자리에서" : "예: 저녁 샤워하고 나서 책상에서") + '" aria-label="계획 문장"><button type="button" data-plandone="' + which + '">확인</button></div>';
       var inp = document.querySelector('[data-planin="' + which + '"]');
       if (inp) setTimeout(function () { inp.focus(); }, 0);
@@ -1134,6 +1198,11 @@ button.ntext { cursor: pointer; }
   }
 
   function render() {
+    var spot = spotOf();
+    paint();
+    backTo(spot);
+  }
+  function paint() {
     var n = todayDay(), pre = today < START, cu = currentUnit();
     var nn = Math.min(n, NDAY + 1), act = activity();
 
@@ -1159,8 +1228,9 @@ button.ntext { cursor: pointer; }
     $("mini").innerHTML =
       '<div><span>단어</span><span class="mb"><i style="width:' + (fi.learned / NDAY * 100) + '%"></i></span><b>' + fi.learned + "/66</b></div>" +
       '<div><span>라이팅</span><span class="mb"><i style="width:' + (wDone / allIt.length * 100) + '%"></i></span><b>' + (cu ? "U" + cu.n + "/16" : "끝") + "</b></div>";
-    $("finish").innerHTML = fi.remain === 0 ? "<b>66 DAY 끝</b> · 라이팅 항목 " + wDone + "/" + allIt.length :
-      "하루 1 DAY면 <b>" + mdw(fi.plan) + "</b>에 66 DAY 끝" + (fi.pace ? " · 지금 속도면 " + mdw(fi.pace.date) : "") + " · 라이팅 항목 " + wDone + "/" + allIt.length;
+    $("finish").innerHTML = (fi.remain === 0 ? ["<b>66 DAY 끝</b>"] :
+      ["하루 1 DAY면 <b>" + mdw(fi.plan) + "</b>에 66 DAY 끝"].concat(fi.pace ? "지금 속도면 " + mdw(fi.pace.date) : [])).concat("라이팅 항목 " + wDone + "/" + allIt.length)
+      .map(function (t) { return '<span class="nb">' + t + "</span>"; }).join(" · ");
 
     // 낮/밤 순서: 저녁 6시부터는 밤이 위로
     $("dayBlock").style.order = nightFirst() ? 2 : 1;
@@ -1230,6 +1300,7 @@ button.ntext { cursor: pointer; }
     $("doneN").textContent = done;
     $("totalN").textContent = total;
     var C = 2 * Math.PI * 48, frac = total ? done / total : 0;
+    $("ringArc").classList.toggle("none", !frac);
     $("ringArc").setAttribute("stroke-dasharray", (frac * C).toFixed(1) + " " + C.toFixed(1));
     $("ringSvg").setAttribute("aria-label", "오늘 " + total + "개 중 " + done + "개 완료");
     var all = total > 0 && done === total, leftN = total - done;
@@ -1263,7 +1334,7 @@ button.ntext { cursor: pointer; }
       var cls = "cell" + (v.learn ? (rc === 3 ? " all" : " learned") : "") + (m === n ? " now" : "") + (m === selDay ? " sel" : "");
       var dots = "";
       REV.forEach(function (k) { dots += '<span class="' + (revDone(m, k) ? "on" : "") + '"></span>'; });
-      h += '<button type="button" class="' + cls + '" data-cell="' + m + '" aria-label="DAY ' + dd(m) + '">' + m + '<span class="rv" aria-hidden="true">' + dots + "</span></button>";
+      h += '<button type="button" class="' + cls + '" data-cell="' + m + '" aria-expanded="' + (m === selDay) + '" aria-label="DAY ' + dd(m) + (v.learn ? ", 학습 완료, 복습 " + rc + "/3" : m === n ? ", 오늘 차례" : ", 아직") + '">' + m + '<span class="rv" aria-hidden="true">' + dots + "</span></button>";
     }
     $("vGrid").innerHTML = h;
     $("vSum").textContent = learned + " / 66" + (wrongN ? " · 평균 틀림 " + (Math.round(wrongSum / wrongN * 10) / 10) + "개" : "");
@@ -1278,7 +1349,7 @@ button.ntext { cursor: pointer; }
     ed.innerHTML =
       '<div class="editor-head"><b>DAY ' + dd(selDay) + "</b><span class=\"note\">" + TOPICS[selDay - 1] + " · " + words(selDay) + "개</span></div>" +
       '<div class="chips"><button type="button" class="chip' + (v2.learn ? " on" : "") + '" data-learn="' + selDay + '" aria-pressed="' + !!v2.learn + '">' + (v2.learn ? "✓ 학습 완료 · " + fmtDate(v2.learn) : "학습 완료로 표시") + "</button></div>" +
-      '<label class="stepper">기본 테스트 틀린 개수 <input class="num-in" type="number" inputmode="numeric" min="0" max="' + words(selDay) + '" data-wrong="' + selDay + '" value="' + (typeof v2.wrong === "number" ? v2.wrong : "") + '"> / ' + words(selDay) + "</label>" +
+      '<label class="stepper">기본 테스트 틀린 개수 <input class="num-in" type="number" autocomplete="off" enterkeyhint="done" inputmode="numeric" min="0" max="' + words(selDay) + '" data-wrong="' + selDay + '" value="' + (typeof v2.wrong === "number" ? v2.wrong : "") + '"> / ' + words(selDay) + "</label>" +
       '<div class="chips">' + chips + "</div>" + practiceHtml(selDay);
     ed.hidden = false;
   }
@@ -1306,7 +1377,7 @@ button.ntext { cursor: pointer; }
     for (var m2 = 1; m2 <= NDAY; m2++) hits += '<rect class="hit" data-bar="' + m2 + '" x="' + (L + (m2 - 1) * cw) + '" y="' + T + '" width="' + cw + '" height="' + (H - T - B) + '"/>';
     var al = '<line class="avg" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(avg) + '" y2="' + y(avg) + '"/><text class="avgt" x="' + (W - R) + '" y="' + (y(avg) - 4) + '" text-anchor="end">평균 ' + (Math.round(avg * 10) / 10) + "</text>";
     box.className = "chart";
-    box.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="DAY별 기본 테스트 틀린 개수">' + g + bars + al + hits + "</svg>";
+    box.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="DAY별 기본 테스트 틀린 개수. ' + pts.length + "개 DAY 기록, 평균 " + (Math.round(avg * 10) / 10) + '개. DAY마다의 값은 위의 DAY 칸에서도 볼 수 있습니다.">' + g + bars + al + hits + "</svg>";
     var cap = "막대를 누르면 값이 나옵니다.";
     if (selBar) { var sv = vd(selBar); cap = "DAY " + dd(selBar) + " · " + TOPICS[selBar - 1] + " · " + (typeof sv.wrong === "number" ? "틀린 " + sv.wrong + "개 / " + words(selBar) : "기록 없음"); }
     var recent = pts.slice(-5);
@@ -1321,7 +1392,7 @@ button.ntext { cursor: pointer; }
       var its = itemsOf(u), cs = its.filter(function (x) { return !x.isD; }), ds = its.filter(function (x) { return x.isD; }), dn = ds.filter(isDoneW).length;
       var cd = cs.filter(isDoneW).length, f = unitFinished(u);
       if (f) fin++;
-      h += '<li><button type="button" class="unit' + (f ? " fin" : "") + (cu === u ? " now" : "") + (selUnit === u.n ? " sel" : "") + '" data-unit="' + u.n + '">' +
+      h += '<li><button type="button" class="unit' + (f ? " fin" : "") + (cu === u ? " now" : "") + (selUnit === u.n ? " sel" : "") + '" data-unit="' + u.n + '" aria-expanded="' + (selUnit === u.n) + '">' +
         '<span class="un">' + u.n + '</span><span class="ut">' + u.t + '</span><span class="us">C ' + cd + "/" + cs.length + " · D " + (dn === ds.length ? "✓" : dn ? dn + "/" + ds.length : "–") + "</span></button></li>";
     });
     $("uList").innerHTML = h;
@@ -1376,7 +1447,7 @@ button.ntext { cursor: pointer; }
         var k = addDays(wk, d), c = act[k] || 0;
         var lv = c === 0 ? "" : c === 1 ? " l1" : c <= 3 ? " l2" : c <= 5 ? " l3" : " l4";
         var cls = "hc" + (k > today ? " future" : lv) + (S.hist[k] === 2 ? " full" : "") + (k === today ? " today" : "") + (k === selHeat ? " sel" : "");
-        cells += '<button type="button" class="' + cls + '" data-heat="' + k + '" aria-label="' + mdw(k) + " " + c + '개"></button>';
+        cells += '<button type="button" class="' + cls + '" data-heat="' + k + '" aria-label="' + mdw(k) + (k > today ? " 아직" : c ? " 한 일 " + c + "개" + (S.hist[k] === 2 ? ", 낮·밤 다 함" : "") : " 쉰 날") + '" aria-pressed="' + (k === selHeat) + '"></button>';
       }
     }
     $("heat").innerHTML = '<div class="months" style="grid-template-columns:repeat(' + weeks + ',1fr)">' + months + "</div>" +
@@ -1390,6 +1461,7 @@ button.ntext { cursor: pointer; }
 
   function showTab(t) {
     tab = t;
+    if (picSure) { picSure = null; renderPics(); }
     ["today", "prog", "log"].forEach(function (x) { $("tab-" + x).hidden = x !== t; });
     document.querySelectorAll(".tabbar button").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === t); b.setAttribute("aria-current", b.dataset.tab === t ? "page" : "false"); });
     window.scrollTo(0, 0);
@@ -1478,6 +1550,7 @@ button.ntext { cursor: pointer; }
     var inp = document.querySelector('[data-planin="' + which + '"]');
     if (inp) S.plan[which] = inp.value.trim().slice(0, 60);
     planEdit = null; saveState(); render();
+    $(which === "day" ? "planDay" : "planNight").focus({ preventScroll: true });
   }
   document.addEventListener("change", function (e) {
     var t = e.target;
@@ -1485,7 +1558,8 @@ button.ntext { cursor: pointer; }
   });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Enter" && e.target.classList && e.target.classList.contains("num-in")) e.target.blur();
-    if (e.key === "Enter" && e.target.dataset && e.target.dataset.planin) savePlan(e.target.dataset.planin);
+    if (e.key === "Enter" && !e.isComposing && e.target.dataset && e.target.dataset.planin) savePlan(e.target.dataset.planin);
+    if (e.key === "Escape" && !e.isComposing && e.target.dataset && e.target.dataset.planin) { e.target.value = S.plan[e.target.dataset.planin] || ""; savePlan(e.target.dataset.planin); }
   });
 
   // ===== 단어 연습 =====
@@ -1680,19 +1754,22 @@ button.ntext { cursor: pointer; }
   // ----- 열고 닫기 -----
   function openQ(q) {
     var fresh = !Q; Q = q; Q.combo = 0; Q.best = 0;
-    $("qview").hidden = false; document.body.style.overflow = "hidden";
+    if (fresh) opener = spotOf();
+    $("qview").hidden = false; cover();
     if (fresh) { try { history.pushState({ q: 1 }, ""); } catch (e) {} }
     try { var AC = window.AudioContext || window.webkitAudioContext; if (AC && !audio) audio = new AC(); if (audio && audio.state === "suspended") audio.resume(); } catch (e) {}
     drawQ();
   }
   function shutQ() {
     if (!Q) return;
-    Q = null; $("qview").hidden = true; document.body.style.overflow = "";
+    Q = null; $("qview").hidden = true; cover();
+    if (picSure) { picSure = null; renderPics(); }
     hush();
     saveState(); render();
+    backTo(opener); opener = null;
   }
   function closeQ() { if (history.state && history.state.q) history.back(); else shutQ(); }
-  window.addEventListener("popstate", shutQ);
+  window.addEventListener("popstate", function () { if (Q) shutQ(); else if (S.sw && S.sw.big) setBig(false); });
 
   function startStep(n) {
     var st = nextStep(n);
@@ -1730,9 +1807,15 @@ button.ntext { cursor: pointer; }
   // ----- 그리기 -----
   function word(x) { return WORDS[x.n - 1][x.i]; }
   function spk(w) { return '<button type="button" class="spk" data-q="say" data-w="" aria-label="발음 듣기">' + ICON_SPK + "</button>"; }
+  var lastFrac = 0;
   function frame(frac, l, r, body) {
-    $("qin").innerHTML = '<div class="qtop"><button type="button" data-q="x" aria-label="닫기">' + ICON_X + '</button><div class="qbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(frac * 100) + '"><i style="width:' + (frac * 100) + '%"></i></div><button type="button" data-q="mute" aria-label="' + (S.q.mute ? "소리 켜기" : "소리 끄기") + '">' + (S.q.mute ? ICON_MUTE : ICON_SPK) + "</button></div>" +
+    var spot = spotOf(), from = Math.min(lastFrac, frac); lastFrac = frac;   // 막대는 앞 문제의 길이에서 이어서 늘어난다
+    $("qin").innerHTML = '<div class="qtop"><button type="button" data-q="x" aria-label="닫기">' + ICON_X + '</button><div class="qbar" role="progressbar" aria-label="진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(frac * 100) + '"><i style="transform:scaleX(' + from + ')"></i></div><button type="button" data-q="mute" aria-label="' + (S.q.mute ? "소리 켜기" : "소리 끄기") + '">' + (S.q.mute ? ICON_MUTE : ICON_SPK) + "</button></div>" +
       '<div class="qmeta"><span>' + l + "</span><b>" + r + "</b></div>" + body;
+    var bar = $("qin").querySelector(".qbar i"); bar.getBoundingClientRect(); bar.style.transform = "scaleX(" + frac + ")";
+    // 누르던 단추가 없어졌으면 그 화면의 큰 단추로, 그것도 없으면 화면 전체로 초점을 옮긴다
+    var read = Q && ["wsheet", "list", "fclaims", "fsee"].indexOf(Q.mode) >= 0;   // 위에서부터 읽는 화면은 맨 아래 단추로 보내지 않는다
+    if (!backTo(spot, $("qin")) && (read || !backTo(".pbtn", $("qin"))) && !$("qin").contains(document.activeElement)) $("qview").focus({ preventScroll: true });
   }
   function btn(cls, act, label) { return '<button type="button" class="' + cls + '" data-q="' + act + '">' + label + "</button>"; }
   function pos(w) { return w[1] ? '<span class="qp">' + w[1].split("·").map(function (t) { return { "명": "명사", "동": "동사", "형": "형용사", "부": "부사", "구": "표현" }[t] || t; }).join(" · ") + "</span>" : ""; }
@@ -1802,10 +1885,10 @@ button.ntext { cursor: pointer; }
   function drawList() {
     var o = qd(Q.n), y = $("qview").scrollTop;
     var c = WORDS[Q.n - 1].filter(function (_, i) { return typed(Q.n, i); }).length;
-    frame(0, "DAY " + dd(Q.n) + " 단어 목록", "타이핑 " + c + "개", '<p class="qnote">"타이핑"을 누르면 그 단어를 영어로 쓰는 문제를 켜거나 끕니다.</p><ul class="wlist">' + WORDS[Q.n - 1].map(function (_, i) {
+    frame(0, "DAY " + dd(Q.n) + " 단어 목록", "타이핑 " + c + "개", '<p class="qnote">“타이핑”을 누르면 그 단어를 영어로 쓰는 문제를 켜거나 끕니다.</p><ul class="wlist">' + WORDS[Q.n - 1].map(function (_, i) {
       var t = typed(Q.n, i);
       return wordLi(Q.n, i, o.w[i] === "1" ? "<em>틀림</em>" : "") + '<button type="button" class="chip' + (t ? " on" : "") + '" data-q="typ" data-j="' + i + '" aria-pressed="' + t + '">타이핑</button></li>';
-    }).join("") + "</ul>" + (sorted(Q.n) ? btn("lbtn", "resort", "거르기 처음부터 다시 하기") : ""));
+    }).join("") + "</ul>" + (sorted(Q.n) ? btn("lbtn", "resort", Q.sure ? "한 번 더 누르면 거르기와 판 기록을 지우고 다시 합니다" : "거르기 처음부터 다시 하기") : ""));
     $("qin").querySelector(".qbar").style.visibility = "hidden";
     $("qview").scrollTop = y;
   }
@@ -1887,7 +1970,8 @@ button.ntext { cursor: pointer; }
     if (a === "x") return closeQ();
     if (a === "mute") { S.q.mute = !S.q.mute; if (S.q.mute) hush(); saveState(); b.innerHTML = S.q.mute ? ICON_MUTE : ICON_SPK; b.setAttribute("aria-label", S.q.mute ? "소리 켜기" : "소리 끄기"); return; }
     if (a === "say") { var p = b.dataset.w ? b.dataset.w.split("-") : null; return p ? speak(+p[0], +p[1]) : Q.mode === "sort" ? speak(Q.n, Q.i) : speak(x.n, x.i); }
-    if (a === "typ") { S.q.typ[Q.n + "-" + b.dataset.j] = typed(Q.n, +b.dataset.j) ? 0 : 1; saveState(); return drawQ(); }
+    if (a === "typ") { Q.sure = false; S.q.typ[Q.n + "-" + b.dataset.j] = typed(Q.n, +b.dataset.j) ? 0 : 1; saveState(); return drawQ(); }
+    if (a === "resort" && !Q.sure) { Q.sure = true; return drawQ(); }
     if (a === "resort") { var o = qd(Q.n); o.s = o.p = rep("0", o.s.length); saveState(); return startStep(Q.n); }
     if (Q.mode === "sort") {
       if (a === "know" || a === "dunno") Q.show = a;
@@ -2101,7 +2185,7 @@ button.ntext { cursor: pointer; }
       h = '<div class="qcard sm"><span class="qw ko">' + esc(s[1]) + "</span></div>";
       if (x.res) h += feedback(x, s);
       else h += '<div class="slot" lang="en" aria-label="내가 놓은 순서">' + (x.put.length ? x.put.map(function (j) { return tile(j, "f-back"); }).join("") : '<span class="qp">아래 단어를 차례로 누르세요</span>') + '</div><div class="pool" lang="en">' + x.tl.o.map(function (j) { return x.put.indexOf(j) >= 0 ? '<span class="tile2 gone" aria-hidden="true">' + esc(x.tl.w[j]) + "</span>" : tile(j, "f-put"); }).join("") + "</div>" +
-        '<div class="qbtns">' + btn("obtn", "f-idk", "모르겠어") + btn("pbtn" + (x.put.length === x.tl.w.length ? "" : " off"), "f-check", "확인") + "</div>";
+        '<div class="qbtns">' + btn("obtn", "f-idk", "모르겠어") + btn("pbtn" + (x.put.length === x.tl.w.length ? "" : " off"), "f-check", "확인").replace(">", x.put.length === x.tl.w.length ? ">" : ' aria-disabled="true">') + "</div>";
     } else {
       h = '<div class="qcard sm"><span class="qw ko">' + esc(s[1]) + "</span>" + (x.res ? "" : '<span class="fh" lang="en">' + esc(s[2]) + "</span>") + "</div>";
       if (x.res) h += feedback(x, s);
@@ -2567,11 +2651,11 @@ button.ntext { cursor: pointer; }
     ["56–65", "20%", "24%"],
     ["66 or older", "45%", "40%"]]) };
   // 직접 만든 가상 자료 그림은 앱에 들어 있다 (own = 폰에서 그림을 넣지 않는 자료)
-  MATS.meat = { t: "육류 소비 선그래프", own: 1, src: "img/meat.png", alt: "1985년부터 2025년까지 1인당 한 해 육류 소비량(kg) 선그래프. 닭고기, 소고기, 돼지고기, 양고기" };
-  MATS.museum = { t: "과학관 방문객 막대그래프", own: 1, src: "img/museum.png", alt: "2005년과 2025년 과학관 방문객의 나이대별 비율 막대그래프", h: dataTable("Number of visitors", [["Year", "Visitors"], ["2005", "182,400"], ["2025", "563,200"]]) };
-  MATS.spending = { t: "가계 지출 파이차트", own: 1, src: "img/spending.png", alt: "1995년과 2025년 가계 지출 항목별 비율 파이차트" };
-  MATS.sausage = { t: "유화형 소시지 공정도", own: 1, src: "img/sausage.png", alt: "원료육 손질부터 저온 저장까지 유화형 소시지 공정 10단계 그림" };
-  MATS.campus = { t: "대학 캠퍼스 지도", own: 1, src: "img/campus.png", alt: "1995년과 2025년 대학 캠퍼스 지도 두 장. 위쪽이 북쪽" };
+  MATS.meat = { t: "육류 소비 선그래프", own: 1, src: "img/meat.png", size: [1520, 960], alt: "1985년부터 2025년까지 1인당 한 해 육류 소비량(kg) 선그래프. 닭고기, 소고기, 돼지고기, 양고기" };
+  MATS.museum = { t: "과학관 방문객 막대그래프", own: 1, src: "img/museum.png", size: [1245, 713], alt: "2005년과 2025년 과학관 방문객의 나이대별 비율 막대그래프", h: dataTable("Number of visitors", [["Year", "Visitors"], ["2005", "182,400"], ["2025", "563,200"]]) };
+  MATS.spending = { t: "가계 지출 파이차트", own: 1, src: "img/spending.png", size: [1880, 800], alt: "1995년과 2025년 가계 지출 항목별 비율 파이차트" };
+  MATS.sausage = { t: "유화형 소시지 공정도", own: 1, src: "img/sausage.png", size: [1920, 940], alt: "원료육 손질부터 저온 저장까지 유화형 소시지 공정 10단계 그림" };
+  MATS.campus = { t: "대학 캠퍼스 지도", own: 1, src: "img/campus.png", size: [1960, 960], alt: "1995년과 2025년 대학 캠퍼스 지도 두 장. 위쪽이 북쪽" };
   MATS.hours = { t: "일한 시간 막대그래프", h: dataTable("하루 평균 일한 시간 (어림값)", [
     ["집단", "유급 노동", "집안일 (무급)", "합계"],
     ["남편 24–44세", "7.0", "2.5", "9.5"],
@@ -2877,7 +2961,7 @@ button.ntext { cursor: pointer; }
   }, 1000);
   // ----- 폰에 있는 문제 그림 -----
   // 그림은 이 폰의 IndexedDB에만 둔다. 인터넷에 올리지 않고 백업 파일에도 넣지 않는다.
-  var PICS = {}, picFor = null, picErr = null;   // PICS[자료] = 화면에 쓸 주소
+  var PICS = {}, picFor = null, picErr = null, picSure = null;   // PICS[자료] = 화면에 쓸 주소
   function picDb(mode, run, done) {
     var fail = function () { if (done) { var d = done; done = null; d(false); } };
     try {
@@ -2917,7 +3001,7 @@ button.ntext { cursor: pointer; }
   function savePic(m, file) {
     var url = URL.createObjectURL(file), im = new Image();
     var bad = function (t) { URL.revokeObjectURL(url); picErr = { m: m, t: t }; redrawPics(); };
-    im.onerror = function () { bad("그림 파일이 아니거나 열 수 없는 그림입니다."); };
+    im.onerror = function () { bad("열 수 없는 파일입니다. JPG나 PNG 그림을 골라 주세요."); };
     im.onload = function () {
       picDb("readwrite", function (st) { st.put(file, m); }, function (ok) {
         if (!ok) return bad("폰에 저장하지 못했습니다. 저장 공간을 확인하세요.");
@@ -2929,7 +3013,7 @@ button.ntext { cursor: pointer; }
   }
   function delPic(m) {
     picDb("readwrite", function (st) { st.delete(m); }, function (ok) {
-      if (ok) { URL.revokeObjectURL(PICS[m]); delete PICS[m]; picErr = null; } else picErr = { m: m, t: "그림을 지우지 못했습니다." };
+      if (ok) { URL.revokeObjectURL(PICS[m]); delete PICS[m]; picErr = null; } else picErr = { m: m, t: "그림을 지우지 못했습니다. 다시 눌러 주세요." };
       redrawPics();
     });
   }
@@ -2937,11 +3021,11 @@ button.ntext { cursor: pointer; }
   function picWarn(m) { return picErr && picErr.m === m ? '<p class="warn" role="alert">' + picErr.t + "</p>" : ""; }
   function picHtml(m, more) {
     return zoomPic(PICS[m], MATS[m].t) + (more || "") +
-      '<div class="wpicb">' + picBtn(m, "w-pic", "그림 바꾸기") + picBtn(m, "w-picdel", "그림 지우기") + "</div>";
+      '<div class="wpicb">' + picBtn(m, "w-pic", "그림 바꾸기") + picBtn(m, "w-picdel", picSure === m ? "한 번 더 누르면 지움" : "그림 지우기") + "</div>";
   }
-  function zoomPic(src, alt) { return '<div class="wpic"><button type="button" data-q="w-zoom" aria-label="' + alt + ' 크게 보기"><img src="' + src + '" alt="' + alt + '"></button></div><p class="qnote">그림을 누르면 커집니다.</p>'; }
+  function zoomPic(src, alt, size) { return '<div class="wpic"><button type="button" data-q="w-zoom" aria-label="' + alt + ' 크게 보기"><img src="' + src + '" alt="' + alt + '"' + (size ? ' width="' + size[0] + '" height="' + size[1] + '"' : "") + ' decoding="async"></button></div><p class="qnote">그림을 누르면 커집니다.</p>'; }
   function matHtml(m) {
-    if (MATS[m].own) return '<div class="wmat">' + (MATS[m].h || "") + (MATS[m].src ? zoomPic(MATS[m].src, MATS[m].alt) : "") + "</div>";
+    if (MATS[m].own) return '<div class="wmat">' + (MATS[m].h || "") + (MATS[m].src ? zoomPic(MATS[m].src, MATS[m].alt, MATS[m].size) : "") + "</div>";
     return '<div class="wmat">' + (PICS[m] ? picHtml(m, "<details><summary>표로 보기</summary>" + MATS[m].h + "</details>") : MATS[m].h + picBtn(m, "w-pic", MATS[m].t + " 그림 넣기")) + picWarn(m) + "</div>";
   }
   $("picFile").addEventListener("cancel", function () { if (!document.hidden) picking = false; });
@@ -2989,8 +3073,9 @@ button.ntext { cursor: pointer; }
   }
   function clickW(a, b) {
     if (a === "w-open") return openSheet(b.dataset.k);
-    if (a === "w-pic") { picFor = b.dataset.m; picking = !!Q; $("picFile").value = ""; return $("picFile").click(); }
-    if (a === "w-picdel") return delPic(b.dataset.m);
+    if (a === "w-pic") { picSure = null; picFor = b.dataset.m; picking = !!Q; $("picFile").value = ""; return $("picFile").click(); }
+    if (a === "w-picdel" && picSure !== b.dataset.m) { picSure = b.dataset.m; return redrawPics(); }
+    if (a === "w-picdel") { picSure = null; return delPic(b.dataset.m); }
     if (a === "w-zoom") { b.parentNode.classList.toggle("big"); return; }
     if (!Q || Q.mode !== "wsheet") return;
     if (a === "w-copy") return copyText(sheetCopy(), function (ok) { if (!Q) return; Q.copied = ok; Q.manual = !ok; drawSheet(); });
@@ -3011,7 +3096,7 @@ button.ntext { cursor: pointer; }
   });
 
   // ===== 시간 재기 (앱을 닫았다 열어도 이어서 잰다) =====
-  var iv = null, audio = null, wake = null, alerted = false;
+  var iv = null, audio = null, wake = null, alerted = false, said = "";
   function tone(freq, len) {
     try {
       if (!audio) return;
@@ -3049,12 +3134,17 @@ button.ntext { cursor: pointer; }
     } catch (e) {}
     S.sw = { key: key, start: Date.now(), acc: 0, paused: false, big: true };
     saveState();
-    showTimer();
+    opener = spotOf(); said = "";
+    pushBig(); showTimer();
+    $("tvPause").focus({ preventScroll: true });
   }
+  // 폰의 뒤로가기를 누르면 앱이 꺼지지 않고 작은 패널로 줄어든다 (연습 화면과 같게)
+  function pushBig() { if (!(history.state && history.state.t)) try { history.pushState({ t: 1 }, ""); } catch (e) {} }
+  function popBig() { if (history.state && history.state.t) history.back(); }
   function showTimer() {
-    if (!S.sw) { $("timer").hidden = true; $("tview").hidden = true; return; }
+    if (!S.sw) { $("timer").hidden = true; $("tview").hidden = true; return cover(); }
     var it = findItem(S.sw.key);
-    if (!it) { S.sw = null; saveState(); $("timer").hidden = true; $("tview").hidden = true; return; }
+    if (!it) { S.sw = null; saveState(); $("timer").hidden = true; $("tview").hidden = true; return cover(); }
     $("tName").textContent = "Unit " + it.u.n + " · " + it.tag + " " + it.label;
     $("tvTag").textContent = "Unit " + it.u.n + " · " + (it.isD ? "D 실전" : it.tag + " 연습");
     $("tvTitle").textContent = it.label;
@@ -3066,12 +3156,18 @@ button.ntext { cursor: pointer; }
     $("tvNext").innerHTML = nx ? '<span class="wt">' + nx.tag + "</span><span><small>다음</small>" + nx.label + "</span><em>" + (wake ? "화면 꺼짐 방지 켜짐" : "") + "</em>" : "";
     $("timer").hidden = !!S.sw.big;
     $("tview").hidden = !S.sw.big;
+    cover(); disarmStop();
     alerted = elapsedMs() >= (tgt || Infinity) * 60000;
     keepAwake();
     clearInterval(iv); iv = setInterval(tick, 500);
     tick();
   }
-  function setBig(big) { if (!S.sw) return; S.sw.big = big; saveState(); showTimer(); if (big) { var b = $("tvPause"); if (b) b.focus(); } }
+  function setBig(big) {
+    if (!S.sw) return;
+    S.sw.big = big; saveState(); if (big) pushBig(); showTimer();
+    $(big ? "tvPause" : "tOpen").focus({ preventScroll: true });
+    if (!big) popBig();
+  }
   function tick() {
     if (!S.sw) return;
     var it = findItem(S.sw.key), el = Math.max(0, elapsedMs() / 1000);
@@ -3088,14 +3184,20 @@ button.ntext { cursor: pointer; }
       left = "재는 중";
     }
     if (paused) left = "일시정지됨 · " + left;
+    // 화면 낭독기에는 초마다가 아니라 상태가 바뀔 때만 알린다
+    var say = paused ? "일시정지됨" : over ? "목표 시간을 넘었습니다" : "시간을 재는 중";
+    if (say !== said) { said = say; $("tSay").textContent = say; }
     $("tSec").classList.toggle("over", over);
     $("tPhase").textContent = left;
     $("tBar").style.width = Math.min(100, frac * 100) + "%";
     $("tvLeft").textContent = left;
     $("tvWave").setAttribute("d", wavePath(over ? 1 : frac));
     $("tview").classList.toggle("over", over);
-    $("tvPause").innerHTML = paused ? PLAY_SVG : PAUSE_SVG;
-    $("tvPause").setAttribute("aria-label", paused ? "다시 시작" : "일시정지");
+    if ($("tvPause").dataset.on !== "" + paused) {
+      $("tvPause").dataset.on = "" + paused;
+      $("tvPause").innerHTML = paused ? PLAY_SVG : PAUSE_SVG;
+      $("tvPause").setAttribute("aria-label", paused ? "다시 시작" : "일시정지");
+    }
     $("tPause").textContent = paused ? "다시 시작" : "일시정지";
   }
   function togglePause() {
@@ -3117,22 +3219,41 @@ button.ntext { cursor: pointer; }
       tone(660, 0.3); buzz(200);
     }
     $("timer").hidden = true; $("tview").hidden = true;
+    $("tSay").textContent = record ? "기록했습니다" : "기록하지 않고 닫았습니다";
+    cover(); disarmStop(); popBig();
     release();
     saveState(); render();
+    backTo(opener); opener = null;
+  }
+  // 1분 넘게 잰 시간은 실수로 날아가지 않게 한 번 더 묻는다
+  var stopT = null;
+  function disarmStop() {
+    clearTimeout(stopT); stopT = null;
+    $("tCancel").className = ""; $("tCancel").textContent = "취소";
+    $("tvCancel").className = "tv-x"; $("tvCancel").setAttribute("aria-label", "취소 (기록 안 함)");
+    $("tvAsk").textContent = "";
+  }
+  function cancelTimer() {
+    if (stopT || elapsedMs() < 60000) return stopTimer(false);
+    $("tCancel").className = "armed"; $("tCancel").textContent = "기록 버리기";
+    $("tvCancel").className = "tv-x armed"; $("tvCancel").setAttribute("aria-label", "한 번 더 누르면 기록하지 않고 닫기");
+    $("tvAsk").textContent = "×를 한 번 더 누르면 잰 시간을 버립니다";
+    stopT = setTimeout(disarmStop, 4000);
   }
   $("tDone").addEventListener("click", function () { stopTimer(true); });
-  $("tCancel").addEventListener("click", function () { stopTimer(false); });
+  $("tCancel").addEventListener("click", cancelTimer);
   $("tPause").addEventListener("click", togglePause);
   $("tOpen").addEventListener("click", function () { setBig(true); });
   $("tvDone").addEventListener("click", function () { stopTimer(true); });
-  $("tvCancel").addEventListener("click", function () { stopTimer(false); });
+  $("tvCancel").addEventListener("click", cancelTimer);
   $("tvPause").addEventListener("click", togglePause);
   $("tvMin").addEventListener("click", function () { setBig(false); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && S.sw && S.sw.big) setBig(false); });
 
   // ===== 백업 =====
   $("exportBtn").addEventListener("click", function () {
-    S.lastBackup = today; saveState();
+    var before = S.lastBackup, failed = false;
+    S.lastBackup = today;
     var data = JSON.stringify({ app: "ielts-routine", version: 1, saved: new Date().toISOString(), state: S }, null, 1);
     try {
       var blob = new Blob([data], { type: "application/json" });
@@ -3141,8 +3262,9 @@ button.ntext { cursor: pointer; }
       a.download = "ielts-routine-backup-" + today + ".json";
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-    } catch (e) {}
-    render();
+    } catch (e) { S.lastBackup = before; failed = true; }
+    saveState(); render();
+    if (failed) { $("backupNote").textContent = "백업 파일을 만들지 못했습니다. 저장 공간을 확인하고 다시 눌러 주세요."; $("backupNote").className = "note warn"; }
   });
   var pending = null;
   $("importBtn").addEventListener("click", function () { $("importFile").value = ""; $("importFile").click(); });
@@ -3160,7 +3282,7 @@ button.ntext { cursor: pointer; }
         g.hidden = false;
         $("backupNote").textContent = "누르면 지금 폰의 기록이 백업 파일 내용으로 바뀝니다.";
       } catch (e) {
-        $("backupNote").textContent = "이 앱의 백업 파일이 아닙니다.";
+        $("backupNote").textContent = "이 앱의 백업 파일이 아닙니다. 이름이 ielts-routine-backup으로 시작하는 파일을 골라 주세요.";
         $("backupNote").className = "note warn";
       }
     };

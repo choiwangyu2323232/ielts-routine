@@ -62,7 +62,7 @@ var S = {
   log: async function () { var x = await open(10); await tap(x, '[data-tab="log"]'); return x; },
   sort: async function () { var x = await open(10); await tap(x, '[data-q="go"]'); return x; },
   sort2: async function () { var x = await open(10); await tap(x, '[data-q="go"]'); await tap(x, '[data-q="dunno"]'); await sleep(300); return x; },
-  half: async function () { return open(10, function (s) { s.q.d[25] = { s: "2".repeat(14) + "1".repeat(36), p: "1".repeat(7) + "0".repeat(43), w: "0".repeat(50) }; }); },
+  half: async function () { return open(10, function (s) { s.q.typ["25-0"] = 1; s.q.typ["25-2"] = 1; s.q.d[25] = { s: "2".repeat(14) + "1".repeat(36), p: "1".repeat(7) + "0".repeat(43), w: "0".repeat(50) }; }); },
   pick: async function () { var x = await S.half(); await tap(x, '[data-q="go"]'); return x; },
   pickno: async function () { var x = await S.pick(); var w = curWord(x), D = x.w.WORDS[24], i = D.findIndex(function (y) { return y[0] === w; }); var b = [].find.call(x.d.querySelectorAll(".qopt"), function (o) { return +o.dataset.j !== i; }); await tap(x, b); return x; },
   toRecall: async function () { var x = await S.pick(), g = 0; while (!$(x, ".sheet") && g++ < 30) { var w = curWord(x), i = x.w.WORDS[24].findIndex(function (y) { return y[0] === w; }); await tap(x, '.qopt[data-j="' + i + '"]'); await tap(x, '[data-q="next"]'); } return x; },
@@ -90,6 +90,9 @@ var S = {
   sheetend: async function () { var x = await S.sheet(); type(x, '[data-ans="e"]', "The number of farmland birds fell from 110,000 to 56,000."); await tap(x, '[data-q="w-done"]'); return x; },
   timer: async function () { return open(21, function (s) { s.sw = { key: "u3D", start: new Date(2026, 11, 28, 21, 2, 30).getTime(), acc: 0, paused: false, big: true }; }); },
   timerover: async function () { return open(21, function (s) { s.sw = { key: "u3D", start: new Date(2026, 11, 28, 20, 50, 0).getTime(), acc: 0, paused: true, big: true }; s.sw.acc = 20 * 60000; }); },
+  timerarm: async function () { var x = await S.timer(); await tap(x, "#tvCancel"); return x; },
+  miniarm: async function () { var x = await S.timermini(); await tap(x, "#tCancel"); x.w.scrollTo(0, 300); return x; },
+  listarm: async function () { var x = await S.half(); await tap(x, '[data-q="list"]'); await tap(x, '[data-q="resort"]'); x.d.getElementById("qview").scrollTop = 99999; return x; },
   timermini: async function () { return open(21, function (s) { s.sw = { key: "u3D", start: new Date(2026, 11, 28, 21, 2, 30).getTime(), acc: 0, paused: false, big: false }; }); }
 };
 // ----- 재기 -----
