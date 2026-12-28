@@ -1,0 +1,30 @@
+name: icon-png
+on:
+  push:
+    paths:
+      - icon.svg
+      - .github/workflows/icon-png.yml
+permissions:
+  contents: write
+jobs:
+  png:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: draw png
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          rsvg-convert -w 180 -h 180 icon.svg -o icon-180.png
+          rsvg-convert -w 192 -h 192 icon.svg -o icon-192.png
+          rsvg-convert -w 512 -h 512 icon.svg -o icon-512.png
+          cp icon-512.png icon-maskable-512.png
+          sed -i 's/var VERSION = "v7-2";/var VERSION = "v7-3";/' sw.js
+      - name: commit png
+        run: |
+          git config user.name "choiwangyu2323232"
+          git config user.email "c02070207@gmail.com"
+          git add icon-180.png icon-192.png icon-512.png icon-maskable-512.png sw.js
+          git diff --cached --quiet && exit 0
+          git commit -m "아이콘 PNG"
+          git push
