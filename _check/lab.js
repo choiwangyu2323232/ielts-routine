@@ -21,9 +21,10 @@ function fixture() {
 var SEED = P.get("empty") ? "" : fixture();
 function shim(hour) {
   return "<script>(function(){var R=Date,t=new R(2026,11,28," + hour + ",10,0).getTime(),o=t-R.now();function D(){if(!(this instanceof D))return new R(R.now()+o).toString();var a=arguments;return a.length?new (Function.prototype.bind.apply(R,[null].concat([].slice.call(a))))():new R(R.now()+o)}D.prototype=R.prototype;D.now=function(){return R.now()+o};D.parse=R.parse;D.UTC=R.UTC;window.Date=D;var s=7;Math.random=function(){s=(s*16807)%2147483647;return s/2147483647};window.__err=[];window.addEventListener('error',function(e){__err.push(e.message)});" +
-    (P.get("rm") ? "" : "") + "})()<\/script>";
+    (P.get("rm") ? "" : "") + "})()<\/script><style>::-webkit-scrollbar{width:0;height:0}</style>";
 }
-var base = P.get("v") ? "https://raw.githack.com/choiwangyu2323232/ielts-routine/" + P.get("v") + "/" : "../";
+var base, vers = (P.get("v") || "").split(",");
+function setBase(v) { base = v ? "https://raw.githack.com/choiwangyu2323232/ielts-routine/" + v + "/" : "../"; }
 var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 async function open(hour, tweak) {
   var s = SEED ? JSON.parse(JSON.stringify(SEED)) : null;
@@ -122,7 +123,7 @@ function audit(x) {
 window.run = async function () {
   var log = document.getElementById("out"), txt = "";
   for (var s of (P.get("s") || "day,night,prog").split(",")) {
-    try { var x = await S[s](); x.cap.textContent = s + (P.get("v") ? " · " + P.get("v").slice(0, 7) : ""); if (P.get("audit")) { txt += "\n## " + s + "\n" + audit(x).join("\n"); if (P.get("audit") === "only") x.f.parentNode.remove(); } if (window.probe && P.get("probe")) txt += "\n## " + s + "\n" + (await window.probe(x, s)); }
+    for (var v of vers) try { setBase(v); var x = await S[s](); x.cap.textContent = s + (v ? " · " + v.slice(0, 7) : ""); if (P.get("audit")) { txt += "\n## " + s + "\n" + audit(x).join("\n"); if (P.get("audit") === "only") x.f.parentNode.remove(); } if (window.probe && P.get("probe")) txt += "\n## " + s + "\n" + (await window.probe(x, s)); }
     catch (e) { txt += "\n## " + s + " 실패 " + e.message; }
   }
   log.textContent = txt; document.title = "ready";
