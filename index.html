@@ -3235,7 +3235,7 @@ button.ntext { cursor: pointer; }
   }
   function cancelTimer() {
     if (stopT || elapsedMs() < 60000) return stopTimer(false);
-    $("tCancel").className = "armed"; $("tCancel").textContent = "기록 버리기";
+    $("tCancel").className = "armed"; $("tCancel").textContent = "버리기";
     $("tvCancel").className = "tv-x armed"; $("tvCancel").setAttribute("aria-label", "한 번 더 누르면 기록하지 않고 닫기");
     $("tvAsk").textContent = "×를 한 번 더 누르면 잰 시간을 버립니다";
     stopT = setTimeout(disarmStop, 5000);
