@@ -1,10 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-<rect width="512" height="512" fill="#ff4b55"/>
-<polygon points="318,0 512,0 512,194" fill="#ffd5d7"/>
-<polygon points="318,0 512,194 318,194" fill="#d21f2e"/>
-<circle cx="195" cy="266" r="38" fill="#ffffff"/>
-<circle cx="287" cy="266" r="38" fill="#ffffff"/>
-<circle cx="195" cy="274" r="16" fill="#16161a"/>
-<circle cx="287" cy="274" r="16" fill="#16161a"/>
-<circle cx="241" cy="338" r="9" fill="#16161a"/>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff5d66"/>
+      <stop offset="1" stop-color="#f03340"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#g)"/>
+  <path fill="#ffffff" d="M168 148h168l64 64v176a40 40 0 0 1-40 40H168a40 40 0 0 1-40-40V188a40 40 0 0 1 40-40z"/>
+  <path fill="#ffd0d3" d="M336 148l64 64h-64z"/>
+  <circle cx="214" cy="280" r="18" fill="#16161a"/>
+  <circle cx="298" cy="280" r="18" fill="#16161a"/>
+  <circle cx="256" cy="332" r="11" fill="#16161a"/>
 </svg>
