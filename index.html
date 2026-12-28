@@ -399,7 +399,7 @@ ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction
 .tview.over .tv-wave { stroke: var(--warn); }
 .tv-c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 .tv-sec { font-size: clamp(56px, 19vw, 78px); font-weight: 800; letter-spacing: -2px; line-height: 1; }
-.tv-c b { max-width: 62%; font-size: 15px; font-weight: 700; line-height: 1.35; text-align: center; text-wrap: balance; color: var(--muted); }
+.tv-c b { max-width: 70%; white-space: pre-line; font-size: 15px; font-weight: 700; line-height: 1.35; text-align: center; text-wrap: balance; color: var(--muted); }
 .tview.over .tv-c b { color: var(--warn); }
 .tv-btns { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
 .tv-btns button { border: 0; cursor: pointer; display: grid; place-items: center; }
@@ -1815,7 +1815,7 @@ button.ntext { cursor: pointer; }
     var bar = $("qin").querySelector(".qbar i"); bar.getBoundingClientRect(); bar.style.transform = "scaleX(" + frac + ")";
     // 누르던 단추가 없어졌으면 그 화면의 큰 단추로, 그것도 없으면 화면 전체로 초점을 옮긴다
     var read = Q && ["wsheet", "list", "fclaims", "fsee"].indexOf(Q.mode) >= 0;   // 위에서부터 읽는 화면은 맨 아래 단추로 보내지 않는다
-    if (!backTo(spot, $("qin")) && (read || !backTo(".pbtn", $("qin"))) && !$("qin").contains(document.activeElement)) $("qview").focus({ preventScroll: true });
+    if (!backTo(spot, $("qin")) && (read || !backTo(".pool button", $("qin")) && !backTo(".pbtn", $("qin"))) && !$("qin").contains(document.activeElement)) $("qview").focus({ preventScroll: true });
   }
   function btn(cls, act, label) { return '<button type="button" class="' + cls + '" data-q="' + act + '">' + label + "</button>"; }
   function pos(w) { return w[1] ? '<span class="qp">' + w[1].split("·").map(function (t) { return { "명": "명사", "동": "동사", "형": "형용사", "부": "부사", "구": "표현" }[t] || t; }).join(" · ") + "</span>" : ""; }
@@ -3190,7 +3190,7 @@ button.ntext { cursor: pointer; }
     $("tSec").classList.toggle("over", over);
     $("tPhase").textContent = left;
     $("tBar").style.width = Math.min(100, frac * 100) + "%";
-    $("tvLeft").textContent = left;
+    $("tvLeft").textContent = left.replace(" · ", "\n");   // 고리에 닿지 않게 두 줄로
     $("tvWave").setAttribute("d", wavePath(over ? 1 : frac));
     $("tview").classList.toggle("over", over);
     if ($("tvPause").dataset.on !== "" + paused) {
@@ -3238,7 +3238,7 @@ button.ntext { cursor: pointer; }
     $("tCancel").className = "armed"; $("tCancel").textContent = "기록 버리기";
     $("tvCancel").className = "tv-x armed"; $("tvCancel").setAttribute("aria-label", "한 번 더 누르면 기록하지 않고 닫기");
     $("tvAsk").textContent = "×를 한 번 더 누르면 잰 시간을 버립니다";
-    stopT = setTimeout(disarmStop, 4000);
+    stopT = setTimeout(disarmStop, 5000);
   }
   $("tDone").addEventListener("click", function () { stopTimer(true); });
   $("tCancel").addEventListener("click", cancelTimer);

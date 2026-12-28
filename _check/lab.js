@@ -90,8 +90,8 @@ var S = {
   sheetend: async function () { var x = await S.sheet(); type(x, '[data-ans="e"]', "The number of farmland birds fell from 110,000 to 56,000."); await tap(x, '[data-q="w-done"]'); return x; },
   timer: async function () { return open(21, function (s) { s.sw = { key: "u3D", start: new Date(2026, 11, 28, 21, 2, 30).getTime(), acc: 0, paused: false, big: true }; }); },
   timerover: async function () { return open(21, function (s) { s.sw = { key: "u3D", start: new Date(2026, 11, 28, 20, 50, 0).getTime(), acc: 0, paused: true, big: true }; s.sw.acc = 20 * 60000; }); },
-  timerarm: async function () { var x = await S.timer(); await tap(x, "#tvCancel"); return x; },
-  miniarm: async function () { var x = await S.timermini(); await tap(x, "#tCancel"); x.w.scrollTo(0, 300); return x; },
+  timerarm: async function () { var x = await S.timer(); x.w.setTimeout = function () {}; await tap(x, "#tvCancel"); return x; },
+  miniarm: async function () { var x = await S.timermini(); x.w.setTimeout = function () {}; await tap(x, "#tCancel"); x.w.scrollTo(0, 300); return x; },
   listarm: async function () { var x = await S.half(); await tap(x, '[data-q="list"]'); await tap(x, '[data-q="resort"]'); x.d.getElementById("qview").scrollTop = 99999; return x; },
   timermini: async function () { return open(21, function (s) { s.sw = { key: "u3D", start: new Date(2026, 11, 28, 21, 2, 30).getTime(), acc: 0, paused: false, big: false }; }); }
 };
