@@ -83,7 +83,7 @@ button:active:not(:disabled, .hc) { background-color: var(--hit) !important; }
 .sheet .obtn, .sheet .lbtn, .endsheet .lbtn, .tv-p { --hit: var(--accent-press); }
 .unit.sel, .restbtn { --hit: var(--accent-soft); }
 .ngo.sub { --hit: var(--press); }
-.plan, .timer-row, .tabbar button, button.ntext, .main, .wpic button { --hit: transparent; }
+.plan, .timer-row, .tabbar button, button.ntext, .main, .wpic button, .art { --hit: transparent; }
 @media (hover: hover) {
   .plan:hover, button.ntext:hover b, .item:not(.done) .main:hover .name { text-decoration: underline; text-underline-offset: 4px; }
   .tabbar button:hover { color: var(--ink); }
@@ -107,31 +107,7 @@ header { display: flex; flex-direction: column; gap: 2px; padding: 0 4px; }
 .topline b { color: var(--ink); }
 h1 { margin: 0; font-weight: 800; font-size: 28px; line-height: 1.25; letter-spacing: -0.6px; }
 
-/* 맨 위 진한 카드: 오늘 진행 고리 + 전체 여정 */
-.hero {
-  background: var(--hero); color: var(--hero-ink);
-  border: 1px solid var(--hero-line);
-  border-radius: 28px; padding: 20px;
-  display: flex; align-items: center; gap: 18px;
-}
-.ring { position: relative; width: 116px; height: 116px; flex: none; }
-.ring svg { display: block; }
-.ring .tr { stroke: var(--hero-track); }
-.ring .arc { stroke: var(--accent); transition: stroke-dasharray .35s ease; }
-.ring-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.ring-in .n { font-size: 34px; font-weight: 800; line-height: 1; }
-.ring-in .n span { font-size: 18px; color: var(--hero-muted); }
-.ring .arc.none { stroke: none; }   /* 0개일 때 둥근 끝이 점으로 남지 않게 */
-.ring-in small { font-size: 12px; color: var(--hero-muted); margin-top: 4px; }
-.hero-r { display: flex; flex-direction: column; gap: 10px; min-width: 0; flex: 1; }
-.hero h1 { font-size: 23px; font-weight: 800; line-height: 1.25; letter-spacing: -0.5px; }
-.mini { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--hero-muted); }
-.mini div { display: flex; align-items: center; gap: 8px; }
-.mini span:first-child { width: 40px; flex: none; }
-.mini .mb { flex: 1; height: 5px; border-radius: 3px; background: var(--hero-track); overflow: hidden; }
-.mini .mb i { display: block; height: 100%; background: var(--done); }
-.mini b { color: var(--hero-ink); font-weight: 600; min-width: 44px; text-align: right; }
-.finish { margin: -4px 4px 0; font-size: 12px; color: var(--muted); }
+.finish { margin: 0; font-size: 13px; color: var(--muted); }
 .finish b { color: var(--ink); }
 
 .banner { background: var(--done-soft); color: var(--done-ink); border-radius: 16px; padding: 12px 14px; font-weight: 600; }
@@ -232,7 +208,7 @@ h3 b { color: var(--ink); font-weight: 600; }
 .rchip.on span { color: var(--on-done); font-weight: 700; }
 .rchip em { font-style: normal; font-size: 12px; color: var(--warn); }
 
-/* 진도 탭의 Unit 편집에 쓰는 줄 (입력칸 포함) */
+/* 라이팅 워크북 화면의 Unit 편집에 쓰는 줄 (입력칸 포함) */
 ol.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .item { display: flex; flex-direction: column; background: var(--field); border-radius: 16px; overflow: hidden; }
 .row { display: flex; align-items: stretch; gap: 6px; }
@@ -501,9 +477,6 @@ textarea.qtype { height: auto; padding: 12px 16px; font-family: inherit; font-si
 
 /* ===== 빨간 시트 모양 ===== */
 .wrap { padding-bottom: calc(210px + env(safe-area-inset-bottom)); }
-.hero { border: 0; border-top: 3px solid var(--ink); border-radius: 0; padding: 18px 0 6px; }
-.ring { width: 96px; height: 96px; } .ring svg { width: 96px; height: 96px; }
-.ring-in .n { font-size: 28px; }
 .finish, h3, .note, .bhead, .topline { margin-left: 0; margin-right: 0; }
 header, .bhead { padding: 0; }
 .dcard, .card { border-radius: 0; border-top: 3px solid var(--ink); padding: 14px 0 0; }
@@ -665,47 +638,114 @@ button.ntext { cursor: pointer; }
 .wlist .wx { color: var(--accent-ink); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   .sheet.down { animation: none; }
-  .ring .arc, .qbar i { transition: none; }
+  .qbar i { transition: none; }
 }
+
+/* ===== 첫 화면과 「할 일과 진도」 =====
+   글자 다섯 단계 28·20·17·15·13, 간격은 4의 배수, 단추는 두 가지(채운 검정, 검은 테두리). */
+h2 { font-size: 20px; }
+.tabbar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tabbar button { font-size: 13px; }
+.chev { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.wrap:has(> .home:not([hidden])) { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom: calc(240px + env(safe-area-inset-bottom)); }
+.home { gap: 0; min-height: calc(100vh - 102px - var(--demo, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height: calc(100svh - 102px - var(--demo, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+.stat { margin-top: 12px; border-top: 3px solid var(--ink); padding-top: 8px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; }
+.stat p { margin: 0; font-size: 15px; color: var(--muted); }
+.stat b { margin-left: 6px; font-size: 28px; font-weight: 800; line-height: 1.3; letter-spacing: -.6px; color: var(--ink); }
+.stat .meter { flex: 0 0 100%; margin-top: 4px; }
+.meter { display: block; height: 6px; background: var(--hero-track); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--accent); transition: width .35s ease-out; }
+.home > .banner { margin-top: 12px; padding: 10px 12px; font-size: 15px; line-height: 1.45; }
+
+/* 그림 자리: 새 그림이 올 때까지 앱에 있던 빨간 종이가 지킨다 */
+.art { --hit: transparent; position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; max-height: max(200px, calc(100svh - 372px - var(--demo, 0px))); margin-top: clamp(16px, calc((100svh - var(--demo, 0px) - 680px) / 4), 32px); padding: 0; border: 2px solid var(--ink); border-radius: 8px; background: var(--surface); overflow: hidden; cursor: pointer; }
+.art::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 28%; background: var(--accent); }
+.art .peek { position: absolute; left: 50%; bottom: 28%; width: 40%; height: auto; margin: 0 0 -1px -20%; transform-origin: 50% 100%; animation: breathe 3.2s ease-in-out infinite; }
+.art.hop .peek { animation: hop .5s ease-out 2; }
+@keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.02, .955); } }
+@keyframes hop { 0%, 100% { transform: scale(1, 1); } 15% { transform: scale(1.06, .88); } 50% { transform: scale(.98, 1.16); } }
+
+.way { width: 100%; min-height: 64px; margin-top: clamp(4px, calc((100svh - var(--demo, 0px) - 680px) / 6), 20px); padding: 8px 0; border: 0; background: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; cursor: pointer; --hit: var(--field); }
+.way span { min-width: 0; }
+.way b { display: block; font-size: 17px; font-weight: 700; line-height: 1.4; }
+.way small { display: block; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.big { width: 100%; min-height: 64px; margin-top: auto; padding: 8px 16px; border: 2px solid var(--ink); border-radius: 8px; background: var(--ink); color: #ffffff; --hit: var(--ink-press); cursor: pointer; }
+.big b { display: block; font-size: 20px; font-weight: 800; line-height: 1.35; }
+.big small { display: block; font-size: 13px; font-weight: 500; color: #d3d3da; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.big.more { background: none; color: var(--ink); --hit: var(--field); }
+.big.more small { color: var(--muted); }
+
+/* 할 일과 진도 */
+.sheetpage { gap: 16px; }
+.sheetpage > h2 { margin: 16px 0 -8px; }
+.sheetpage .blocks { gap: 28px; }
+.sheetpage .block { gap: 4px; }
+.bhead { align-items: center; }
+.plan { margin: 0; }
+.nhead { min-height: 64px; }
+.ntext { gap: 0; padding: 8px 0; }
+.ntext b { font-size: 17px; line-height: 1.4; }
+.ngo { min-width: 76px; font-size: 15px; }
+.nrow.now .nhead { min-height: 80px; }
+.nrow.now .ntext b { font-size: 20px; }
+.nrow.now .ngo { min-width: 76px; min-height: 48px; border-color: var(--ink); font-size: 15px; font-weight: 700; }
+.nbody .steps { padding-top: 4px; }
+.nbody .cover { margin: 0 -16px; }
+.nbody .pbtn { flex: none; width: 100%; }
+.nbody .field { border-top: 1px solid var(--line); padding-top: 10px; font-size: 15px; }
+.nrow.now .nbody .cover { background: none; padding-top: 0; } .nrow.now .nbody .cover::before, .nrow.now .edge .peek { display: none; } .nrow.now .edge { min-height: 0; color: var(--ink); }
+.nrow.now .steps, .nrow.now .steps span.cur, .nrow.now .field { color: var(--ink); } .nrow.now .steps span.on { text-decoration-color: var(--ink); } .nrow.now .nbody .wrow { border-color: var(--accent-ink); } .nrow.now .wrow span { color: var(--ink); }
+.nrow.now .nbody > .lbtn, .nrow.now .nbody .links .lbtn { background: none; border: 2px solid var(--ink); }
+#restOffer:empty { display: none; }
+#restOffer .restbtn { width: 100%; margin-top: 8px; }
+.plist { list-style: none; margin: 0; padding: 0; border-top: 3px solid var(--ink); }
+.plist button { width: 100%; min-height: 64px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); background: none; display: grid; grid-template-columns: 1fr auto 20px; align-items: center; column-gap: 12px; row-gap: 6px; text-align: left; cursor: pointer; --hit: var(--field); }
+.plist b { font-size: 17px; font-weight: 700; line-height: 1.4; }
+.plist em { font-style: normal; font-size: 13px; color: var(--muted); }
+.plist .meter { grid-column: 1 / 3; }
+.plist .chev { grid-column: 3; grid-row: 1 / 3; }
+.pback { align-self: flex-start; margin: -8px 0 -8px -8px; min-height: 44px; padding: 0 12px 0 4px; border: 0; border-radius: 8px; background: none; display: flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 700; color: var(--muted); cursor: pointer; --hit: var(--field); }
 </style>
 </head>
 <body>
 <main class="wrap" id="wrap">
 
 <!-- ===== 오늘 ===== -->
-<section class="tab" id="tab-today">
+<section class="tab home" id="tab-today">
   <header class="topline">
     <span id="date"></span>
     <span>공부한 날 <b id="cumN">0</b> · 이번 주 <b id="weekN">0</b></span>
   </header>
 
-  <div class="hero">
-    <div class="ring">
-      <svg width="116" height="116" viewBox="0 0 116 116" role="img" id="ringSvg" aria-label="오늘 진행">
-        <circle class="tr" cx="58" cy="58" r="48" fill="none" stroke-width="12"></circle>
-        <circle class="arc" id="ringArc" cx="58" cy="58" r="48" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 302" transform="rotate(-90 58 58)"></circle>
-      </svg>
-      <div class="ring-in"><span class="n"><b id="doneN">0</b><span>/<span id="totalN">0</span></span></span><small>오늘</small></div>
-    </div>
-    <div class="hero-r">
-      <h1 id="heroTitle">오늘 할 일</h1>
-      <div class="mini" id="mini"></div>
-    </div>
+  <h1 class="vh" id="heroTitle">오늘 할 일</h1>
+  <div class="stat">
+    <p>오늘<b id="doneN">0</b> / <span id="totalN">0</span></p>
+    <p>DAY<b id="dayN">0</b> / 66</p>
+    <span class="meter" role="img" id="ringSvg" aria-label="오늘 진행"><i id="ringArc"></i></span>
   </div>
-  <p class="finish" id="finish"></p>
-
   <div class="banner info" id="preBanner" hidden></div>
   <div class="banner info" id="backBanner" hidden></div>
-  <div class="banner" id="banner" hidden>오늘 할 일을 모두 마쳤습니다. 내일 이어서 하면 됩니다.</div>
+  <button type="button" class="art" id="art" aria-label="빨간 종이"></button>
+  <button type="button" class="way" data-go="do"><span><b>오늘 할 일과 진도</b><small id="wayS"></small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+  <div id="bigBox" style="display:contents"></div>
 
+</section>
+
+<!-- ===== 할 일과 진도 ===== -->
+<section class="tab sheetpage" id="tab-do" hidden>
+  <header><h1>할 일과 진도</h1></header>
   <div class="blocks">
     <div class="block" id="dayBlock">
       <div class="bhead">
-        <h2>낮 <small>새 단어</small></h2>
+        <h2>낮</h2>
         <button type="button" class="plan" data-plan="day" id="planDay"></button>
       </div>
-      <div id="g-new"></div>
-      <p class="note" id="newNote"></p>
+      <ul class="nlist">
+        <li class="nrow" id="n-day"><div class="nhead"></div><div class="nbody" id="g-new" hidden></div></li>
+      </ul>
+      <div id="restOffer"></div>
     </div>
 
     <div class="block" id="nightBlock">
@@ -742,13 +782,21 @@ button.ntext { cursor: pointer; }
       </ul>
     </div>
   </div>
+
+  <h2>진도</h2>
+  <p class="finish" id="finish"></p>
+  <ul class="plist">
+    <li><button type="button" data-go="vocab"><b>단어 66 DAY</b><em id="pvN"></em><span class="meter"><i id="pvB"></i></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button></li>
+    <li><button type="button" data-go="work"><b>라이팅 워크북</b><em id="pwN"></em><span class="meter"><i id="pwB"></i></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button></li>
+    <li id="pfRow"><button type="button" data-go="frame"><b>라이팅 틀</b><em id="pfN"></em><span class="meter"><i id="pfB"></i></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button></li>
+  </ul>
 </section>
 
-<!-- ===== 진도 ===== -->
-<section class="tab" id="tab-prog" hidden>
-  <header><h1>진도</h1></header>
-
-  <h2>단어 66 DAY <small id="vSum"></small></h2>
+<!-- 단어 66 DAY -->
+<section class="tab" id="tab-vocab" hidden>
+  <button type="button" class="pback" data-go="do"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>할 일과 진도</button>
+  <header><h1>단어 66 DAY</h1></header>
+  <p class="finish" id="vSum"></p>
   <p class="note">칸 아래 점 3개 = 1일·3일·7일 후 복습. 칸을 누르면 그 DAY 기록을 고칠 수 있습니다.</p>
   <div class="card">
     <div class="grid" id="vGrid"></div>
@@ -760,26 +808,36 @@ button.ntext { cursor: pointer; }
     <div id="wrongChart"></div>
     <p class="note" id="wrongCap"></p>
   </div>
+</section>
 
-  <h2>라이팅 워크북 <small id="uSum"></small></h2>
+<!-- 라이팅 워크북 -->
+<section class="tab" id="tab-work" hidden>
+  <button type="button" class="pback" data-go="do"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>할 일과 진도</button>
+  <header><h1>라이팅 워크북</h1></header>
+  <p class="finish" id="uSum"></p>
   <div class="card">
     <ul class="units" id="uList"></ul>
     <div class="editor" id="uEdit" hidden></div>
   </div>
 
-  <h2>문제 그림 <small id="picSum"></small></h2>
-  <p class="note">워크북 그림을 미리 넣어 두면 Unit 2~7 문제에 나옵니다. 이 폰에만 저장되고, 안 넣으면 표로 풉니다.</p>
-  <div class="card"><ul class="piclist" id="picList"></ul></div>
-
-  <div id="fProg" class="tab">
-    <h2>라이팅 틀 <small id="fSum"></small></h2>
-    <p class="note">틀을 누르면 문장 뼈대를 다시 볼 수 있습니다. 틀린 틀은 1일·3일·7일 뒤에 다시 나옵니다.</p>
-    <div class="card"><ul class="units" id="fList"></ul></div>
-  </div>
-
   <h2>D 실전 시간 <small>목표 대비</small></h2>
   <div class="card">
     <div id="timeChart"></div>
+  </div>
+
+  <h2>문제 그림 <small id="picSum"></small></h2>
+  <p class="note">워크북 그림을 미리 넣어 두면 Unit 2~7 문제에 나옵니다. 이 폰에만 저장되고, 안 넣으면 표로 풉니다.</p>
+  <div class="card"><ul class="piclist" id="picList"></ul></div>
+</section>
+
+<!-- 라이팅 틀 -->
+<section class="tab" id="tab-frame" hidden>
+  <button type="button" class="pback" data-go="do"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>할 일과 진도</button>
+  <header><h1>라이팅 틀</h1></header>
+  <div id="fProg" class="tab">
+    <p class="finish" id="fSum"></p>
+    <p class="note">틀을 누르면 문장 뼈대를 다시 볼 수 있습니다. 틀린 틀은 1일·3일·7일 뒤에 다시 나옵니다.</p>
+    <div class="card"><ul class="units" id="fList"></ul></div>
   </div>
 </section>
 
@@ -867,7 +925,7 @@ button.ntext { cursor: pointer; }
 
 <nav class="tabbar" id="tabbar" aria-label="화면">
   <button type="button" data-tab="today" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg>오늘</button>
-  <button type="button" data-tab="prog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"></rect><rect x="13" y="4" width="7" height="7" rx="2"></rect><rect x="4" y="13" width="7" height="7" rx="2"></rect><rect x="13" y="13" width="7" height="7" rx="2"></rect></svg>진도</button>
+  <button type="button" data-tab="do"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"></rect><rect x="13" y="4" width="7" height="7" rx="2"></rect><rect x="4" y="13" width="7" height="7" rx="2"></rect><rect x="13" y="13" width="7" height="7" rx="2"></rect></svg>할 일과 진도</button>
   <button type="button" data-tab="log"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg>기록</button>
 </nav>
 
@@ -1082,14 +1140,20 @@ button.ntext { cursor: pointer; }
   var ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>';
   var ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg>';
 
-  function newCard(n) {
-    if (n > NDAY) return '<div class="dcard done"><div class="dtop"><div class="dl"><span class="dday">66 DAY 끝</span><span class="dsub">밤 복습은 계속 나옵니다</span></div></div></div>';
-    var v = vd(n), done = !!v.learn;
-    return '<div class="dcard' + (done ? " done" : "") + '"><div class="dtop"><div class="dl">' +
-      '<span class="dday">DAY ' + dd(n) + '</span><span class="dsub">' + TOPICS[n - 1] + " · " + words(n) + "개" +
-      (done ? " · " + (v.learn === today ? "끝냄" : fmtDate(v.learn) + " 끝냄") : " · 기본 테스트까지") + "</span></div>" +
-      '<button type="button" class="cbtn' + (done ? " on" : "") + '" data-learn="' + n + '" aria-pressed="' + done + '" aria-label="DAY ' + dd(n) + (done ? " 완료 취소" : " 완료 표시") + '">' + ICON_CHECK + "</button></div>" + practiceHtml(n, true) +
-      '<label class="field">기본 테스트 틀린 개수<span><input class="num-in" type="number" autocomplete="off" enterkeyhint="done" inputmode="numeric" min="0" max="' + words(n) + '" data-wrong="' + n + '" value="' + (typeof v.wrong === "number" ? v.wrong : "") + '" aria-label="DAY ' + dd(n) + ' 틀린 개수"> / ' + words(n) + "</span></label></div>";
+  function dayRow(n, late) {
+    var learned = n <= NDAY && vd(n).learn === today, rest = isRest() && !learned, over = n > NDAY, b = "", st = !over && !rest && WORDS[n - 1] ? nextStep(n) : null;
+    if (over) b = '<p class="note">밤 복습은 계속 나옵니다.</p>';
+    else if (rest) b = '<p class="note">밀린 복습을 먼저 줄이는 날입니다 (밀린 복습 오늘 몫이 ' + LATE_QUOTA_REST + '개로 늘어납니다).</p><button type="button" class="restbtn" data-rest="0">되돌리기 — 오늘도 새 DAY 하기</button>';
+    else b = practiceHtml(n, true) +
+      '<button type="button" class="lbtn" data-learn="' + n + '" aria-pressed="' + learned + '">' + (learned ? "완료 취소" : "완료로 표시") + "</button>" +
+      '<label class="field">기본 테스트 틀린 개수<span><input class="num-in" type="number" autocomplete="off" enterkeyhint="done" inputmode="numeric" min="0" max="' + words(n) + '" data-wrong="' + n + '" value="' + (typeof vd(n).wrong === "number" ? vd(n).wrong : "") + '" aria-label="DAY ' + dd(n) + ' 틀린 개수"> / ' + words(n) + "</span></label>" +
+      (learned ? "" : '<p class="note">테스트까지 마치면 완료와 틀린 개수가 자동으로 적힙니다. 다 못 하면 다음 날 이어서 하면 됩니다.</p>');
+    $("g-new").innerHTML = b;
+    $("restOffer").innerHTML = late.length >= REST_OFFER && !learned && !over && !isRest() ? '<button type="button" class="restbtn" data-rest="1">밀린 복습이 ' + late.length + "개 — 오늘은 새 DAY 쉬고 복습 먼저</button>" : "";
+    var begun = st && (st.kind !== "sort" || st.left < WORDS[n - 1].length);
+    return { id: "n-day", name: over ? "66 DAY 끝" : "새 단어 DAY " + dd(n), show: true, count: !over && !rest, done: learned || over, body: 1,
+      sub: over ? "새 단어를 모두 마쳤습니다" : rest ? "오늘은 복습만 하는 날 · DAY " + dd(n) + "는 내일" : learned ? TOPICS[n - 1] + " · 끝냄" : (st ? stepLabel(n).replace(" 시작", "") + " · " : "") + TOPICS[n - 1],
+      go: over || rest || learned || !st ? null : ["go", begun ? "이어서" : "시작", null, n] };
   }
 
   function revChip(r, late) {
@@ -1223,13 +1287,15 @@ button.ntext { cursor: pointer; }
       bb.hidden = false;
     } else bb.hidden = true;
 
-    // 전체 여정 (진한 카드 안의 작은 막대 두 줄 + 아래 예상 끝나는 날)
+    // 진도 세 줄과 예상 끝나는 날
     var fi = finishInfo(), allIt = allItems(), wDone = allIt.filter(isDoneW).length;
-    $("mini").innerHTML =
-      '<div><span>단어</span><span class="mb"><i style="width:' + (fi.learned / NDAY * 100) + '%"></i></span><b>' + fi.learned + "/66</b></div>" +
-      '<div><span>라이팅</span><span class="mb"><i style="width:' + (wDone / allIt.length * 100) + '%"></i></span><b>' + (cu ? "U" + cu.n + "/16" : "끝") + "</b></div>";
+    $("dayN").textContent = fi.learned;
+    $("pvN").textContent = fi.learned + " / 66"; $("pvB").style.width = fi.learned / NDAY * 100 + "%";
+    $("pwN").textContent = (cu ? "Unit " + cu.n + " · " : "") + wDone + " / " + allIt.length; $("pwB").style.width = wDone / allIt.length * 100 + "%";
+    var fk = learnedF().length;
+    $("pfRow").hidden = !FRAMES.length; $("pfN").textContent = fk + " / " + FRAMES.length; $("pfB").style.width = (FRAMES.length ? fk / FRAMES.length * 100 : 0) + "%";
     $("finish").innerHTML = (fi.remain === 0 ? ["<b>66 DAY 끝</b>"] :
-      ["하루 1 DAY면 <b>" + mdw(fi.plan) + "</b>에 66 DAY 끝"].concat(fi.pace ? "지금 속도면 " + mdw(fi.pace.date) : [])).concat("라이팅 항목 " + wDone + "/" + allIt.length)
+      ["하루 1 DAY면 <b>" + mdw(fi.plan) + "</b>에 66 DAY 끝"].concat(fi.pace ? "지금 속도면 " + mdw(fi.pace.date) : []))
       .map(function (t) { return '<span class="nb">' + t + "</span>"; }).join(" · ");
 
     // 낮/밤 순서: 저녁 6시부터는 밤이 위로
@@ -1238,18 +1304,7 @@ button.ntext { cursor: pointer; }
     planBtn("day"); planBtn("night");
 
     // 낮: 새 DAY
-    var late = lateSorted(nn), ldt = lateDoneToday(nn);
-    if (isRest() && !(n <= NDAY && vd(n).learn === today)) {
-      $("g-new").innerHTML = '<div class="dcard"><div class="dtop"><div class="dl"><span class="dday">복습만 하는 날</span><span class="dsub">DAY ' + dd(Math.min(n, NDAY)) + "는 내일 합니다</span></div></div>" +
-        '<button type="button" class="restbtn" data-rest="0">되돌리기 — 오늘도 새 DAY 하기</button></div>';
-      $("newNote").textContent = "밀린 복습을 먼저 줄이는 날입니다 (밀린 복습 오늘 몫이 " + LATE_QUOTA_REST + "개로 늘어납니다).";
-    } else {
-      var learnedToday = n <= NDAY && vd(n).learn === today;
-      $("g-new").innerHTML = newCard(n) + (late.length >= REST_OFFER && !learnedToday && n <= NDAY ?
-        '<button type="button" class="restbtn" data-rest="1" style="margin-top:8px;width:100%">밀린 복습이 ' + late.length + "개 — 오늘은 새 DAY 쉬고 복습 먼저</button>" : "");
-      $("newNote").textContent = learnedToday ? "" : "테스트까지 마치면 완료와 틀린 개수가 자동으로 적힙니다. 다 못 하면 다음 날 이어서 하면 됩니다.";
-    }
-
+    var late = lateSorted(nn), ldt = lateDoneToday(nn), dayR = dayRow(n, late);
     // 밤: 라이팅 — 지금 Unit의 남은 항목 앞 3개. 오늘 하나라도 끝냈으면 한 줄로 접고, 더 하겠다고 할 때만 다음 것을 꺼낸다
     var rest = cu ? itemsOf(cu).filter(function (it) { return !isDoneW(it); }) : [];
     var shown = rest.slice(0, 3).map(function (it) { return it.key; });
@@ -1265,7 +1320,7 @@ button.ntext { cursor: pointer; }
       (nextIt && !more ? '<button type="button" class="lbtn" data-wmore="' + fin.length + '" style="width:100%;margin-top:8px">하나 더 하기 · ' + nextIt.tag + " " + nextIt.label + "</button>" : "") +
       (more ? '<div style="margin-top:12px">' + wNext(nextIt) + "</div>" : "");
     $("g-write").innerHTML = folded ? "" : list.filter(function (it) { return it !== nextIt; }).map(wLine).join("");
-    $("wNote").textContent = folded ? "" : (rest.length > shown.length ? "이 Unit에 " + (rest.length - shown.length) + "개가 더 남았습니다 (진도 탭). " : "") +
+    $("wNote").textContent = folded ? "" : (rest.length > shown.length ? "이 Unit에 " + (rest.length - shown.length) + "개가 더 남았습니다 (할 일과 진도 → 라이팅 워크북). " : "") +
       "C·D 중 하나라도 끝내면 오늘 라이팅은 한 것으로 칩니다.";
 
     // 밤: 오늘 복습
@@ -1291,7 +1346,7 @@ button.ntext { cursor: pointer; }
       frameRow(), spellRow(), dictRow(), listenRow(),
       revRow(revs, restQ, ldt)
     ];
-    renderNight(rows);
+    renderNight(rows, dayR);
 
     // 진행 수: 새 DAY 하나와 밤의 줄마다 하나
     var total = 0, done = 0;
@@ -1299,13 +1354,11 @@ button.ntext { cursor: pointer; }
     rows.forEach(function (x) { if (x.show && x.count) { total++; if (x.done) done++; } });
     $("doneN").textContent = done;
     $("totalN").textContent = total;
-    var C = 2 * Math.PI * 48, frac = total ? done / total : 0;
-    $("ringArc").classList.toggle("none", !frac);
-    $("ringArc").setAttribute("stroke-dasharray", (frac * C).toFixed(1) + " " + C.toFixed(1));
+    $("ringArc").style.width = (total ? done / total * 100 : 0) + "%";
     $("ringSvg").setAttribute("aria-label", "오늘 " + total + "개 중 " + done + "개 완료");
     var all = total > 0 && done === total, leftN = total - done;
-    $("heroTitle").innerHTML = total === 0 ? "오늘은<br>쉬는 날" : all ? "오늘 할 일<br>끝!" : leftN + "개만 더 하면<br>오늘 끝";
-    $("banner").hidden = !all;
+    $("heroTitle").textContent = total === 0 ? "오늘은 쉬는 날" : all ? "오늘 할 일 끝!" : leftN + "개만 더 하면 오늘 끝";
+    renderHome(dayR, rows, all);
 
     var mark = all ? 2 : done > 0 || act[today] ? 1 : 0, prev = S.hist[today] || 0;
     if (mark !== prev) { if (mark) S.hist[today] = mark; else delete S.hist[today]; saveState(); }
@@ -1459,11 +1512,38 @@ button.ntext { cursor: pointer; }
     } else $("heatCap").textContent = "칸을 누르면 그날 한 일 개수가 나옵니다. 진할수록 많이 한 날입니다.";
   }
 
+  var PAGES = { today: 0, "do": 1, log: 1, vocab: 2, work: 2, frame: 2 }, wantPage = null;
+  function depth() { return (history.state && history.state.n) || 0; }
+  function openPage(t) {
+    if (!(t in PAGES)) return;
+    if (wantPage) { wantPage = t; return; }   // 돌아가는 중에 또 누르면 도착할 곳만 바꾼다
+    if (t === tab) { window.scrollTo(0, 0); return; }
+    settle(t);
+  }
+  function settle(t) {
+    var d = depth(), n = PAGES[t];
+    try {
+      if (n < d) {
+        wantPage = t; history.go(n - d);
+        setTimeout(function () { if (wantPage) { t = wantPage; wantPage = null; showTab(t); } }, 600);   // 뒤로 가기가 막힌 곳에서도 화면은 바뀐다
+        return;
+      }
+      if (n > d) history.pushState({ p: t, n: n }, ""); else if (n) history.replaceState({ p: t, n: n }, "");
+    } catch (e) { wantPage = null; }
+    showTab(t);
+  }
+  function pageBack() {
+    var t = wantPage, p = (history.state && history.state.p) || "today";
+    wantPage = null;
+    if (t) settle(t); else if (p !== tab) showTab(p);
+  }
+  try { if (history.state && history.state.p) history.replaceState(null, ""); } catch (e) {}
   function showTab(t) {
     tab = t;
     if (picSure) { picSure = null; renderPics(); }
-    ["today", "prog", "log"].forEach(function (x) { $("tab-" + x).hidden = x !== t; });
-    document.querySelectorAll(".tabbar button").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === t); b.setAttribute("aria-current", b.dataset.tab === t ? "page" : "false"); });
+    Object.keys(PAGES).forEach(function (x) { $("tab-" + x).hidden = x !== t; });
+    var on = PAGES[t] === 2 ? "do" : t;
+    document.querySelectorAll(".tabbar button").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === on); b.setAttribute("aria-current", b.dataset.tab === on ? "page" : "false"); });
     window.scrollTo(0, 0);
   }
 
@@ -1530,7 +1610,8 @@ button.ntext { cursor: pointer; }
     else if (ds.cell) { selDay = selDay === +ds.cell ? null : +ds.cell; render(); }
     else if (ds.unit) { selUnit = selUnit === +ds.unit ? null : +ds.unit; render(); }
     else if (ds.cn) changeCn(+ds.cn, +ds.d);
-    else if (ds.tab) { showTab(ds.tab); }
+    else if (ds.tab) { openPage(ds.tab); }
+    else if (ds.go) { openPage(ds.go); }
     else if (ds.wmore) { wMore = +ds.wmore; render(); }
     else if (ds.wfin) { wFin = !wFin; render(); }
     else if (ds.expand) { dayOpen = true; render(); }
@@ -1653,22 +1734,42 @@ button.ntext { cursor: pointer; }
   // ----- 밤 할 일 목록 -----
   // 한 줄 = { id, name, sub, show, count: 오늘 할 일로 세는가, done, go: [동작, 말, 항목], body: 눌러서 펼치는 내용이 있는가 }
   var nOpen = "";
-  function goBtn(cls, g, label) { return '<button type="button" class="' + cls + '" data-q="' + g[0] + '"' + (g[2] ? ' data-k="' + g[2] + '"' : "") + ">" + (label || g[1]) + "</button>"; }
-  function renderNight(rows) {
-    var on = rows.filter(function (x) { return x.show; }), cnt = on.filter(function (x) { return x.count; }), left = on.filter(function (x) { return !x.done && x.go; });
-    var next = left.filter(function (x) { return x.count; })[0] || left[0];
-    $("nightSub").textContent = cnt.length ? cnt.length + "개 중 " + cnt.filter(function (x) { return x.done; }).length + "개 끝" : "라이팅 + 복습";
-    // 다음에 할 줄 하나만 빨간 시트로 올린다. 낮에는 새 단어가 먼저라서 새 단어를 끝낸 뒤부터 올린다
-    var day = vd(Math.min(todayDay(), NDAY)), lift = nightFirst() || isRest() || day.learn === today;
-    rows.forEach(function (x) {
+  function goBtn(cls, g, label) { return '<button type="button" class="' + cls + '" data-q="' + g[0] + '"' + (g[2] ? ' data-k="' + g[2] + '"' : "") + (g[3] ? ' data-n="' + g[3] + '"' : "") + ">" + (label || g[1]) + "</button>"; }
+  // 지금 차례: 낮에는 새 단어가 먼저, 저녁 6시부터는 밤 할 일이 먼저. 오늘 몫이 다 끝나면 없다
+  function nextRow(rows, day) {
+    var a = (nightFirst() ? rows.concat(day) : [day].concat(rows)).filter(function (x) { return x.show && !x.done && x.go; });
+    return a.filter(function (x) { return x.count; })[0] || a[0] || null;
+  }
+  function renderNight(rows, day) {
+    var cnt = rows.filter(function (x) { return x.show && x.count; }), next = nextRow(rows, day);
+    $("nightSub").textContent = cnt.length ? cnt.length + "개 중 " + cnt.filter(function (x) { return x.done; }).length + "개 끝" : "";
+    // 다음에 할 줄 하나만 빨간 시트로 올린다
+    [day].concat(rows).forEach(function (x) {
       var li = $(x.id), open = nOpen === x.id && !!x.body, t = "<b>" + x.name + (x.body ? "<i></i>" : "") + "</b><span>" + esc(x.sub) + "</span>";
       li.hidden = !x.show;
-      li.className = "nrow" + (x.done ? " on" : "") + (lift && x === next ? " now" : "");
+      li.className = "nrow" + (x.done ? " on" : "") + (x === next ? " now" : "");
       li.querySelector(".nhead").innerHTML = '<span class="nmark" role="img" aria-label="' + (x.done ? "끝" : "아직") + '">' + (x.done ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>' : "") + "</span>" +
         (x.body ? '<button type="button" class="ntext" data-q="n-open" data-k="' + x.id + '" aria-expanded="' + open + '">' + t + "</button>" : '<div class="ntext">' + t + "</div>") + (x.go ? goBtn("ngo" + (x.done ? " sub" : ""), x.go) : "");
       if (x.body) li.querySelector(".nbody").hidden = !open;
     });
   }
+
+  // ----- 첫 화면 -----
+  function renderHome(day, rows, all) {
+    var on = [day].concat(rows).filter(function (x) { return x.show && x.count; }), left = on.filter(function (x) { return !x.done; }), next = nextRow(rows, day);
+    if (nightFirst()) left = left.filter(function (x) { return x !== day; }).concat(left.indexOf(day) >= 0 ? day : []);
+    $("wayS").textContent = left.length ? left.length + "개 남음 · " + left.map(function (x) { return x === day ? "새 단어" : x.name; }).join(", ") : on.length ? "모두 마쳤습니다. 내일 이어서 하면 됩니다" : "오늘은 쉬는 날입니다";
+    // 큰 단추: 지금 차례를 바로 시작한다. 다 한 날에는 테두리만 남기고, 더 하고 싶을 때만 누르게 한다
+    var b = $("bigBox"), more = !next || all, x = more ? rows.filter(function (r) { return r.show && r.go && r.done; })[0] || next : next, h;
+    if (!x) h = '<button type="button" class="big more" data-go="do"><b>할 일과 진도 보기</b></button>';
+    else h = '<button type="button" class="big' + (more ? " more" : "") + '" data-q="' + x.go[0] + '"' + (x.go[2] ? ' data-k="' + x.go[2] + '"' : "") + (x.go[3] ? ' data-n="' + x.go[3] + '"' : "") + "><b>" + x.name + " " + x.go[1] + "</b><small>" + esc(more ? "오늘 할 일은 끝났습니다. 더 하고 싶을 때만" : x.sub) + "</small></button>";
+    if (b.innerHTML !== h) b.innerHTML = h;
+    if (!$("art").firstChild) $("art").innerHTML = peek(150, "happy");
+  }
+  $("art").addEventListener("click", function () {
+    var a = this; a.innerHTML = peek(150, "wow"); a.classList.remove("hop"); void a.offsetWidth; a.classList.add("hop");
+    clearTimeout(a.t); a.t = setTimeout(function () { a.classList.remove("hop"); a.innerHTML = peek(150, "happy"); }, 1000);
+  });
 
   // ----- 소리 -----
   // 발음은 미리 만들어 둔 파일(audio/DAY번호.json, 단어 순서대로 mp3)을 쓴다.
@@ -1769,7 +1870,7 @@ button.ntext { cursor: pointer; }
     backTo(opener); opener = null;
   }
   function closeQ() { if (history.state && history.state.q) history.back(); else shutQ(); }
-  window.addEventListener("popstate", function () { if (Q) shutQ(); else if (S.sw && S.sw.big) setBig(false); });
+  window.addEventListener("popstate", function () { if (Q) shutQ(); else if (S.sw && S.sw.big) setBig(false); else pageBack(); });
 
   function startStep(n) {
     var st = nextStep(n);
@@ -2979,7 +3080,7 @@ button.ntext { cursor: pointer; }
       };
     } catch (e) { fail(); }
   }
-  // 진도 탭: 그 문제까지 가지 않아도 그림을 미리 넣어 둔다
+  // 라이팅 워크북 화면: 그 문제까지 가지 않아도 그림을 미리 넣어 둔다
   function picMats() { return Object.keys(MATS).filter(function (m) { return !MATS[m].own; }); }
   function renderPics() {
     var ms = picMats();
