@@ -660,13 +660,11 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
 .meter i { display: block; height: 100%; background: var(--accent); transition: width .35s ease-out; }
 .home > .banner { margin-top: 12px; padding: 10px 12px; font-size: 15px; line-height: 1.45; }
 
-/* 그림 자리: 공부한 만큼 자라는 마을 (village.js) */
-.art { position: relative; aspect-ratio: 4 / 3; width: 100%; max-height: max(200px, calc(100svh - 372px - var(--demo, 0px))); margin-top: clamp(16px, calc((100svh - var(--demo, 0px) - 680px) / 4), 32px); border: 2px solid var(--ink); border-radius: 8px; background: linear-gradient(var(--sky), var(--sky2) 12%, var(--hill) 13%, var(--hill) 23%, var(--field) 28%, var(--field2)); overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-/* 그림을 읽는 동안 보이는 하늘과 들판. 색은 그림과 같다 */
-.art { --sky: #8ec8ec; --sky2: #cfeaf3; --hill: #97dcb1; --field: #74b56a; --field2: #a1c87a; }
-.art[data-sky="morning"] { --sky: #a9d5ef; --sky2: #e6e3d6; --hill: #97d09c; --field: #74ab5e; --field2: #a2bb6e; }
-.art[data-sky="dusk"] { --sky: #a68ec6; --sky2: #dcb8a8; --hill: #97b377; --field: #749448; --field2: #a8ae5b; }
-.art[data-sky="night"] { --sky: #25305f; --sky2: #42558f; --hill: #416e88; --field: #325b52; --field2: #6c886a; }
+/* 그림 자리: 공부한 만큼 자라는 마을 (village-pen.js). 테두리 없이 화면 폭 전체에 놓이고, 마을은 앱의 굵은 줄 위에 선다 */
+.art { --sky: #fff; --line: var(--ink); position: relative; aspect-ratio: 390 / 236; width: calc(100% + 32px); max-height: max(200px, calc(100svh - 372px - var(--demo, 0px))); margin: clamp(16px, calc((100svh - var(--demo, 0px) - 680px) / 4), 32px) -16px 0; background: linear-gradient(var(--line), var(--line)) 0 calc(92.65% + 4.3px) / 100% 3px no-repeat var(--sky); overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* 그림을 읽는 동안에도 같은 바탕과 줄이 보인다 */
+.art[data-sky="dusk"] { --sky: #ffe1e3; }
+.art[data-sky="night"] { --sky: #16161a; --line: #f0f0f4; }
 .art canvas { animation: townin .25s ease-out; }
 @keyframes townin { from { opacity: 0; } }
 
@@ -937,7 +935,7 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
 <script src="frames.js"></script>
 <script src="spell.js"></script>
 <script src="listen.js"></script>
-<script src="village.js"></script>
+<script src="village-pen.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1783,10 +1781,11 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
     $("art").setAttribute("data-sky", h >= 6 && h < 10 ? "morning" : h >= 10 && h < 17 ? "day" : h >= 17 && h < 19 ? "dusk" : "night");
     if (scene) scene.update(townNow); else if (first) townLoad();
   }
-  // 그림 세 장을 다 읽으면 마을을 세운다. 못 읽었으면 하늘과 들판만 두고, 다음에 앱을 볼 때 다시 읽는다
+  // 그림(낮과 밤 두 벌)을 다 읽으면 마을을 세운다. 못 읽었으면 빈 줄만 두고, 다음에 앱을 볼 때 다시 읽는다
   function townLoad() {
-    var img = {}, left = 3, bad = false;
-    ["ground", "things", "people"].forEach(function (k) {
+    if (!window.VILLAGE_IMG) { townNow = null; return; }   // 마을 파일을 못 받아도 앱은 그대로 쓴다
+    var img = {}, keys = Object.keys(VILLAGE_IMG), left = keys.length, bad = false;
+    keys.forEach(function (k) {
       var i = new Image();
       i.onload = function () { img[k] = i; if (!--left && !bad && !scene) scene = mountScene($("art"), townNow, { atlas: VILLAGE, img: img, quiet: townQuiet }); };
       i.onerror = function () { if (!bad) { bad = true; townNow = null; } };
