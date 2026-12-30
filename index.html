@@ -83,7 +83,7 @@ button:active:not(:disabled, .hc) { background-color: var(--hit) !important; }
 .sheet .obtn, .sheet .lbtn, .endsheet .lbtn, .tv-p { --hit: var(--accent-press); }
 .unit.sel, .restbtn { --hit: var(--accent-soft); }
 .ngo.sub { --hit: var(--press); }
-.plan, .timer-row, .tabbar button, button.ntext, .main, .wpic button, .art { --hit: transparent; }
+.plan, .timer-row, .tabbar button, button.ntext, .main, .wpic button { --hit: transparent; }
 @media (hover: hover) {
   .plan:hover, button.ntext:hover b, .item:not(.done) .main:hover .name { text-decoration: underline; text-underline-offset: 4px; }
   .tabbar button:hover { color: var(--ink); }
@@ -660,13 +660,15 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
 .meter i { display: block; height: 100%; background: var(--accent); transition: width .35s ease-out; }
 .home > .banner { margin-top: 12px; padding: 10px 12px; font-size: 15px; line-height: 1.45; }
 
-/* 그림 자리: 새 그림이 올 때까지 앱에 있던 빨간 종이가 지킨다 */
-.art { --hit: transparent; position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; max-height: max(200px, calc(100svh - 372px - var(--demo, 0px))); margin-top: clamp(16px, calc((100svh - var(--demo, 0px) - 680px) / 4), 32px); padding: 0; border: 2px solid var(--ink); border-radius: 8px; background: var(--surface); overflow: hidden; cursor: pointer; }
-.art::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 28%; background: var(--accent); }
-.art .peek { position: absolute; left: 50%; bottom: 28%; width: 40%; height: auto; margin: 0 0 -1px -20%; transform-origin: 50% 100%; animation: breathe 3.2s ease-in-out infinite; }
-.art.hop .peek { animation: hop .5s ease-out 2; }
-@keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.02, .955); } }
-@keyframes hop { 0%, 100% { transform: scale(1, 1); } 15% { transform: scale(1.06, .88); } 50% { transform: scale(.98, 1.16); } }
+/* 그림 자리: 공부한 만큼 자라는 마을 (village.js) */
+.art { position: relative; aspect-ratio: 4 / 3; width: 100%; max-height: max(200px, calc(100svh - 372px - var(--demo, 0px))); margin-top: clamp(16px, calc((100svh - var(--demo, 0px) - 680px) / 4), 32px); border: 2px solid var(--ink); border-radius: 8px; background: linear-gradient(var(--sky), var(--sky2) 12%, var(--hill) 13%, var(--hill) 23%, var(--field) 28%, var(--field2)); overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* 그림을 읽는 동안 보이는 하늘과 들판. 색은 그림과 같다 */
+.art { --sky: #8ec8ec; --sky2: #cfeaf3; --hill: #97dcb1; --field: #74b56a; --field2: #a1c87a; }
+.art[data-sky="morning"] { --sky: #a9d5ef; --sky2: #e6e3d6; --hill: #97d09c; --field: #74ab5e; --field2: #a2bb6e; }
+.art[data-sky="dusk"] { --sky: #a68ec6; --sky2: #dcb8a8; --hill: #97b377; --field: #749448; --field2: #a8ae5b; }
+.art[data-sky="night"] { --sky: #25305f; --sky2: #42558f; --hill: #416e88; --field: #325b52; --field2: #6c886a; }
+.art canvas { animation: townin .25s ease-out; }
+@keyframes townin { from { opacity: 0; } }
 
 .way { width: 100%; min-height: 64px; margin-top: clamp(4px, calc((100svh - var(--demo, 0px) - 680px) / 6), 20px); padding: 8px 0; border: 0; background: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; cursor: pointer; --hit: var(--field); }
 .way span { min-width: 0; }
@@ -728,7 +730,7 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
   </div>
   <div class="banner info" id="preBanner" hidden></div>
   <div class="banner info" id="backBanner" hidden></div>
-  <button type="button" class="art" id="art" aria-label="빨간 종이"></button>
+  <div class="art" id="art" role="img" aria-label="공부한 만큼 자라는 작은 마을"></div>
   <button type="button" class="way" data-go="do"><span><b>오늘 할 일과 진도</b><small id="wayS"></small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
   <div id="bigBox" style="display:contents"></div>
 
@@ -934,6 +936,7 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
 <script src="frames.js"></script>
 <script src="spell.js"></script>
 <script src="listen.js"></script>
+<script src="village.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1765,12 +1768,40 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
     if (!x) h = '<button type="button" class="big more" data-go="do"><b>할 일과 진도 보기</b></button>';
     else h = '<button type="button" class="big' + (more ? " more" : "") + '" data-q="' + x.go[0] + '"' + (x.go[2] ? ' data-k="' + x.go[2] + '"' : "") + (x.go[3] ? ' data-n="' + x.go[3] + '"' : "") + "><b>" + x.name + " " + x.go[1] + "</b><small>" + esc(more ? "오늘 할 일은 끝났습니다. 더 하고 싶을 때만" : x.sub) + "</small></button>";
     if (b.innerHTML !== h) b.innerHTML = h;
-    if (!$("art").firstChild) $("art").innerHTML = peek(150, "happy");
+    town(all);
   }
-  $("art").addEventListener("click", function () {
-    var a = this; a.innerHTML = peek(150, "wow"); a.classList.remove("hop"); void a.offsetWidth; a.classList.add("hop");
-    clearTimeout(a.t); a.t = setTimeout(function () { a.classList.remove("hop"); a.innerHTML = peek(150, "happy"); }, 1000);
-  });
+  // ----- 마을: 이미 세는 값만 넘겨준다. 따로 적는 것은 없다 -----
+  var scene = null, townNow = null, townDue = 0, townSeen = null, townFest = null, townH = -1;
+  function townHour() { return new Date().getHours(); }
+  function town(all) {
+    var n = +$("doneN").textContent, h = townHour(), first = !townNow;
+    townNow = { day: finishInfo().learned, units: UNITS.filter(unitFinished).length, studyDays: Object.keys(activity()).length, todayDone: n, todayTotal: +$("totalN").textContent, hour: h };
+    // 반응은 첫 화면으로 돌아왔을 때 한 번: 하나 끝내면 환호, 오늘 몫을 다 하면 하루 한 번 잔치
+    if (townSeen && townSeen.d === today && n > townSeen.n) townDue = all && townFest !== today ? 2 : Math.max(townDue, 1);
+    townSeen = { d: today, n: n }; townH = h;
+    $("art").setAttribute("data-sky", h >= 6 && h < 10 ? "morning" : h >= 10 && h < 17 ? "day" : h >= 17 && h < 19 ? "dusk" : "night");
+    if (scene) scene.update(townNow); else if (first) townLoad();
+  }
+  // 그림 세 장을 다 읽으면 마을을 세운다. 못 읽었으면 하늘과 들판만 두고, 다음에 앱을 볼 때 다시 읽는다
+  function townLoad() {
+    var img = {}, left = 3, bad = false;
+    ["ground", "things", "people"].forEach(function (k) {
+      var i = new Image();
+      i.onload = function () { img[k] = i; if (!--left && !bad && !scene) scene = mountScene($("art"), townNow, { atlas: VILLAGE, img: img, quiet: townQuiet }); };
+      i.onerror = function () { if (!bad) { bad = true; townNow = null; } };
+      i.src = VILLAGE_IMG[k];
+    });
+  }
+  // 마을이 쉬어야 할 때(연습이나 시간 재기가 덮었을 때)를 알려 준다. 보이는 동안에는 시각과 반응을 챙긴다
+  function townQuiet() {
+    if (Q || (S.sw && S.sw.big)) return true;
+    if (townHour() !== townH) town();
+    if (townDue) {
+      if (townDue === 2) townFest = today;
+      setTimeout(function (d) { if (scene) { if (d === 2) scene.celebrate(); else scene.cheer(); } }, 600, townDue); townDue = 0;
+    }
+    return false;
+  }
 
   // ----- 소리 -----
   // 발음은 미리 만들어 둔 파일(audio/DAY번호.json, 단어 순서대로 mp3)을 쓴다.
