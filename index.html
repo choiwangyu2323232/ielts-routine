@@ -631,9 +631,22 @@ button.ntext { cursor: pointer; }
 .lscript mark { background: var(--done); color: var(--on-done); border-radius: 5px; padding: 1px 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .qfb.v { display: flex; align-items: center; gap: 12px; }
 .qfb svg { flex: none; } .qfb span { font-size: 15px; color: var(--muted); }
+.qfb.v b { line-height: 1.4; }
+.qfb.v > div { min-width: 0; }
 .qnote { text-align: left; font-size: 14px; }
+/* 한 판: 결과와 단추는 아래에 붙는다 */
+.foot { margin-top: auto; display: flex; flex-direction: column; gap: 16px; }
+.foot .spk { flex: none; }
+.foot .qfb span + span { margin-top: 4px; }
+.lab { margin: 0 0 4px; font-size: 13px; color: var(--muted); }
+.sample { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.45; word-break: normal; overflow-wrap: break-word; }
+.mine { margin: 0; font-size: 17px; line-height: 1.5; word-break: normal; overflow-wrap: anywhere; }
+.sample mark { background: var(--done); color: var(--on-done); border-radius: 5px; padding: 0 3px; }
+.mine s { color: var(--warn); }
+.why { margin: 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.5; color: var(--muted); }
 .qend { align-items: flex-start; text-align: left; padding: 24px 0 0; }
 .qend h1 { font-size: 46px; font-weight: 900; letter-spacing: -1.5px; line-height: 1.1; }
+.qend.r h1 { font-size: 40px; }
 .qend p { font-size: 16px; }
 .endsheet { margin: 0 -16px; padding: 26px 16px 18px; background: var(--accent); position: relative; display: flex; flex-direction: column; gap: 10px; }
 .endsheet .lbtn { background: none; border: 2px solid var(--ink); font-weight: 800; min-height: 54px; }
@@ -654,27 +667,23 @@ h2 { font-size: 20px; }
 html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom: calc(var(--bar) + 178px); }
 .home { gap: 0; min-height: calc(100vh - 32px - var(--demo, 0px) - env(safe-area-inset-top) - var(--bar)); min-height: calc(100svh - 32px - var(--demo, 0px) - env(safe-area-inset-top) - var(--bar)); }
 #tSay { top: 0; margin: 0; }   /* 읽어 주기용 빈 줄이 첫 화면 아래로 17px 삐져나와 화면이 밀리던 것 */
-.stat { margin-top: 12px; border-top: 3px solid var(--ink); padding-top: 8px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; }
-.stat p { margin: 0; font-size: 15px; color: var(--muted); }
-.stat b { margin-left: 6px; font-size: 28px; font-weight: 800; line-height: 1.3; letter-spacing: -.6px; color: var(--ink); }
-.stat .meter { flex: 0 0 100%; margin-top: 4px; }
+.did { margin-top: 12px; border-top: 3px solid var(--ink); padding-top: 12px; }
+.did p { margin: 0; display: flex; justify-content: space-between; font-size: 15px; color: var(--muted); }
+.did b { display: block; margin-top: 4px; font-size: 20px; font-weight: 800; line-height: 1.4; letter-spacing: -.3px; }
 .meter { display: block; height: 6px; background: var(--hero-track); overflow: hidden; }
 .meter i { display: block; height: 100%; background: var(--accent); transition: width .35s ease-out; }
 .home > .banner { margin-top: 12px; padding: 10px 12px; font-size: 15px; line-height: 1.45; }
 
 /* 그림 자리: 공부한 만큼 자라는 마을 (village-pen3.js). 테두리 없이 화면 폭 전체에 놓이고, 마을은 앱의 굵은 줄 위에 선다 */
-.art { --sky: #fff; --line: var(--ink); position: relative; aspect-ratio: 390 / 236; width: calc(100% + 32px); max-height: max(200px, calc(100svh - 382px - var(--demo, 0px))); margin: clamp(16px, calc((100svh - var(--demo, 0px) - 690px) / 4), 32px) -16px 0; background: linear-gradient(var(--line), var(--line)) 0 calc(92.65% + 4.3px) / 100% 3px no-repeat var(--sky); overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.art { --sky: #fff; --line: var(--ink); position: relative; aspect-ratio: 390 / 236; width: calc(100% + 32px); max-height: max(168px, calc(100svh - 432px - var(--demo, 0px))); margin: auto -16px; background: linear-gradient(var(--line), var(--line)) 0 calc(92.65% + 4.3px) / 100% 3px no-repeat var(--sky); overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* 그림을 읽는 동안에도 같은 바탕과 줄이 보인다 */
 .art[data-sky="dusk"] { --sky: #ffe1e3; }
 .art[data-sky="night"] { --sky: #16161a; --line: #f0f0f4; }
 .art canvas { animation: townin .25s ease-out; }
 @keyframes townin { from { opacity: 0; } }
 
-.way { width: 100%; min-height: 64px; margin-top: clamp(4px, calc((100svh - var(--demo, 0px) - 690px) / 6), 20px); padding: 8px 0; border: 0; background: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; cursor: pointer; --hit: var(--field); }
-.way span { min-width: 0; }
-.way b { display: block; font-size: 17px; font-weight: 700; line-height: 1.4; }
-.way small { display: block; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.big { width: 100%; min-height: 64px; margin-top: auto; padding: 8px 16px; border: 2px solid var(--ink); border-radius: 8px; background: var(--ink); color: #ffffff; --hit: var(--ink-press); cursor: pointer; }
+.duo { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.big { width: 100%; min-height: 64px; padding: 8px 16px; border: 2px solid var(--ink); border-radius: 8px; background: var(--ink); color: #ffffff; --hit: var(--ink-press); cursor: pointer; }
 .big b { display: block; font-size: 20px; font-weight: 800; line-height: 1.35; }
 .big small { display: block; font-size: 13px; font-weight: 500; color: #d3d3da; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .big.more { background: none; color: var(--ink); --hit: var(--field); }
@@ -720,20 +729,14 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
 <section class="tab home" id="tab-today">
   <header class="topline">
     <span id="date"></span>
-    <span>공부한 날 <b id="cumN">0</b> · 이번 주 <b id="weekN">0</b></span>
+    <span>공부한 날 <b id="cumN">0</b></span>
   </header>
 
-  <h1 class="vh" id="heroTitle">오늘 할 일</h1>
-  <div class="stat">
-    <p>오늘<b id="doneN">0</b> / <span id="totalN">0</span></p>
-    <p>DAY<b id="dayN">0</b> / 66</p>
-    <span class="meter" role="img" id="ringSvg" aria-label="오늘 진행"><i id="ringArc"></i></span>
-  </div>
+  <h1 class="vh">오늘</h1>
+  <div class="did"><p>오늘 한 것<span>DAY <span id="dayN">0</span> / 66</span></p><b id="did"></b></div>
   <div class="banner info" id="preBanner" hidden></div>
-  <div class="banner info" id="backBanner" hidden></div>
   <div class="art" id="art" role="img" aria-label="공부한 만큼 자라는 작은 마을"></div>
-  <button type="button" class="way" data-go="do"><span><b>오늘 할 일과 진도</b><small id="wayS"></small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
-  <div id="bigBox" style="display:contents"></div>
+  <div class="duo" id="bigBox"></div>
 
 </section>
 
@@ -741,36 +744,25 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
 <section class="tab sheetpage" id="tab-do" hidden>
   <header><h1>할 일과 진도</h1></header>
   <div class="blocks">
-    <div class="block" id="dayBlock">
+    <div class="block">
       <div class="bhead">
-        <h2>낮</h2>
+        <h2>날마다 한 판씩</h2>
+        <button type="button" class="plan" data-plan="night" id="planNight"></button>
+      </div>
+      <ul class="nlist">
+        <li class="nrow" id="n-li"><div class="nhead"></div></li>
+        <li class="nrow" id="n-wr"><div class="nhead"></div><div id="g-claims"></div></li>
+      </ul>
+      <p class="note">며칠을 쉬어도 쌓이지 않습니다. 다시 온 날에도 한 판씩이면 됩니다.</p>
+    </div>
+
+    <div class="block">
+      <div class="bhead">
+        <h2>단어</h2>
         <button type="button" class="plan" data-plan="day" id="planDay"></button>
       </div>
       <ul class="nlist">
         <li class="nrow" id="n-day"><div class="nhead"></div><div class="nbody" id="g-new" hidden></div></li>
-      </ul>
-      <div id="restOffer"></div>
-    </div>
-
-    <div class="block" id="nightBlock">
-      <div class="bhead">
-        <h2>밤 <small id="nightSub"></small></h2>
-        <button type="button" class="plan" data-plan="night" id="planNight"></button>
-      </div>
-      <ul class="nlist">
-        <li class="nrow" id="n-w">
-          <div class="nhead"></div>
-          <div class="nbody" hidden>
-            <h3 id="wHead"></h3>
-            <div id="g-next"></div>
-            <ul class="group" id="g-write"></ul>
-            <p class="note" id="wNote"></p>
-          </div>
-        </li>
-        <li class="nrow" id="n-f"><div class="nhead"></div><div id="g-claims"></div></li>
-        <li class="nrow" id="n-sp"><div class="nhead"></div></li>
-        <li class="nrow" id="n-di"><div class="nhead"></div></li>
-        <li class="nrow" id="n-li"><div class="nhead"></div></li>
         <li class="nrow" id="n-rev">
           <div class="nhead"></div>
           <div class="nbody" hidden>
@@ -784,6 +776,23 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
           </div>
         </li>
       </ul>
+      <div id="restOffer"></div>
+    </div>
+
+    <div class="block" id="workBlock">
+      <div class="bhead"><h2>글 한 편 쓰기</h2></div>
+      <ul class="nlist">
+        <li class="nrow" id="n-w">
+          <div class="nhead"></div>
+          <div class="nbody" hidden>
+            <h3 id="wHead"></h3>
+            <div id="g-next"></div>
+            <ul class="group" id="g-write"></ul>
+            <p class="note" id="wNote"></p>
+          </div>
+        </li>
+      </ul>
+      <p class="note">시간이 날 때만 하면 됩니다. 하나라도 끝내면 오늘 라이팅은 한 것으로 칩니다.</p>
     </div>
   </div>
 
@@ -852,14 +861,14 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
   <div class="tiles">
     <div class="tile"><b id="tCum">0</b><span>공부한 날 (누적)</span></div>
     <div class="tile"><b id="tWeek">0</b><span>이번 주 공부한 날</span></div>
-    <div class="tile"><b id="tFull">0</b><span>낮·밤 다 한 날</span></div>
+    <div class="tile"><b id="tFull">0</b><span>다 한 날</span></div>
   </div>
-  <p class="note">이어서 한 날은 단어 연습이 끝날 때만 참고로 보여 줍니다. 하루 쉬어도 누적은 줄지 않고, DAY 번호로 이어서 합니다.</p>
+  <p class="note">이어서 한 날은 단어 연습이 끝날 때만 참고로 보여 줍니다. 하루 쉬어도 누적은 줄지 않고, DAY 번호로 이어서 합니다. 다 한 날은 단어, 듣기, 라이팅을 한 판씩 한 날입니다.</p>
 
   <h2>공부 달력</h2>
   <div class="card">
     <div class="heat" id="heat"></div>
-    <div class="heat-legend" aria-hidden="true">적음 <i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> 많음 · <i class="full"></i> 낮·밤 다 함</div>
+    <div class="heat-legend" aria-hidden="true">적음 <i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> 많음 · <i class="full"></i> 다 함</div>
     <p class="note" id="heatCap">칸을 누르면 그날 한 일 개수가 나옵니다.</p>
   </div>
 
@@ -1012,6 +1021,9 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
     x.li = x.li && typeof x.li === "object" ? x.li : {};     // 요지 듣기 (아래 "요지 듣기" 참고)
     ["h", "w", "log"].forEach(function (k) { if (!x.li[k] || typeof x.li[k] !== "object") x.li[k] = {}; });
     if (!x.li.from) x.li.from = dayKey(new Date());
+    x.r = x.r && typeof x.r === "object" ? x.r : {};         // 날마다 한 판씩 (아래 "한 판" 참고)
+    ["log", "t", "p", "w"].forEach(function (k) { if (!x.r[k] || typeof x.r[k] !== "object") x.r[k] = {}; });
+    if (!x.r.from) x.r.from = dayKey(new Date());
     if (!x.seeded) {
       // 시작 상태: 워크북 Unit 1은 C1~C4를 이미 풂 (C5·D 남음)
       ["u1C1", "u1C2", "u1C3", "u1C4"].forEach(function (k) { if (!x.w[k]) x.w[k] = { done: "pre", min: null }; });
@@ -1283,15 +1295,6 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
       pb.hidden = false;
     } else pb.hidden = true;
 
-    // 쉬었다 돌아온 날: 탓하지 않고 이어서 할 곳만 알려 준다
-    var bb = $("backBanner"), last = null;
-    Object.keys(act).forEach(function (k) { if (k < today && (!last || k > last)) last = k; });
-    var gap = last ? diffDays(last, today) - 1 : 0;
-    if (!pre && last && gap >= 1 && !act[today]) {
-      bb.textContent = (gap === 1 ? "어제는 쉬었습니다." : gap + "일 쉬었습니다.") + " DAY 번호로 이어서 하니 빠진 DAY는 없습니다. 오늘 DAY " + dd(Math.min(n, NDAY)) + "부터 하면 됩니다.";
-      bb.hidden = false;
-    } else bb.hidden = true;
-
     // 진도 세 줄과 예상 끝나는 날
     var fi = finishInfo(), allIt = allItems(), wDone = allIt.filter(isDoneW).length;
     $("dayN").textContent = fi.learned;
@@ -1303,16 +1306,13 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
       ["하루 1 DAY면 <b>" + mdw(fi.plan) + "</b>에 66 DAY 끝"].concat(fi.pace ? "지금 속도면 " + mdw(fi.pace.date) : []))
       .map(function (t) { return '<span class="nb">' + t + "</span>"; }).join(" · ");
 
-    // 낮/밤 순서: 저녁 6시부터는 밤이 위로
-    $("dayBlock").style.order = nightFirst() ? 2 : 1;
-    $("nightBlock").style.order = nightFirst() ? 1 : 2;
     planBtn("day"); planBtn("night");
 
-    // 낮: 새 DAY
+    // 단어: 새 DAY
     var late = lateSorted(nn), ldt = lateDoneToday(nn), dayR = dayRow(n, late);
-    // 밤: 라이팅 — 지금 Unit의 남은 항목 앞 3개. 오늘 하나라도 끝냈으면 한 줄로 접고, 더 하겠다고 할 때만 다음 것을 꺼낸다
-    var rest = cu ? itemsOf(cu).filter(function (it) { return !isDoneW(it); }) : [];
-    var shown = rest.slice(0, 3).map(function (it) { return it.key; });
+    // 라이팅 워크북: 지금 Unit의 남은 항목 앞 2개와 그 Unit의 글 한 편(D). 오늘 하나라도 끝냈으면 한 줄로 접고, 더 하겠다고 할 때만 다음 것을 꺼낸다
+    var rest = cu ? itemsOf(cu).filter(function (it) { return !isDoneW(it); }) : [], essay = rest.filter(function (it, i) { return i > 1 && it.isD; })[0] || rest[2];
+    var shown = rest.slice(0, 2).concat(essay || []).map(function (it) { return it.key; });
     var fin = allIt.filter(function (it) { return wd(it.key).done === today; });
     var list = allIt.filter(function (it) { return shown.indexOf(it.key) >= 0; });
     $("wHead").innerHTML = cu ? "라이팅 <b>Unit " + cu.n + "</b> " + cu.t : "라이팅 · <b>워크북 16 Unit을 모두 마쳤습니다</b>";
@@ -1325,14 +1325,13 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
       (nextIt && !more ? '<button type="button" class="lbtn" data-wmore="' + fin.length + '" style="width:100%;margin-top:8px">하나 더 하기 · ' + nextIt.tag + " " + nextIt.label + "</button>" : "") +
       (more ? '<div style="margin-top:12px">' + wNext(nextIt) + "</div>" : "");
     $("g-write").innerHTML = folded ? "" : list.filter(function (it) { return it !== nextIt; }).map(wLine).join("");
-    $("wNote").textContent = folded ? "" : (rest.length > shown.length ? "이 Unit에 " + (rest.length - shown.length) + "개가 더 남았습니다 (할 일과 진도 → 라이팅 워크북). " : "") +
-      "C·D 중 하나라도 끝내면 오늘 라이팅은 한 것으로 칩니다.";
+    $("wNote").textContent = folded ? "" : (rest.length > shown.length ? "이 Unit에 " + (rest.length - shown.length) + "개가 더 남았습니다 (진도 → 라이팅 워크북)." : "");
 
-    // 밤: 오늘 복습
+    // 단어: 오늘 복습
     var revs = todayReviews(nn);
     $("g-rev").innerHTML = revs.map(function (r) { return revChip(r, false); }).join("");
 
-    // 밤: 밀린 복습 — 하루 몫만
+    // 단어: 밀린 복습 — 하루 몫만
     var quota = isRest() ? LATE_QUOTA_REST : LATE_QUOTA;
     var left = Math.max(0, quota - ldt), lateShow = late.slice(0, left);
     $("lateWrap").hidden = late.length === 0 && ldt === 0;
@@ -1342,38 +1341,27 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
     $("revNote").textContent = dueReviews().some(function (r) { return !qd(r.m).tested; }) ? "앱에서 테스트를 안 본 DAY는 15개만 뽑아 확인합니다." : "";
     $("lateNote").textContent = (left === 0 ? "오늘 몫을 다 했습니다. " : "") + (after > 0 ? "나머지 " + after + "개는 내일 이후에 나옵니다. " : "") + "가장 최근에 밀린 것부터 나옵니다.";
 
-    // 밤에 할 일을 한 줄씩 보여 준다. 연습은 넣은 다음 날부터 오늘 할 일로 센다 (이미 다 마친 날의 기록이 바뀌지 않게)
-    var restQ = isRest() ? Math.min(quota, late.length + ldt) : 0;
-    var rows = [
-      { id: "n-w", name: "라이팅", show: !!cu || folded, count: !!cu || writingToday(), done: writingToday(), body: 1,
+    // 할 일 목록: 듣기와 라이팅 한 판, 단어, 워크북
+    $("workBlock").hidden = !cu && !folded;
+    renderRows([
+      areaRow("li"), areaRow("wr"), dayR, revRow(revs),
+      { id: "n-w", name: "라이팅 워크북", show: true, done: folded, body: 1,
         sub: folded ? (fin.length <= 3 ? fin.map(function (it) { return "Unit " + it.u.n + " " + it.tag; }).join(", ") : fin.length + "개") + " 끝냄" : nextIt ? "Unit " + nextIt.u.n + " " + nextIt.tag + " · " + nextIt.label : "",
-        go: !folded && nextIt ? ["w-open", sheetText(nextIt.key) ? "이어서" : "시작", nextIt.key] : null },
-      frameRow(), spellRow(), dictRow(), listenRow(),
-      revRow(revs, restQ, ldt)
-    ];
-    renderNight(rows, dayR);
+        go: !folded && nextIt ? ["w-open", sheetText(nextIt.key) ? "이어서" : "시작", nextIt.key] : null }
+    ]);
+    renderFrames();
+    renderHome();
 
-    // 진행 수: 새 DAY 하나와 밤의 줄마다 하나
-    var total = 0, done = 0;
-    if (n <= NDAY && !(isRest() && vd(n).learn !== today)) { total++; if (vd(n).learn) done++; }
-    rows.forEach(function (x) { if (x.show && x.count) { total++; if (x.done) done++; } });
-    $("doneN").textContent = done;
-    $("totalN").textContent = total;
-    $("ringArc").style.width = (total ? done / total * 100 : 0) + "%";
-    $("ringSvg").setAttribute("aria-label", "오늘 " + total + "개 중 " + done + "개 완료");
-    var all = total > 0 && done === total, leftN = total - done;
-    $("heroTitle").textContent = total === 0 ? "오늘은 쉬는 날" : all ? "오늘 할 일 끝!" : leftN + "개만 더 하면 오늘 끝";
-    renderHome(dayR, rows, all);
-
-    var mark = all ? 2 : done > 0 || act[today] ? 1 : 0, prev = S.hist[today] || 0;
+    // 다 한 날: 단어, 듣기, 라이팅을 한 판씩 한 날
+    var full = partsDone() === 3, mark = full ? 2 : act[today] ? 1 : 0, prev = S.hist[today] || 0;
     if (mark !== prev) { if (mark) S.hist[today] = mark; else delete S.hist[today]; saveState(); }
 
     // 누적·이번 주 (연속 기록은 세지 않는다)
-    var cum = Object.keys(act).length, ws = weekStart(today), wk = 0, full = 0;
+    var cum = Object.keys(act).length, ws = weekStart(today), wk = 0, fulls = 0;
     Object.keys(act).forEach(function (k) { if (k >= ws && k <= today) wk++; });
-    Object.keys(S.hist).forEach(function (k) { if (S.hist[k] === 2) full++; });
-    $("cumN").textContent = cum; $("weekN").textContent = wk;
-    $("tCum").textContent = cum; $("tWeek").textContent = wk; $("tFull").textContent = full;
+    Object.keys(S.hist).forEach(function (k) { if (S.hist[k] === 2) fulls++; });
+    $("cumN").textContent = cum;
+    $("tCum").textContent = cum; $("tWeek").textContent = wk; $("tFull").textContent = fulls;
 
     renderVocab(n);
     renderWrongChart();
@@ -1505,7 +1493,7 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
         var k = addDays(wk, d), c = act[k] || 0;
         var lv = c === 0 ? "" : c === 1 ? " l1" : c <= 3 ? " l2" : c <= 5 ? " l3" : " l4";
         var cls = "hc" + (k > today ? " future" : lv) + (S.hist[k] === 2 ? " full" : "") + (k === today ? " today" : "") + (k === selHeat ? " sel" : "");
-        cells += '<button type="button" class="' + cls + '" data-heat="' + k + '" aria-label="' + mdw(k) + (k > today ? " 아직" : c ? " 한 일 " + c + "개" + (S.hist[k] === 2 ? ", 낮·밤 다 함" : "") : " 쉰 날") + '" aria-pressed="' + (k === selHeat) + '"></button>';
+        cells += '<button type="button" class="' + cls + '" data-heat="' + k + '" aria-label="' + mdw(k) + (k > today ? " 아직" : c ? " 한 일 " + c + "개" + (S.hist[k] === 2 ? ", 다 함" : "") : " 쉰 날") + '" aria-pressed="' + (k === selHeat) + '"></button>';
       }
     }
     $("heat").innerHTML = '<div class="months" style="grid-template-columns:repeat(' + weeks + ',1fr)">' + months + "</div>" +
@@ -1513,7 +1501,7 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
       '<div class="cells" style="grid-template-columns:repeat(' + weeks + ',1fr)">' + cells + "</div>";
     if (selHeat) {
       var c2 = act[selHeat] || 0;
-      $("heatCap").textContent = mdw(selHeat) + " · " + (selHeat > today ? "아직 오지 않은 날" : c2 ? "한 일 " + c2 + "개" + (S.hist[selHeat] === 2 ? " · 낮·밤 다 함" : "") : "쉰 날");
+      $("heatCap").textContent = mdw(selHeat) + " · " + (selHeat > today ? "아직 오지 않은 날" : c2 ? "한 일 " + c2 + "개" + (S.hist[selHeat] === 2 ? " · 다 함" : "") : "쉰 날");
     } else $("heatCap").textContent = "칸을 누르면 그날 한 일 개수가 나옵니다. 진할수록 많이 한 날입니다.";
   }
 
@@ -1727,56 +1715,76 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
     var left = Math.max(0, (isRest() ? LATE_QUOTA_REST : LATE_QUOTA) - lateDoneToday(nn));
     return a.concat(lateSorted(nn).slice(0, left));
   }
-  function revRow(revs, restQ, ldt) {
-    var due = WORDS.length ? dueReviews() : [], c = 0, seen = {}, left = revs.filter(function (r) { return !revDone(r.m, r.k); }).length;
-    due.forEach(function (r) { if (!seen[r.m]) { seen[r.m] = 1; c += revPool(r.m).length; } });
-    var must = revs.length > 0 || restQ > 0, done = must && !left && ldt >= restQ;
-    return { id: "n-rev", name: "단어 복습", show: must || due.length > 0 || !$("lateWrap").hidden, count: must, done: done, body: 1,
-      sub: done ? (due.length ? "오늘 것 끝 · 밀린 단어 " + c + "개 남음" : "오늘 것 끝") : due.length ? (c ? "단어 " + c + "개" : "틀린 단어 없음") + " · DAY " + due.map(function (r) { return dd(r.m); }).filter(function (d, i, a) { return a.indexOf(d) === i; }).join(", ") : "학습 표시가 없는 DAY가 있습니다",
-      go: due.length ? ["rev", c ? "시작" : "완료"] : null };
+  function revRow(revs) {
+    var due = WORDS.length ? dueReviews() : [], c = WORDS.length ? revLeft() : 0, held = rHeld("rev"), did = revDid(), done = !!did && !held, days = due.map(function (r) { return dd(r.m); }).filter(function (d, i, a) { return a.indexOf(d) === i; }).join(", ");
+    return { id: "n-rev", name: "단어 복습", show: revs.length > 0 || due.length > 0 || c > 0 || !$("lateWrap").hidden, done: done, body: 1,
+      sub: held ? held.queue.length + "문제 남음" : (done ? (c ? "한 판 끝 · 단어 " + c + "개 더 있음" : "오늘 것 끝") : c ? "단어 " + c + "개" : due.length ? "틀린 단어 없음" : "복습할 단어가 없습니다") + (c && days && !done ? " · DAY " + days : ""),
+      go: held ? ["r-go", "이어서", "rev"] : c ? ["r-go", done ? "한 판 더" : "시작", "rev"] : due.length ? ["r-go", "완료", "rev"] : null };
   }
+  function areaRow(k) {
+    var h = rHeld(k), n = rlog()[k] || 0, done = areaDone(k) && !h;
+    return { id: "n-" + k, name: R_NAME[k], show: true, done: done,
+      sub: h ? asked(h.queue) + "문제 남음" : !done ? ROUND + "문제 · 약 " + R_MIN[k] + "분" : n ? times(n) + " 끝" : k === "wr" && writingToday() ? "오늘은 워크북으로 했습니다" : "오늘 것 끝",
+      go: ["r-go", h ? "이어서" : done ? "한 판 더" : "시작", k] };
+  }
+  function times(n) { return (["", "한", "두", "세", "네"][n] || n) + " 판"; }
 
-  // ----- 밤 할 일 목록 -----
-  // 한 줄 = { id, name, sub, show, count: 오늘 할 일로 세는가, done, go: [동작, 말, 항목], body: 눌러서 펼치는 내용이 있는가 }
+  // ----- 할 일 목록 -----
+  // 한 줄 = { id, name, sub, show, done, go: [동작, 말, 항목], body: 눌러서 펼치는 내용이 있는가 }
   var nOpen = "";
   function goBtn(cls, g, label) { return '<button type="button" class="' + cls + '" data-q="' + g[0] + '"' + (g[2] ? ' data-k="' + g[2] + '"' : "") + (g[3] ? ' data-n="' + g[3] + '"' : "") + ">" + (label || g[1]) + "</button>"; }
-  // 지금 차례: 낮에는 새 단어가 먼저, 저녁 6시부터는 밤 할 일이 먼저. 오늘 몫이 다 끝나면 없다
-  function nextRow(rows, day) {
-    var a = (nightFirst() ? rows.concat(day) : [day].concat(rows)).filter(function (x) { return x.show && !x.done && x.go; });
-    return a.filter(function (x) { return x.count; })[0] || a[0] || null;
-  }
-  function renderNight(rows, day) {
-    var cnt = rows.filter(function (x) { return x.show && x.count; }), next = nextRow(rows, day);
-    $("nightSub").textContent = cnt.length ? cnt.length + "개 중 " + cnt.filter(function (x) { return x.done; }).length + "개 끝" : "";
-    // 다음에 할 줄 하나만 빨간 시트로 올린다
-    [day].concat(rows).forEach(function (x) {
+  function renderRows(rows) {
+    var p = nowPlace(), now = p === "area" ? "n-" + areaStep() : p ? (wordStep() === "rev" ? "n-rev" : "n-day") : "";
+    // 지금 차례인 줄 하나만 빨간 시트로 올린다
+    rows.forEach(function (x) {
       var li = $(x.id), open = nOpen === x.id && !!x.body, t = "<b>" + x.name + (x.body ? "<i></i>" : "") + "</b><span>" + esc(x.sub) + "</span>";
       li.hidden = !x.show;
-      li.className = "nrow" + (x.done ? " on" : "") + (x === next ? " now" : "");
+      li.className = "nrow" + (x.done ? " on" : "") + (x.id === now ? " now" : "");
       li.querySelector(".nhead").innerHTML = '<span class="nmark" role="img" aria-label="' + (x.done ? "끝" : "아직") + '">' + (x.done ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>' : "") + "</span>" +
         (x.body ? '<button type="button" class="ntext" data-q="n-open" data-k="' + x.id + '" aria-expanded="' + open + '">' + t + "</button>" : '<div class="ntext">' + t + "</div>") + (x.go ? goBtn("ngo" + (x.done ? " sub" : ""), x.go) : "");
       if (x.body) li.querySelector(".nbody").hidden = !open;
     });
   }
 
-  // ----- 첫 화면 -----
-  function renderHome(day, rows, all) {
-    var on = [day].concat(rows).filter(function (x) { return x.show && x.count; }), left = on.filter(function (x) { return !x.done; }), next = nextRow(rows, day);
-    if (nightFirst()) left = left.filter(function (x) { return x !== day; }).concat(left.indexOf(day) >= 0 ? day : []);
-    $("wayS").textContent = left.length ? left.length + "개 남음 · " + left.map(function (x) { return x === day ? "새 단어" : x.name; }).join(", ") : on.length ? "모두 마쳤습니다. 내일 이어서 하면 됩니다" : "오늘은 쉬는 날입니다";
-    // 큰 단추: 지금 차례를 바로 시작한다. 다 한 날에는 테두리만 남기고, 더 하고 싶을 때만 누르게 한다
-    var b = $("bigBox"), more = !next || all, x = more ? rows.filter(function (r) { return r.show && r.go && r.done; })[0] || next : next, h;
-    if (!x) h = '<button type="button" class="big more" data-go="do"><b>할 일과 진도 보기</b></button>';
-    else h = '<button type="button" class="big' + (more ? " more" : "") + '" data-q="' + x.go[0] + '"' + (x.go[2] ? ' data-k="' + x.go[2] + '"' : "") + (x.go[3] ? ' data-n="' + x.go[3] + '"' : "") + "><b>" + x.name + " " + x.go[1] + "</b><small>" + esc(more ? "오늘 할 일은 끝났습니다. 더 하고 싶을 때만" : x.sub) + "</small></button>";
-    if (b.innerHTML !== h) b.innerHTML = h;
-    town(all);
+  // ----- 첫 화면: 오늘 한 것 한 줄, 마을, 단어 단추와 영역 단추. 지금 차례인 단추만 검게 채운다 -----
+  function partsDone() { return (wordDone() || !wordStep() ? 1 : 0) + AREAS.filter(areaDone).length; }
+  function didText() {
+    var a = [], l = rlog(), held = AREAS.concat("rev").some(rHeld);
+    if (learnedToday()) a.push("새 단어 " + words(todayDay()) + "개"); else if (l.nw) a.push("새 단어 " + times(l.nw)); else if (S.q.log[today] && !revDid()) a.push("새 단어");
+    if (revDid()) a.push("단어 복습" + (l.rev > 1 ? " " + times(l.rev) : ""));
+    AREAS.forEach(function (k) { if (areaDone(k)) a.push(l[k] ? R_NAME[k] + " " + times(l[k]) : k === "wr" && writingToday() ? "라이팅 워크북" : R_NAME[k]); });
+    return a.join(", ") || (held ? "하던 판을 이어서 하면 됩니다" : activity()[today] ? "오늘은 공부한 날로 적혔습니다" : "한 판이면 오늘도 공부한 날입니다");
+  }
+  function wordText() {
+    var k = wordStep(), n = todayDay(), h, st, day = "DAY " + dd(n) + " · ";
+    if (!k) return ["단어", n > NDAY ? "66 DAY를 모두 마쳤습니다" : wordDone() ? "오늘 것은 끝났습니다" : "오늘은 쉬는 날입니다"];
+    if (k === "rev") { h = rHeld("rev"); return ["단어 복습" + (h ? " 이어서" : rlog().rev ? " 한 판 더" : ""), h ? h.queue.length + "문제 남음" : Math.min(ROUND, revLeft()) + "문제 · 약 1분"]; }
+    st = nextStep(n);
+    if (st.kind === "sort") return st.left === WORDS[n - 1].length ? ["새 단어 첫 판", day + "아는 단어 먼저 빼기 · 약 3분"] : ["새 단어 이어서", day + "아는 단어 빼기 · " + st.left + "개 남음"];
+    if (st.kind === "lesson") return ["새 단어 외우기", day + (st.i + 1) + " / " + lessons(n).length + "판 · 단어 " + st.list.length + "개"];
+    h = qd(n).t;
+    return h ? ["새 단어 이어서", day + "마무리 " + (h.o.length - h.i) + "문제 남음"] : ["새 단어 마무리", day + WORDS[n - 1].length + "문제 · 약 5분"];
+  }
+  function moreArea() { return (rlog().li || 0) <= (rlog().wr || 0) ? "li" : "wr"; }
+  function areaText(k) {
+    if (!areaStep()) return [R_NAME[k] + (rHeld(k) ? " 이어서" : " 한 판 더"), "듣기와 라이팅은 끝났습니다. 더 하고 싶을 때만"];
+    var h = rHeld(k), rest = AREAS.filter(function (x) { return x !== k && !areaDone(x); })[0];
+    return [R_NAME[k] + (h ? " 이어서" : " 한 판"), (h ? asked(h.queue) + "문제 남음" : ROUND + "문제 · 약 " + R_MIN[k] + "분") + (rest ? " · 다음은 " + R_NAME[rest] : "")];
+  }
+  function bigBtn(place, t, go) { return '<button type="button" class="big' + (nowPlace() === place ? "" : " more") + '" ' + go + "><b>" + t[0] + "</b><small>" + t[1] + "</small></button>"; }
+  function renderHome() {
+    var w = wordStep(), k = areaStep() || AREAS.filter(rHeld)[0] || moreArea();
+    $("did").textContent = didText();
+    var h = bigBtn("word", wordText(), w === "rev" ? 'data-q="r-go" data-k="rev"' : w ? 'data-q="go" data-n="' + todayDay() + '"' : 'data-go="do"') + bigBtn("area", areaText(k), 'data-q="r-go" data-k="' + k + '"');
+    if ($("bigBox").innerHTML !== h) $("bigBox").innerHTML = h;
+    town(!nowPlace());
   }
   // ----- 마을: 이미 세는 값만 넘겨준다. 따로 적는 것은 없다 -----
   var scene = null, townNow = null, townDue = 0, townSeen = null, townFest = null, townH = -1;
   function townHour() { return new Date().getHours(); }
   function town(all) {
-    var n = +$("doneN").textContent, h = townHour(), first = !townNow;
-    townNow = { day: finishInfo().learned, units: UNITS.filter(unitFinished).length, studyDays: Object.keys(activity()).length, todayDone: n, todayTotal: +$("totalN").textContent, hour: h };
+    var l = rlog(), n = (l.li || 0) + (l.wr || 0) + (S.q.log[today] || 0) + (learnedToday() ? 1 : 0) + (writingToday() ? 1 : 0), h = townHour(), first = !townNow;
+    townNow = { day: finishInfo().learned, units: UNITS.filter(unitFinished).length, studyDays: Object.keys(activity()).length, todayDone: partsDone(), todayTotal: 3, hour: h };
     // 반응은 첫 화면으로 돌아왔을 때 한 번: 하나 끝내면 환호, 오늘 몫을 다 하면 하루 한 번 잔치
     if (townSeen && townSeen.d === today && n > townSeen.n) townDue = all && townFest !== today ? 2 : Math.max(townDue, 1);
     townSeen = { d: today, n: n }; townH = h;
@@ -1897,6 +1905,7 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
   }
   function shutQ() {
     if (!Q) return;
+    if (Q.area && !Q.end && Q.queue[0].res) passR(true);   // 답한 것은 적고 닫는다
     Q = null; $("qview").hidden = true; cover();
     if (picSure) { picSure = null; renderPics(); }
     hush();
@@ -1923,20 +1932,9 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
     var t = qd(n).t;
     openQ({ mode: "test", n: n, queue: t.o.slice(t.i).map(function (i) { return { n: n, i: i, k: typed(n, i) ? "type" : "recall" }; }), total: t.o.length, ok: t.i, miss: t.w.length });
   }
-  function startRev() {
-    var by = {}, qs = [], order = [];
-    dueReviews().forEach(function (r) { if (!by[r.m]) { by[r.m] = []; order.push(r.m); } by[r.m].push(r.k); });
-    order.slice().forEach(function (m) {
-      var p = shuffle(revPool(m));
-      if (!p.length) markRev(m, by[m]);
-      p.forEach(function (i) { qs.push({ n: m, i: i, k: typed(m, i) ? "type" : "recall" }); });
-    });
-    saveState();
-    if (!qs.length) { logDay(); render(); return; }
-    openQ({ mode: "rev", by: by, queue: qs, total: qs.length, ok: 0, miss: 0, wrong: [] });
-  }
   function markRev(m, ks) { ks.forEach(function (k) { setV(m, "r" + k, today); }); }
   function logDay() { S.q.log[today] = (S.q.log[today] || 0) + 1; saveState(); }
+  function logNew() { bump("nw"); logDay(); }   // 새 단어 한 판
   function streak() { var a = activity(), c = 0, k = a[today] ? today : addDays(today, -1); while (a[k]) { c++; k = addDays(k, -1); } return c; }
 
   // ----- 그리기 -----
@@ -1964,11 +1962,13 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
   }
   function drawQ() {
     var w, h;
+    if (Q.area && Q.end) return drawEndR();
     if (Q.mode === "wsheet") return drawSheet();
     if (Q.mode[0] === "f") return drawF();
     if (Q.mode === "spell") return drawS();
     if (Q.mode === "dict") return drawD();
     if (Q.mode === "listen") return drawL();
+    if (Q.mode === "rev") return drawV();
     if (Q.end) return drawEnd();
     if (Q.mode === "list") return drawList();
     if (Q.mode === "sort") {
@@ -1981,7 +1981,7 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
       return;
     }
     var x = Q.queue[0]; w = word(x);
-    var left = Q.mode === "lesson" ? "DAY " + dd(Q.n) + " · " + Q.no + "판 · " + { pick: "뜻 고르기", recall: "떠올리기", type: "타이핑" }[x.k] : Q.mode === "test" ? "DAY " + dd(Q.n) + " 테스트 · " + (Q.ok + 1) + " / " + Q.total : "DAY " + dd(x.n) + " 복습";
+    var left = Q.mode === "lesson" ? "DAY " + dd(Q.n) + " · " + Q.no + "판 · " + { pick: "뜻 고르기", recall: "떠올리기", type: "타이핑" }[x.k] : "DAY " + dd(Q.n) + " 테스트 · " + (Q.ok + 1) + " / " + Q.total;
     if (x.k === "type") {
       h = '<div class="qcard"><span class="qw ko">' + esc(w[2]) + "</span>" + pos(w) + (x.res ? "" : '<span class="qh" lang="en">' + esc(hintOf(w[0])) + "</span>") + "</div>";
       if (!x.res) h += '<input class="qtype" id="qtype" type="text" lang="en" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="영어로 쓰기" placeholder="영어로 쓰기"><div class="qbtns">' + btn("obtn", "idk", "모르겠어") + btn("pbtn", "check", "확인") + "</div>";
@@ -2042,7 +2042,7 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
     buzz(ok ? 15 : [40, 50, 40]);
     if (!S.q.mute) tone(ok ? 740 : 220, ok ? 0.09 : 0.16);
   }
-  // 한 문제를 끝내고 다음으로. 틀리면 판·복습에서는 맨 뒤에 다시 나온다.
+  // 한 문제를 끝내고 다음으로. 외우는 판에서 틀리면 맨 뒤에 다시 나온다.
   function advance(ok) {
     var x = Q.queue.shift();
     if (Q.mode === "test") {
@@ -2055,17 +2055,14 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
         Q.miss++;
         if (Q.wrong && !Q.wrong.some(function (y) { return y.n === x.n && y.i === x.i; })) Q.wrong.push({ n: x.n, i: x.i });
         var again = { n: x.n, i: x.i, k: x.k }, at = Q.queue.length;
-        // 판에서는 같은 단계 끝, 복습에서는 같은 DAY 끝에 다시 넣는다
-        for (var j = 0; j < Q.queue.length; j++) if (Q.mode === "lesson" ? Q.queue[j].k !== x.k : Q.queue[j].n !== x.n) { at = j; break; }
+        // 같은 단계 끝에 다시 넣는다
+        for (var j = 0; j < Q.queue.length; j++) if (Q.queue[j].k !== x.k) { at = j; break; }
         Q.queue.splice(at, 0, again);
       }
-      if (Q.mode === "rev" && !Q.queue.some(function (y) { return y.n === x.n; })) { markRev(x.n, Q.by[x.n]); logDay(); }
       if (!Q.queue.length) {
-        if (Q.mode === "lesson") {
-          Q.list.forEach(function (i) { put(qd(Q.n), "p", i, "1"); });
-          logDay();
-          Q.end = { title: Q.no + "판 끝", sub: "단어 " + Q.list.length + "개 · 다시 푼 문제 " + Q.miss + "개", next: Q.n, wrong: Q.wrong };
-        } else Q.end = { title: "복습 끝", sub: "단어 " + Q.total + "개 · 틀린 단어 " + Q.wrong.length + "개", wrong: Q.wrong };
+        Q.list.forEach(function (i) { put(qd(Q.n), "p", i, "1"); });
+        logNew();
+        Q.end = { title: Q.no + "판 끝", sub: "단어 " + Q.list.length + "개 · 다시 푼 문제 " + Q.miss + "개", next: Q.n, wrong: Q.wrong };
         buzz(120);
       }
     }
@@ -2078,7 +2075,7 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
     o.tested = today; o.t = null; delete o.t;
     if (first) setV(n, "wrong", wr.length);
     if (!vd(n).learn) setV(n, "learn", today);
-    logDay(); buzz(200);
+    logNew(); buzz(200);
     Q.end = { title: "DAY " + dd(n) + " 끝", sub: "50개 중 ".replace("50", WORDS[n - 1].length) + "틀린 단어 " + wr.length + "개" + (first ? " · 기록했습니다" : " · 틀린 개수 기록은 처음 값(" + vd(n).wrong + "개) 그대로 둡니다"), wrong: wr.map(function (i) { return { n: n, i: i }; }) };
     saveState(); drawQ();
   }
@@ -2092,6 +2089,7 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
     var b = e.target.closest ? e.target.closest("[data-q]") : null;
     if (!b) return;
     var a = b.dataset.q, x = Q && Q.queue ? Q.queue[0] : null;
+    if (a.slice(0, 2) === "r-") return clickR(a, b);
     if (a.slice(0, 2) === "f-") return clickF(a, b);
     if (a.slice(0, 2) === "w-") return clickW(a, b);
     if (a.slice(0, 2) === "s-") return clickS(a);
@@ -2100,7 +2098,6 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
     if (a === "n-open") { nOpen = nOpen === b.dataset.k ? "" : b.dataset.k; render(); return; }
     if (a === "go") return startStep(+b.dataset.n);
     if (a === "list") return openQ({ mode: "list", n: +b.dataset.n });
-    if (a === "rev") return startRev();
     if (!Q) return;
     if (a === "x") return closeQ();
     if (a === "mute") { S.q.mute = !S.q.mute; if (S.q.mute) hush(); saveState(); b.innerHTML = S.q.mute ? ICON_MUTE : ICON_SPK; b.setAttribute("aria-label", S.q.mute ? "소리 켜기" : "소리 끄기"); return; }
@@ -2113,7 +2110,7 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
       else if (a === "undo") { Q.i--; put(qd(Q.n), "s", Q.i, "0"); }
       else if (a === "s1" || a === "s2") {
         put(qd(Q.n), "s", Q.i, a[1]); Q.i++; Q.show = null;
-        if (Q.i >= WORDS[Q.n - 1].length) { logDay(); var u = idxOf(qd(Q.n).s, "2").length; Q.end = { title: "거르기 끝", sub: "아는 단어 " + (WORDS[Q.n - 1].length - u) + "개 · 외울 단어 " + u + "개", next: Q.n }; }
+        if (Q.i >= WORDS[Q.n - 1].length) { logNew(); var u = idxOf(qd(Q.n).s, "2").length; Q.end = { title: "거르기 끝", sub: "아는 단어 " + (WORDS[Q.n - 1].length - u) + "개 · 외울 단어 " + u + "개", next: Q.n }; }
         saveState();
       }
       return drawQ();
@@ -2150,10 +2147,176 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
     if (e.key === "Enter" && e.target.id === "qtype" && !e.isComposing) { e.preventDefault(); if (e.target.value.trim()) answerType(e.target.value); }
   });
 
+  // ===== 한 판 =====
+  // 날마다 단어, 듣기, 라이팅을 한 판(10문제)씩. 며칠을 쉬어도 쌓이지 않는다. 답은 갈래마다 제 기록(S.li, S.di, S.f, S.sp, S.v)에 그대로 적는다.
+  // S.r = { from: 처음 켠 날, log: 날짜별 끝낸 판 { li, wr, rev, nw: 새 단어 }, t: 하던 판 { li, wr, rev },
+  //         p: 나눠서 복습하는 DAY { k: 며칠째 복습, l: 남은 단어 순서 }, w: 복습에서 틀린 단어("DAY-순서") → 다시 볼 날 }
+  var ROUND = 10, AREAS = ["li", "wr"], R_NAME = { li: "듣기", wr: "라이팅", rev: "단어 복습" }, R_MIN = { li: 3, wr: 4, rev: 1 };
+  function rlog() { return S.r.log[today] || {}; }
+  function bump(k) { var l = S.r.log[today] || (S.r.log[today] = {}); l[k] = (l[k] || 0) + 1; }
+  function itemOk(x) {
+    var f = x.m === "frame" ? frameOf(x.f) : null;
+    return !!(x.m === "listen" ? LISTEN[x.i] : x.m === "dict" ? diWord(x.w) : x.m === "spell" ? spWord(x.w) : x.m === "rev" ? WORDS[x.n - 1] && WORDS[x.n - 1][x.i] : f && f.s[x.i]);
+  }
+  function rHeld(k) { var t = S.r.t[k]; return t && t.date === today && Array.isArray(t.queue) && t.queue.length && t.queue.every(itemOk) ? t : null; }
+  function asked(q) { return q.filter(function (x) { return x.k !== "see"; }).length; }
+
+  // ----- 오늘 어디까지 했나 -----
+  function learnedToday() { var n = todayDay(); return n <= NDAY && vd(n).learn === today; }
+  function newLeft() { var n = todayDay(); return n <= NDAY && !!WORDS[n - 1] && vd(n).learn !== today && !isRest(); }
+  function revMarked() { for (var m = 1; m <= NDAY; m++) for (var j = 0; j < REV.length; j++) if (vd(m)["r" + REV[j]] === today) return true; return false; }
+  function revDid() { return rlog().rev || (!rHeld("rev") && revMarked() ? 1 : 0); }
+  // 새 판을 처음 켠 날에는 그 전에 따로따로 한 것도 한 판으로 친다. 워크북을 하나 끝낸 날도 라이팅은 한 것이다
+  function areaDone(k) {
+    if (rlog()[k] || (k === "wr" && writingToday())) return true;
+    if (S.r.from !== today || rHeld(k)) return false;
+    return k === "li" ? !!(S.li.log[today] && S.di.log[today]) : !!(S.f.log[today] && S.sp.log[today]);
+  }
+  function wordDone() { return !!S.q.log[today] || learnedToday() || !!revDid(); }
+  function areaStep() { return AREAS.filter(function (k) { return !areaDone(k); })[0] || null; }
+  // 단어: 낮에는 새 단어, 저녁 6시부터는 복습이 먼저
+  function wordStep() {
+    if (rHeld("rev")) return "rev";
+    var nw = newLeft();
+    return revLeft() && (nightFirst() || !nw) ? "rev" : nw ? "new" : null;
+  }
+  function wordLeft() {
+    if (!nightFirst()) return newLeft() || (!learnedToday() && !revDid() && revLeft() > 0);
+    return !revDid() && (revLeft() > 0 || (newLeft() && !S.q.log[today]));
+  }
+  // 지금 차례: 낮에는 단어가 먼저, 저녁 6시부터는 듣기와 라이팅이 먼저. 오늘 몫이 다 끝나면 없다
+  function nowPlace() { var w = wordLeft(), a = areaStep(); return w && (!a || !nightFirst()) ? "word" : a ? "area" : null; }
+
+  // ----- 판 짜기 -----
+  // 모양대로 섞는다. 한 갈래가 모자라면 다른 갈래로 채운다
+  function weave(shape, by) {
+    var a = [];
+    shape.split("").forEach(function (c) { var l = by[c] && by[c].length ? by[c] : Object.keys(by).map(function (k) { return by[k]; }).filter(function (x) { return x.length; })[0]; if (l) a.push(l.shift()); });
+    return a;
+  }
+  function planArea(k) {
+    var t = { date: today, ok: 0, wrong: [] }, g, p, s;
+    if (k === "li") {
+      g = liPick();
+      t.queue = weave("ghhghhhghh", { g: g.map(function (i) { return { m: "listen", i: i }; }), h: diPick(ROUND - g.length).map(function (w) { return { m: "dict", w: w }; }) });
+    } else {
+      s = spPlan().slice(0, 2); p = planRound(!!S.f.log[today], ROUND - s.length);
+      t.queue = (p.nw ? [{ m: "frame", f: p.nw, i: 0, k: "see" }] : []).concat(weave("posptopsot", { p: p.pick, o: p.order, t: p.type, s: s.map(function (w) { return { m: "spell", w: w }; }) }));
+      t.nw = p.nw; t.due = p.due; t.bad = {}; t.asked = {}; t.sec = 0;
+    }
+    t.total = asked(t.queue);
+    return t;
+  }
+  // 단어 복습: 복습할 차례인 DAY의 단어를 10개씩 나눠서 한다. 남은 단어는 적어 두었다가 다음 판에 이어서 낸다
+  function revPools() {
+    var by = {}, a = [];
+    if (WORDS.length) dueReviews().forEach(function (r) { if (!by[r.m]) a.push(by[r.m] = { m: r.m, ks: [] }); by[r.m].ks.push(r.k); });
+    a.forEach(function (o) { var p = S.r.p[o.m]; o.l = p && Array.isArray(p.l) && o.ks.indexOf(p.k) >= 0 ? p.l : revPool(o.m); });
+    return a;
+  }
+  function revWrong() { return Object.keys(S.r.w).filter(function (k) { return S.r.w[k] <= today && diWord(k); }).sort(function (a, b) { return S.r.w[a] < S.r.w[b] ? -1 : S.r.w[a] > S.r.w[b] ? 1 : 0; }); }
+  function revLeft() {
+    var seen = {};
+    revPools().forEach(function (o) { o.l.forEach(function (i) { seen[o.m + "-" + i] = 1; }); });
+    revWrong().forEach(function (k) { seen[k] = 1; });
+    return Object.keys(seen).length;
+  }
+  function planRev() {
+    var q = [], used = {}, by = {}, pools = revPools(), none = 0;
+    var add = function (n, i) { if (q.length < ROUND && !used[n + "-" + i]) { used[n + "-" + i] = 1; q.push({ m: "rev", n: n, i: i, k: "pkppkpkppk"[q.length] === "p" ? "pick" : "word" }); } };
+    pools.forEach(function (o) {
+      if (o.l.length) { by[o.m] = o.ks; S.r.p[o.m] = { k: o.ks[0], l: o.l.slice() }; } else { markRev(o.m, o.ks); delete S.r.p[o.m]; none++; }
+    });
+    // 전에 틀린 단어 4개까지, 차례인 DAY, 자리가 남으면 나머지 틀린 단어
+    var bad = revWrong().map(function (k) { return k.split("-"); });
+    bad.slice(0, 4).forEach(function (p) { add(+p[0], +p[1]); });
+    pools.forEach(function (o) { shuffle(o.l).forEach(function (i) { add(o.m, i); }); });
+    bad.forEach(function (p) { add(+p[0], +p[1]); });
+    if (!q.length && none) logDay(); else saveState();
+    return { date: today, queue: q, total: q.length, ok: 0, wrong: [], by: by };
+  }
+  function startR(k) {
+    var t = rHeld(k) || (k === "rev" ? planRev() : planArea(k));
+    if (!t.queue.length) return render();
+    var q = JSON.parse(JSON.stringify(t)); q.area = k; q.mode = q.queue[0].m;
+    openQ(q);
+  }
+  // 적어 둘 것만 남긴다 (보기 순서나 쓰던 글자는 다시 만든다)
+  function bare(x) { var o = {}; ["m", "k", "i", "w", "f", "n"].forEach(function (p) { if (x[p] !== undefined) o[p] = x[p]; }); return o; }
+  function holdR() {
+    var t = { date: Q.date, queue: Q.queue.map(bare), total: Q.total, ok: Q.ok, wrong: Q.wrong };
+    ["by", "nw", "due", "bad", "asked", "sec"].forEach(function (p) { if (Q[p] !== undefined) t[p] = Q[p]; });
+    S.r.t[Q.area] = t;
+  }
+  // 갈래마다 제 기록에 적는 법
+  var KEEP = {
+    listen: liKeep, dict: diKeep, spell: spKeep, frame: fKeep,
+    rev: function (x, ok) {
+      var p = Q.by[x.n] && S.r.p[x.n], at = p ? p.l.indexOf(x.i) : -1;
+      if (ok) delete S.r.w[x.n + "-" + x.i]; else S.r.w[x.n + "-" + x.i] = addDays(today, 1);
+      if (at >= 0) p.l.splice(at, 1);
+      if (p && !p.l.length) { delete S.r.p[x.n]; markRev(x.n, Q.by[x.n]); }
+    }
+  };
+  // 한 문제를 끝내고 다음으로. 한 판은 늘 10문제라서, 틀린 것은 그 판에 다시 넣지 않고 다음에 다시 낸다
+  function passR(quiet) {
+    var x = Q.queue.shift(), ok = x.res === "ok";
+    KEEP[x.m](x, ok);
+    if (x.k !== "see") { if (ok) Q.ok++; else Q.wrong.push(bare(x)); }
+    if (Q.queue.length) { Q.mode = Q.queue[0].m; holdR(); }
+    else { delete S.r.t[Q.area]; bump(Q.area); if (Q.area === "rev") logDay(); Q.end = 1; hush(); buzz(120); }
+    saveState();
+    if (!quiet) { drawQ(); $("qview").scrollTop = 0; }
+  }
+
+  // ----- 그리기 -----
+  function frameR(kind, h) {
+    var x = Q.queue[0], n = asked(Q.queue);
+    frame((Q.total - n + (x.res && x.k !== "see" ? 1 : 0)) / Q.total, R_NAME[Q.area] + " · " + kind, x.k === "see" ? "" : n + "개 남음", h);
+  }
+  // 답한 뒤 아래에 붙는 결과와 단추
+  function foot(x, t, sub, btns, lang) {
+    return '<div class="foot"><div class="qfb v' + (x.res === "ok" ? "" : " no") + '" role="status">' + peek(52, x.open === "self" ? "wow" : x.res === "ok" ? "happy" : "oops") + "<div><b" + (lang ? ' lang="en"' : "") + ">" + t + "</b>" + (sub ? "<span>" + sub + "</span>" : "") + '</div></div><div class="qbtns">' + (btns || btn("pbtn", "r-next", Q.queue.length > 1 ? "계속" : "끝내기")) + "</div></div>";
+  }
+  function footIdk(act) { return '<div class="foot"><div class="qbtns">' + btn("obtn", act, "모르겠어") + "</div></div>"; }
+  var LATER = "내일 다시 나옵니다";
+  function drawV() {
+    var x = Q.queue[0], w = word(x), en = x.k === "word";
+    if (!x.opts) x.opts = options(x);
+    frameR("DAY " + dd(x.n), (en ? '<div class="qcard"><span class="qw ko">' + esc(w[2]) + "</span>" + pos(w) + "</div>" : wordTop(w)) + '<div class="qopts"' + (en ? ' lang="en"' : "") + ">" + x.opts.map(function (j) {
+      return '<button type="button" class="qopt' + (x.res ? (j === x.i ? " ok" : j === x.chose ? " no" : "") : "") + '" data-q="r-opt" data-j="' + j + '"' + (x.res ? " disabled" : "") + ">" + esc(WORDS[x.n - 1][j][en ? 0 : 2]) + "</button>";
+    }).join("") + "</div>" + (x.res ? foot(x, x.res === "ok" ? "맞았습니다" : esc(w[en ? 0 : 2]), x.res === "ok" ? "" : LATER, "", en && x.res !== "ok") : footIdk("r-idk")));
+    if ((!en || x.res) && !x.said) { x.said = 1; speak(x.n, x.i); }
+  }
+  // 판의 끝: 오늘 남은 것이 있으면 바로 이어 갈 수 있다
+  function drawEndR() {
+    var k = Q.area, left = nowPlace(), nx = left === "area" ? areaStep() : left === "word" ? wordStep() : null;
+    frame(1, "", "", '<div class="qend r"><h1>' + Q.total + "문제 중 " + Q.ok + "문제</h1><p>" + R_NAME[k] + (k === "rev" ? " 끝" : " 한 판 끝") + (left ? "" : ". 오늘 할 일을 모두 마쳤습니다") + "</p><p>공부한 날 " + Object.keys(activity()).length + '일</p></div><div style="height:72px"></div><div class="endsheet"><span class="endpeek">' + peek(110, "happy") + "</span>" +
+      (nx === "new" ? '<button type="button" class="pbtn rbtn" data-q="go" data-n="' + todayDay() + '">' + wordText()[0] + "</button>" : nx ? '<button type="button" class="pbtn rbtn" data-q="r-go" data-k="' + nx + '">' + R_NAME[nx] + (nx === "rev" ? "" : " 한 판") + " · 약 " + R_MIN[nx] + "분</button>" : "") + btn(nx ? "lbtn" : "pbtn rbtn", "x", "여기까지") + "</div>" +
+      (Q.wrong.length ? '<h3>다시 볼 것</h3><ul class="wlist">' + Q.wrong.map(missLi).join("") + "</ul>" : ""));
+    $("qview").scrollTop = 0;
+  }
+  function missLi(x) {
+    var p = x.m === "dict" ? x.w.split("-") : null, s = x.m === "frame" ? sentence(x) : null;
+    if (x.m === "rev") return wordLi(x.n, x.i) + "</li>";
+    if (p) return wordLi(+p[0], +p[1]) + "</li>";
+    var t = s ? [plain(s[0]), s[1]] : x.m === "spell" ? [x.w, spWord(x.w)[1]] : [liKey(LISTEN[x.i]), LISTEN[x.i][3]];
+    return '<li><span class="wx"><b lang="en">' + esc(t[0]) + "</b>" + esc(t[1]) + "</span></li>";
+  }
+  function clickR(a, b) {
+    if (a === "r-go") return startR(b.dataset.k);
+    var x = Q && Q.area && !Q.end ? Q.queue[0] : null;
+    if (!x) return;
+    if (a === "r-next") { if (x.k === "see" || x.res) { if (x.open === "self") feel(false); passR(); } return; }
+    if (x.m !== "rev" || x.res) return;
+    x.chose = a === "r-opt" ? +b.dataset.j : -1; x.res = x.chose === x.i ? "ok" : "no";
+    feel(x.res === "ok"); drawV();
+  }
+
   // ===== 라이팅 틀 연습 =====
   // S.f = { from: 처음 켠 날, d: 틀별 { n: 배운 날, r: 다음 복습 순서 0~2, due: 복습할 날 }, m: 문장별 틀린 횟수, log: 날짜별 { r: 판, s: 초 },
-  //         c: "내 답도 맞는 것 같아" 문장, t: 하던 판 }
-  var FRAMES = window.FRAMES || [], F_COST = { see: 20, pick: 12, order: 20, type: 35 }, F_KIND = { see: "틀 보기", pick: "맞는 문장 고르기", order: "순서 맞추기", type: "영어로 쓰기" };
+  //         c: "내 답도 맞는 것 같아" 문장 }
+  var FRAMES = window.FRAMES || [], F_KIND = { see: "새 틀", pick: "맞는 문장", order: "순서 맞추기", type: "한 문장 쓰기" };
   function frameOf(id) { for (var i = 0; i < FRAMES.length; i++) if (FRAMES[i].id === id) return FRAMES[i]; return null; }
   function fs(id) { return S.f.d[id] || {}; }
   function fName(f) { return "Unit " + f.u + " · 틀 " + f.f; }
@@ -2173,41 +2336,26 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
     return { f: a[k].f, i: a[k].i };
   }
   function poolOf(fr) { return fr.s.map(function (_, i) { return { f: fr.id, i: i }; }); }
-  // 한 판(3~4분): 새 틀 1개 + 복습 2개까지. 복습이 4개 이상 밀리면 하루는 복습만 한다(이틀 이어서 하지는 않는다).
-  function planRound(extra) {
+  // 한 판에 넣을 틀 문제: 새 틀 1개 + 복습 2개까지, 나머지는 배운 틀에서. 복습이 4개 이상 밀리면 하루는 복습만 한다(이틀 이어서 하지는 않는다).
+  // 같은 날 두 번째 판(extra)은 배운 틀만 섞는다. size = 문제 수 (순서 3, 쓰기 2, 나머지는 맞는 문장 고르기)
+  function planRound(extra, size) {
     var due = extra ? [] : dueF(), nw = extra ? null : FRAMES.filter(function (f) { return !fs(f.id).n; })[0] || null, known = learnedF();
     if (due.length >= 4 && !S.f.rev) nw = null;
     due = due.slice(0, nw ? 2 : 4);
-    var used = {}, q = { see: [], pick: [], order: [], type: [] };
-    var add = function (k, pool) { var x = draw(pool, used); if (x) { x.k = k; q[k].push(x); } };
-    var many = function (k, n, pool) { for (var j = 0; j < n; j++) add(k, pool); };
-    if (nw) {
-      var P = poolOf(nw);
-      q.see.push({ f: nw.id, i: 0, k: "see" });
-      many("type", 2, P); many("order", due.length ? 1 : 2, P); many("pick", due.length ? 2 : 3, P);
-    }
-    due.forEach(function (f, j) { add("type", poolOf(f)); if (!nw) add(j % 2 ? "pick" : "order", poolOf(f)); });
-    var mix = []; known.forEach(function (f) { mix = mix.concat(poolOf(f)); });
-    var focus = mix.filter(function (x) { return /[nt]/.test(frameOf(x.f).s[x.i][6]); });
-    if (nw && !due.length) add("type", focus);              // 배운 틀에서 자주 틀리는 문장 하나
-    if (!nw) { many("type", Math.max(0, 4 - due.length), mix); many("order", Math.max(0, 2 - q.order.length), mix); many("pick", Math.max(0, 2 - q.pick.length), mix); }
-    var queue = q.see.concat(shuffle(q.pick), shuffle(q.order), shuffle(q.type)), sec = 0;
-    queue.forEach(function (x) { sec += F_COST[x.k]; });
-    return { queue: queue, nw: nw ? nw.id : null, due: due.map(function (f) { return f.id; }), min: Math.max(1, Math.round(sec / 60)) };
-  }
-  function heldRound() { var t = S.f.t; return t && t.date === today && t.queue && t.queue.length && t.queue.every(function (x) { var f = frameOf(x.f); return f && f.s[x.i]; }) ? t : null; }
-  function startRound(extra) {
-    var t = heldRound(), p;
-    if (!t) {
-      p = planRound(extra);
-      if (!p.queue.length) return;
-      t = { date: today, queue: p.queue, total: p.queue.length, ok: 0, miss: 0, bad: {}, wrong: [], asked: {}, sec: 0, nw: p.nw, due: p.due };
-    }
-    var q = JSON.parse(JSON.stringify(t)); q.mode = "frame";
-    openQ(q);
-  }
-  function holdRound() {
-    S.f.t = { date: Q.date, queue: Q.queue.map(function (x) { return { f: x.f, i: x.i, k: x.k, re: x.re }; }), total: Q.total, ok: Q.ok, miss: Q.miss, bad: Q.bad, wrong: Q.wrong, asked: Q.asked, sec: Q.sec, nw: Q.nw, due: Q.due };
+    var used = {}, q = { pick: [], order: [], type: [] }, need = { pick: size - 5, order: 3, type: 2 }, mix = [], n = 0;
+    var add = function (k, pool) {
+      if (!need[k]) k = ["pick", "order", "type"].filter(function (j) { return need[j]; })[0];
+      var x = k && draw(pool, used);
+      if (!x) return false;
+      need[k]--; n++; x.m = "frame"; x.k = k; q[k].push(x);
+      return true;
+    };
+    known.concat(nw || []).forEach(function (f) { mix = mix.concat(poolOf(f)); });
+    due.forEach(function (f, j) { add(["type", "order", "pick", "type"][j], poolOf(f)); });
+    if (nw) ["pick", "pick", "order", "type"].forEach(function (k) { add(k, poolOf(nw)); });
+    add("type", mix.filter(function (x) { return /[nt]/.test(frameOf(x.f).s[x.i][6]); }));   // 배운 틀에서 자주 틀리는 문장 하나
+    while (n < size && add("pick", mix));
+    return { pick: shuffle(q.pick), order: shuffle(q.order), type: shuffle(q.type), nw: nw ? nw.id : null, due: due.map(function (f) { return f.id; }) };
   }
 
   // ----- 채점 -----
@@ -2290,53 +2438,45 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
     do z = shuffle(o); while (n++ < 20 && z.some(function (v, i) { return i < 2 && v === i; }));
     return { w: a, o: z };
   }
+  // 앱이 아는 실수인가 (고르기에 나오는 틀린 문장을 그대로 썼을 때)
+  function knownBad(s, t) { var x = fnorm(t); return x === fnorm(plain(s[3])) || x === fnorm(plain(s[4])); }
   function feedback(x, s) {
-    var f = frameOf(x.f), ok = x.res === "ok", h;
-    if (ok) h = '<div class="qfb" role="status">맞았습니다<span lang="en">' + esc(x.k === "type" ? plain(s[0]) : plain(s[0])) + "</span>" + (x.k === "pick" ? "<span>" + esc(s[1]) + "</span><span>" + esc(s[5]) + "</span>" : "") + (x.k === "type" && polish(s, x.typed) ? "<span>" + esc(polish(s, x.typed)) + "</span>" : "") + "</div>";
-    else if (x.k === "pick") h = '<div class="qfb no" role="status">검은 칸의 문장이 맞습니다<span>' + esc(s[1]) + "</span><span>" + esc(s[5]) + "</span></div>";
-    else {
-      var c = compare(plain(s[0]), x.typed || ""), y = whyWrong(s, x.typed || "", c, f.strict && x.k === "type");
-      h = '<div class="qfb no" role="status">' + (x.typed ? "다시 볼 문장입니다" : "정답을 보고 한 번 더 나옵니다") + '<span class="ans" lang="en">' + c.right + "</span>" + (x.typed ? '<span lang="en">내 답: ' + c.mine + "</span>" : "") + (y ? "<span><b>" + y + "</b></span>" : "") + "<span>기억할 것: " + esc(s[5]) + "</span></div>";
-    }
-    h += '<div class="qbtns sit">' + peek(52, ok ? "happy" : "oops") + btn("pbtn", "f-next", "계속") + "</div>";
-    if (!ok && x.k !== "pick" && x.typed) h += btn("lbtn", "f-claim", "내 답도 맞는 것 같아");
-    return h;
+    var f = frameOf(x.f), ok = x.res === "ok", p, c, y, h;
+    if (x.k === "pick") return foot(x, ok ? "맞았습니다" : "검은 칸의 문장이 맞습니다", esc(s[1]) + "</span><span>" + esc(s[5]));
+    c = ok ? null : compare(plain(s[0]), x.typed || ""); y = ok ? "" : whyWrong(s, x.typed || "", c, f.strict && x.k === "type");
+    h = '<div><p class="lab">' + (x.k === "type" ? "예시 답" : "맞는 순서") + '</p><p class="sample" lang="en">' + (c ? c.right : esc(plain(s[0]))) + "</p></div>" + (!ok && x.typed ? '<div><p class="lab">내 답</p><p class="mine" lang="en">' + c.mine + "</p></div>" : "") + '<p class="why">' + esc(s[5]) + "</p>";
+    if (ok) return h + foot(x, "맞았습니다", x.k === "type" ? esc(polish(s, x.typed)) : "");
+    if (!x.typed) return h + foot(x, "소리 내어 한 번 읽어 보세요", LATER);
+    // 예시와 다르지만 틀렸다고 잘라 말할 수 없을 때는 스스로 견줘 보고 고른다
+    if (x.open === "self") return h + foot(x, "예시와 견줘 보세요", "표시한 곳이 다릅니다. 달라도 맞을 수 있습니다", btn("obtn", "r-next", "틀렸어") + btn("pbtn", "f-claim", "맞았어"));
+    p = knownBad(s, x.typed);
+    return h + foot(x, "다시 볼 문장입니다", y || LATER) + (p ? "" : btn("lbtn", "f-claim", "내 답도 맞는 것 같아"));
   }
   function drawF() {
     if (Q.mode === "fclaims") return drawClaims();
     if (Q.mode === "fsee") { frame(0, "", "", seeBody(frameOf(Q.f)) + btn("pbtn rbtn", "x", "닫기")); $("qin").querySelector(".qbar").style.visibility = "hidden"; return; }
-    if (Q.end) return drawEndF();
     var x = Q.queue[0], f = frameOf(x.f), s = sentence(x), h;
     if (!x.at) x.at = Date.now();
-    if (x.k === "see") h = seeBody(f) + '<div class="qbtns">' + btn("pbtn", "f-next", "외웠어, 시작") + "</div>";
+    if (x.k === "see") h = seeBody(f) + '<div class="qbtns">' + btn("pbtn", "r-next", "외웠어, 시작") + "</div>";
     else if (x.k === "pick") {
       if (!x.opts) x.opts = shuffle([0, 3, 4]);
       h = '<p class="qask">맞는 문장을 고르세요</p><div class="qopts" lang="en">' + x.opts.map(function (j) {
         return '<button type="button" class="qopt' + (x.res ? (j === 0 ? " ok" : j === x.chose ? " no" : "") : "") + '" data-q="f-opt" data-j="' + j + '"' + (x.res ? " disabled" : "") + ">" + esc(plain(s[j])) + "</button>";
-      }).join("") + "</div>" + (x.res ? feedback(x, s) : "");
+      }).join("") + "</div>" + (x.res ? feedback(x, s) : footIdk("f-idk"));
     } else if (x.k === "order") {
       if (!x.tl) { x.tl = tilesOf(x); x.put = []; }
       var tile = function (j, act) { return '<button type="button" class="tile2" data-q="' + act + '" data-j="' + j + '">' + esc(x.tl.w[j]) + "</button>"; };
       h = '<div class="qcard sm"><span class="qw ko">' + esc(s[1]) + "</span></div>";
       if (x.res) h += feedback(x, s);
       else h += '<div class="slot" lang="en" aria-label="내가 놓은 순서">' + (x.put.length ? x.put.map(function (j) { return tile(j, "f-back"); }).join("") : '<span class="qp">아래 단어를 차례로 누르세요</span>') + '</div><div class="pool" lang="en">' + x.tl.o.map(function (j) { return x.put.indexOf(j) >= 0 ? '<span class="tile2 gone" aria-hidden="true">' + esc(x.tl.w[j]) + "</span>" : tile(j, "f-put"); }).join("") + "</div>" +
-        '<div class="qbtns">' + btn("obtn", "f-idk", "모르겠어") + btn("pbtn" + (x.put.length === x.tl.w.length ? "" : " off"), "f-check", "확인").replace(">", x.put.length === x.tl.w.length ? ">" : ' aria-disabled="true">') + "</div>";
+        '<div class="foot"><div class="qbtns">' + btn("obtn", "f-idk", "모르겠어") + btn("pbtn" + (x.put.length === x.tl.w.length ? "" : " off"), "f-check", "확인").replace(">", x.put.length === x.tl.w.length ? ">" : ' aria-disabled="true">') + "</div></div>";
     } else {
       h = '<div class="qcard sm"><span class="qw ko">' + esc(s[1]) + "</span>" + (x.res ? "" : '<span class="fh" lang="en">' + esc(s[2]) + "</span>") + "</div>";
       if (x.res) h += feedback(x, s);
       else h += '<textarea class="qtype" id="ftype" rows="3" lang="en" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="영어 문장으로 쓰기" placeholder="힌트 단어로 한 문장을 쓰세요"></textarea>' + (f.strict ? '<p class="qnote">이 틀은 대문자·아포스트로피·마침표까지 봅니다.</p>' : "") + '<div class="qbtns">' + btn("obtn", "f-idk", "모르겠어") + btn("pbtn", "f-check", "확인") + "</div>";
     }
-    frame(Q.ok / Q.total, F_KIND[x.k] + (x.re ? " · 한 번 더" : ""), Q.combo >= 3 ? "연속 정답 " + Q.combo : x.k === "see" ? "" : x.f === Q.nw ? "새 틀" : Q.due.indexOf(x.f) >= 0 ? "복습" : "섞어 풀기", h);
-    var t = $("ftype") || $("qin").querySelector('[data-q="f-next"]');
-    if (t) t.focus({ preventScroll: t.id !== "ftype" });
-  }
-  function drawEndF() {
-    var e = Q.end, nc = S.f.c.length;
-    frame(1, "", "", '<div class="qend"><h1>' + e.title + "</h1><p>" + e.sub + "</p><p>공부한 날 " + Object.keys(activity()).length + "일 · 이어서 " + streak() + "일째</p></div>" +
-      '<ul class="wlist">' + e.rows.map(function (r) { var f = frameOf(r.f); return '<li><span class="wx"><b>' + esc(f.t) + "</b>" + fName(f) + " · " + r.t + "</span></li>"; }).join("") + "</ul>" +
-      '<div style="height:72px"></div><div class="endsheet"><span class="endpeek">' + peek(110, "happy") + "</span>" + btn("pbtn rbtn", "x", "닫기") + "</div>" + (nc ? btn("lbtn", "f-claims", "내 답도 맞는 것 같은 문장 " + nc + "개 보기") : "") +
-      (Q.wrong.length ? '<h3>틀린 문장</h3><ul class="wlist">' + Q.wrong.map(function (x) { var s = sentence(x); return '<li><span class="wx"><b lang="en">' + esc(plain(s[0])) + "</b>" + esc(s[1]) + "</span></li>"; }).join("") + "</ul>" : ""));
-    $("qview").scrollTop = 0;
+    frameR(F_KIND[x.k], h);
+    if ($("ftype")) $("ftype").focus({ preventScroll: false });
   }
   function claimText() {
     return "라이팅 틀 연습에서 '내 답도 맞는 것 같아'를 누른 문장입니다. 하나씩 맞는지 판정하고, 틀렸으면 이유를 짧게 알려 주세요.\n\n" + S.f.c.map(function (c, i) {
@@ -2354,43 +2494,36 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
   }
 
   // ----- 답하기 -----
-  function answerF(ok, typed) { var x = Q.queue[0]; if (x.res) return; x.res = ok ? "ok" : "no"; x.typed = typed || ""; feel(ok); drawF(); }
-  function advanceF() {
-    var x = Q.queue.shift(), ok = x.k === "see" || x.res === "ok", key = x.f + "-" + x.i;
-    Q.sec += Math.min(120, Math.max(0, (Date.now() - (x.at || Date.now())) / 1000));
-    if (x.k !== "see") Q.asked[x.f] = 1;
-    if (ok || x.re) Q.ok++;
-    if (!ok && !x.re) {
-      Q.miss++; Q.bad[x.f] = 1; S.f.m[key] = (S.f.m[key] || 0) + 1;
-      if (!Q.wrong.some(function (y) { return y.f === x.f && y.i === x.i; })) Q.wrong.push({ f: x.f, i: x.i });
-      // 같은 단계 끝에 한 번만 다시 넣는다 (3~4분을 넘지 않게)
-      var at = Q.queue.length;
-      for (var j = 0; j < Q.queue.length; j++) if (Q.queue[j].k !== x.k) { at = j; break; }
-      Q.queue.splice(at, 0, { f: x.f, i: x.i, k: x.k, re: 1 });
-    }
-    if (Q.queue.length) holdRound(); else endRound();
-    saveState(); drawF(); $("qview").scrollTop = 0;
+  function answerF(ok, typed) {
+    var x = Q.queue[0], s = sentence(x); if (x.res) return;
+    x.res = ok ? "ok" : "no"; x.typed = typed || "";
+    if (!ok && x.k === "type" && x.typed && !knownBad(s, x.typed) && !whyWrong(s, x.typed, compare(plain(s[0]), x.typed), frameOf(x.f).strict)) x.open = "self";
+    else feel(ok);
+    drawF();
   }
-  function endRound() {
-    var rows = [], n = Q.total - (Q.nw ? 1 : 0);
+  function fKeep(x, ok) {
+    var key = x.f + "-" + x.i;
+    Q.sec += Math.min(120, Math.max(0, (Date.now() - (x.at || Date.now())) / 1000));
+    if (x.k === "see") return;
+    Q.asked[x.f] = 1;
+    if (!ok) { Q.bad[x.f] = 1; S.f.m[key] = (S.f.m[key] || 0) + 1; }
+    if (!Q.queue.some(function (y) { return y.m === "frame"; })) endFrames();
+  }
+  // 그 판의 틀 문제가 다 끝나면 배운 날과 다음 복습할 날을 적는다
+  function endFrames() {
     FRAMES.forEach(function (f) {
       if (!Q.asked[f.id]) return;
-      var o = S.f.d[f.id] || {}, t;
+      var o = S.f.d[f.id] || {};
       if (!o.n) o.n = today;
-      if (Q.bad[f.id]) { o.r = 0; o.due = addDays(today, REV[0]); t = mdw(o.due) + "에 복습"; }
+      if (Q.bad[f.id]) { o.r = 0; o.due = addDays(today, REV[0]); }
       else if (Q.due.indexOf(f.id) >= 0) {
         o.r = (o.r || 0) + 1;
-        if (o.r < REV.length) { o.due = addDays(today, REV[o.r] - REV[o.r - 1]); t = "맞음 · 다음 복습 " + mdw(o.due); }
-        else { delete o.r; delete o.due; t = "복습 끝"; }
-      } else t = o.due ? "맞음 · 복습 " + mdw(o.due) : "맞음";
-      S.f.d[f.id] = o; rows.push({ f: f.id, t: t });
+        if (o.r < REV.length) o.due = addDays(today, REV[o.r] - REV[o.r - 1]); else { delete o.r; delete o.due; }
+      }
+      S.f.d[f.id] = o;
     });
     var l = S.f.log[today] || { r: 0, s: 0 }; l.r++; l.s += Math.round(Q.sec); S.f.log[today] = l;
     if (Q.nw) delete S.f.rev; else if (Q.due.length) S.f.rev = 1;
-    delete S.f.t;
-    var m = Math.floor(Q.sec / 60), sc = Math.round(Q.sec % 60);
-    Q.end = { title: "틀 연습 한 판 끝", sub: "문제 " + n + "개 · 틀린 문제 " + Q.miss + "개 · " + (m ? m + "분 " : "") + sc + "초", rows: rows };
-    buzz(120);
   }
   function copyText(t, done) {
     var old = function () {
@@ -2402,8 +2535,6 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
   }
   function clickF(a, b) {
     var x = Q && Q.mode === "frame" && !Q.end ? Q.queue[0] : null, s = x ? sentence(x) : null;
-    if (a === "f-go") return startRound(false);
-    if (a === "f-more") return startRound(true);
     if (a === "f-one") return openQ({ mode: "fsee", f: b.dataset.f });
     if (a === "f-claims") return openQ({ mode: "fclaims" });
     if (!Q) return;
@@ -2411,11 +2542,11 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
     if (a === "f-del") { S.f.c.splice(+b.dataset.j, 1); Q.copied = false; saveState(); return drawF(); }
     if (a === "f-clear") { if (Q.sure) { S.f.c = []; Q.sure = false; saveState(); } else Q.sure = true; return drawF(); }
     if (!x) return;
-    if (a === "f-next" && (x.k === "see" || x.res)) return advanceF();
     if (a === "f-claim" && x.res === "no") {
       S.f.c.push({ d: today, f: x.f, i: x.i, k: x.k, a: x.typed });
+      if (x.open === "self") feel(true);
       x.res = "ok";   // 판정받기 전까지는 맞은 것으로 둔다
-      return advanceF();
+      return passR();
     }
     if (x.res) return;
     if (a === "f-opt") { x.chose = +b.dataset.j; return answerF(x.chose === 0, ""); }
@@ -2436,37 +2567,30 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
     if (Q && e.key === "Enter" && e.target.id === "ftype" && !e.isComposing) { e.preventDefault(); clickF("f-check"); }
   });
 
-  // ----- 오늘·진도 화면 -----
-  function frameRow() {
-    if (!FRAMES.length) { $("fProg").hidden = true; return { id: "n-f", show: false, name: "", sub: "" }; }
-    var known = learnedF().length, l = S.f.log[today], held = heldRound(), nc = S.f.c.length, p = held ? null : planRound(!!l);
-    var f = frameOf(held ? held.nw : p.nw), nd = (held ? held.due : p.due).length;
+  // ----- 진도 화면 -----
+  function renderFrames() {
+    $("fProg").hidden = !FRAMES.length;
+    var nc = S.f.c.length, part = 0;
     $("g-claims").innerHTML = nc ? btn("lbtn", "f-claims", "내 답도 맞는 것 같은 문장 " + nc + "개") : "";
-    var part = 0;
     $("fList").innerHTML = FRAMES.map(function (f) {
       var o = fs(f.id), st = !o.n ? "아직" : o.due ? (o.due <= today ? "복습할 차례" : "복습 " + md(o.due)) : "✓";
       var head = f.u !== part ? '<li class="unit part">Unit ' + f.u + "</li>" : ""; part = f.u;
       return head + '<li><button type="button" class="unit' + (o.n && !o.due ? " fin" : "") + '" data-q="f-one" data-f="' + f.id + '"><span class="un">' + f.f + '</span><span class="ut">' + esc(f.t) + '</span><span class="us">' + st + "</span></button></li>";
     }).join("");
-    $("fSum").textContent = known + " / " + FRAMES.length + " 배움";
-    return { id: "n-f", name: "틀 연습", show: true, count: !!l || today > S.f.from, done: !!l,
-      sub: held ? held.queue.length + "문제 남음" : l ? Math.floor(l.s / 60) + "분 " + l.s % 60 + "초 · 배운 틀 " + known + " / " + FRAMES.length : [f ? f.t : nd ? "틀 복습" : "배운 틀 섞어 풀기", "약 " + p.min + "분"].join(" · "),
-      go: held ? ["f-go", "이어서"] : l ? ["f-more", "한 판 더"] : ["f-go", "시작"] };
+    $("fSum").textContent = learnedF().length + " / " + FRAMES.length + " 배움";
   }
 
   // ===== 내 철자 연습 =====
-  // S.sp = { from: 처음 켠 날, d: 단어별 { r: 이어서 맞힌 횟수, due: 다음에 볼 날(없으면 끝), x: 틀린 횟수 }, log: 날짜별 푼 단어 수, t: 하던 판 }
-  // 하루 5개(1분쯤). 복습할 단어를 먼저 내고 남는 자리에 새 단어를 넣는다. 처음 맞힌 뒤 1·3·7일째에도 맞히면 끝난다.
-  var SPELL = window.SPELL || [], SP_DAY = 5;
+  // S.sp = { from: 처음 켠 날, d: 단어별 { r: 이어서 맞힌 횟수, due: 다음에 볼 날(없으면 끝), x: 틀린 횟수 }, log: 날짜별 푼 단어 수 }
+  // 라이팅 한 판에 2개. 틀렸던 단어, 복습할 단어, 새 단어 차례로 낸다. 처음 맞힌 뒤 1·3·7일째에도 맞히면 끝난다.
+  var SPELL = window.SPELL || [];
   function spWord(w) { for (var i = 0; i < SPELL.length; i++) if (SPELL[i][0] === w) return SPELL[i]; return null; }
   function spOf(w) { return S.sp.d[w] || {}; }
-  function spDone() { return SPELL.filter(function (s) { return S.sp.d[s[0]] && !spOf(s[0]).due; }).length; }
   function spPlan() {
     var ws = SPELL.map(function (s) { return s[0]; });
-    var due = ws.filter(function (w) { return spOf(w).due && spOf(w).due <= today; }).sort(function (a, b) { return spOf(a).due < spOf(b).due ? -1 : spOf(a).due > spOf(b).due ? 1 : 0; });
-    return due.concat(ws.filter(function (w) { return !S.sp.d[w]; })).slice(0, SP_DAY);
+    var due = ws.filter(function (w) { return spOf(w).due && spOf(w).due <= today; }).sort(function (a, b) { return !!spOf(a).r - !!spOf(b).r || (spOf(a).due < spOf(b).due ? -1 : spOf(a).due > spOf(b).due ? 1 : 0); });
+    return due.concat(ws.filter(function (w) { return !S.sp.d[w]; }));
   }
-  function spHeld() { var t = S.sp.t; return t && t.date === today && Array.isArray(t.queue) && t.queue.length && t.queue.every(function (x) { return spWord(x.w); }) ? t : null; }
   function spRight(s, t) {
     var x = t.trim().toLowerCase();
     return [s[0], us(s[0])].concat(s.slice(2)).indexOf(x) >= 0;
@@ -2481,33 +2605,16 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
     var tidy = function (h) { return h.replace(/ /g, "").replace(/<\/(mark|s)><\1>/g, ""); };
     return { right: tidy(c.right), mine: tidy(c.mine) };
   }
-  function spStart(more) {
-    var t = more ? null : spHeld(), ws;
-    if (!t) {
-      ws = more ? shuffle(SPELL.map(function (s) { return s[0]; }).filter(function (w) { return S.sp.d[w]; })).slice(0, SP_DAY) : spPlan();
-      if (!ws.length) return;
-      t = { date: today, queue: shuffle(ws).map(function (w) { return { w: w }; }), total: ws.length, ok: 0, wrong: [], more: more ? 1 : 0 };
-    }
-    var q = JSON.parse(JSON.stringify(t)); q.mode = "spell";
-    openQ(q);
-  }
   function drawS() {
-    if (Q.end) {
-      frame(1, "", "", '<div class="qend"><h1>철자 연습 끝</h1><p>단어 ' + Q.total + "개 · 틀린 단어 " + Q.wrong.length + "개</p><p>" + (spDone() === SPELL.length ? "철자 " + SPELL.length + "개를 모두 익혔습니다" : "익힌 철자 " + spDone() + " / " + SPELL.length) + '</p></div><div style="height:72px"></div><div class="endsheet"><span class="endpeek">' + peek(110, "happy") + "</span>" + btn("pbtn rbtn", "x", "닫기") + "</div>" +
-        (Q.wrong.length ? '<h3>다시 볼 단어</h3><ul class="wlist">' + Q.wrong.map(function (w) { var o = spOf(w); return '<li><span class="wx"><b lang="en">' + esc(w) + "</b>" + esc(spWord(w)[1]) + (o.due ? " · " + mdw(o.due) + "에 다시" : "") + "</span></li>"; }).join("") + "</ul>" : ""));
-      $("qview").scrollTop = 0;
-      return;
-    }
-    var x = Q.queue[0], s = spWord(x.w), h, m, f;
+    var x = Q.queue[0], s = spWord(x.w), h, m;
     h = '<div class="qcard"><span class="qw ko">' + esc(s[1]) + "</span>" + (x.res ? "" : '<span class="qh" lang="en">' + esc(hintOf(s[0])) + "</span>") + "</div>";
     if (!x.res) h += '<input class="qtype" id="stype" type="text" lang="en" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="영어로 쓰기" placeholder="철자를 끝까지 쓰세요"><div class="qbtns">' + btn("obtn", "s-idk", "모르겠어") + btn("pbtn", "s-check", "확인") + "</div>";
     else {
       m = x.res === "no" && x.typed ? spMarks(s[0], x.typed) : null;
-      h += '<div class="qfb v' + (x.res === "ok" ? "" : " no") + '" role="status">' + peek(52, x.res === "ok" ? "happy" : "oops") + '<div><b lang="en">' + (m ? m.right : esc(s[0])) + "</b>" + (m ? '<span lang="en">내 답: ' + m.mine + "</span>" : "") + "<span>" + (x.res === "ok" ? "맞았습니다" : "판 끝에 한 번 더 나옵니다") + '</span></div></div><div class="qbtns"><button type="button" class="spk" data-q="s-say" aria-label="발음 듣기">' + ICON_SPK + "</button>" + btn("pbtn", "s-next", "계속") + "</div>";
+      h += foot(x, m ? m.right : esc(s[0]), x.res === "ok" ? "맞았습니다" : (m ? '<span lang="en">내 답: ' + m.mine + "</span>" : "") + LATER, '<button type="button" class="spk" data-q="s-say" aria-label="발음 듣기">' + ICON_SPK + "</button>" + btn("pbtn", "r-next", Q.queue.length > 1 ? "계속" : "끝내기"), 1);
     }
-    frame(Q.ok / Q.total, "내 철자" + (x.re ? " · 한 번 더" : ""), Q.combo >= 3 ? "연속 정답 " + Q.combo : "", h);
-    f = x.res ? $("qin").querySelector('[data-q="s-next"]') : $("stype");
-    if (f) f.focus({ preventScroll: !!x.res });
+    frameR("철자", h);
+    if ($("stype")) $("stype").focus({ preventScroll: false });
   }
   function spAnswer(t) {
     var x = Q.queue[0], ok = spRight(spWord(x.w), t);
@@ -2515,46 +2622,29 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
     x.res = ok ? "ok" : "no"; x.typed = t.trim();
     feel(ok); drawS(); spSay(x.w);
   }
-  function spNext() {
-    var x = Q.queue.shift(), ok = x.res === "ok", o = spOf(x.w);
-    // 다음에 볼 날은 그날 처음 쓴 답으로만 정한다. "한 번 더 하기"에서는 틀렸을 때만 다시 넣는다
-    if (!x.re && (!ok || !Q.more)) {
-      o.r = ok ? (o.r || 0) + 1 : 0;
-      if (!ok) { o.x = (o.x || 0) + 1; o.due = addDays(today, REV[0]); }
-      else if (o.r <= REV.length) o.due = addDays(today, REV[o.r - 1] - (o.r > 1 ? REV[o.r - 2] : 0));
-      else delete o.due;
-      S.sp.d[x.w] = o;
-    }
-    if (!x.re) S.sp.log[today] = (S.sp.log[today] || 0) + 1;
-    if (ok) Q.ok++;
-    else { if (Q.wrong.indexOf(x.w) < 0) Q.wrong.push(x.w); Q.queue.push({ w: x.w, re: 1 }); }
-    if (Q.queue.length) S.sp.t = { date: Q.date, queue: Q.queue.map(function (y) { return { w: y.w, re: y.re }; }), total: Q.total, ok: Q.ok, wrong: Q.wrong, more: Q.more };
-    else { delete S.sp.t; Q.end = 1; buzz(120); }
-    saveState(); drawS();
+  function spKeep(x, ok) {
+    var o = spOf(x.w);
+    o.r = ok ? (o.r || 0) + 1 : 0;
+    if (!ok) { o.x = (o.x || 0) + 1; o.due = addDays(today, REV[0]); }
+    else if (o.r <= REV.length) o.due = addDays(today, REV[o.r - 1] - (o.r > 1 ? REV[o.r - 2] : 0));
+    else delete o.due;
+    S.sp.d[x.w] = o;
+    S.sp.log[today] = (S.sp.log[today] || 0) + 1;
   }
   function clickS(a) {
-    if (a === "s-go" || a === "s-more") return spStart(a === "s-more");
     var x = Q && Q.mode === "spell" && !Q.end ? Q.queue[0] : null;
     if (!x) return;
     if (a === "s-say") spSay(x.w);
-    else if (a === "s-next" && x.res) spNext();
     else if (a === "s-idk") spAnswer("");
     else if (a === "s-check" && !x.res) { if ($("stype").value.trim()) spAnswer($("stype").value); else $("stype").focus(); }
   }
   document.addEventListener("keydown", function (e) {
     if (Q && e.key === "Enter" && e.target.id === "stype" && !e.isComposing) { e.preventDefault(); clickS("s-check"); }
   });
-  function spellRow() {
-    var held = spHeld(), n = spPlan().length, l = S.sp.log[today], k = spDone(), done = !held && (!!l || !n);
-    return { id: "n-sp", name: "철자", show: SPELL.length > 0, count: !!l || (today > S.sp.from && n > 0), done: done,
-      sub: held ? held.queue.length + "개 남음" : done ? (k === SPELL.length ? "모두 익힘 · " : l ? "" : "오늘은 쉬는 날 · ") + "익힌 단어 " + k + " / " + SPELL.length : n + "개 쓰기 · 약 1분",
-      go: held ? ["s-go", "이어서"] : done ? ["s-more", "한 번 더"] : ["s-go", "시작"] };
-  }
 
   // ===== 받아쓰기 =====
-  // S.di = { from: 처음 켠 날, h: 들은 단어("DAY-순서") 1, w: 틀린 단어 → 다시 들을 날, log: 날짜별 단어 수, t: 하던 판 }
-  // 하루 8개(2분쯤). 배운 DAY의 한 단어짜리만 낸다. 틀린 단어는 다음 날부터 먼저 나온다.
-  var DI_DAY = 8;
+  // S.di = { from: 처음 켠 날, h: 들은 단어("DAY-순서") 1, w: 틀린 단어 → 다시 들을 날, log: 날짜별 단어 수 }
+  // 듣기 한 판에 7개. 배운 DAY의 한 단어짜리만 낸다. 틀린 단어는 다음 날부터 먼저 나온다.
   function diWord(k) { var p = k.split("-"), d = WORDS[p[0] - 1]; return d && d[p[1]] ? d[p[1]] : null; }
   function diPool() {
     var a = [], days = [];
@@ -2563,46 +2653,28 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
     days.forEach(function (n) { WORDS[n - 1].forEach(function (w, i) { if (/^[a-z]+$/i.test(cleanWord(w[0]))) a.push(n + "-" + i); }); });
     return a;
   }
-  function diPick(more) {
-    var pool = diPool(), due = more ? [] : Object.keys(S.di.w).filter(function (k) { return S.di.w[k] <= today && diWord(k); }).sort(function (a, b) { return S.di.w[a] < S.di.w[b] ? -1 : S.di.w[a] > S.di.w[b] ? 1 : 0; }).slice(0, DI_DAY / 2);
+  function diPick(n) {
+    var pool = diPool(), due = Object.keys(S.di.w).filter(function (k) { return S.di.w[k] <= today && diWord(k); }).sort(function (a, b) { return S.di.w[a] < S.di.w[b] ? -1 : S.di.w[a] > S.di.w[b] ? 1 : 0; }).slice(0, 4);
     var rest = pool.filter(function (k) { return !S.di.w[k]; }), fresh = rest.filter(function (k) { return !S.di.h[k]; }), again = rest.filter(function (k) { return S.di.h[k]; });
-    return shuffle(due.concat(shuffle(fresh), shuffle(again)).slice(0, DI_DAY));
+    return shuffle(due.concat(shuffle(fresh), shuffle(again)).slice(0, n));
   }
-  function diHeld() { var t = S.di.t; return t && t.date === today && Array.isArray(t.queue) && t.queue.length && t.queue.every(function (x) { return diWord(x.w); }) ? t : null; }
   // 듣기 연습이라 소리를 꺼 두었어도 단어는 들려준다
   function diSay(k) {
     var p = k.split("-"), q = Q;
     speak(+p[0], +p[1], function () { if (Q === q && $("dino")) $("dino").hidden = false; });
   }
-  function diStart(more) {
-    var t = more ? null : diHeld(), ks;
-    if (!t) {
-      ks = diPick(more);
-      if (!ks.length) return;
-      t = { date: today, queue: ks.map(function (k) { return { w: k }; }), total: ks.length, ok: 0, wrong: [] };
-    }
-    var q = JSON.parse(JSON.stringify(t)); q.mode = "dict";
-    openQ(q);
-  }
   function drawD() {
-    if (Q.end) {
-      frame(1, "", "", '<div class="qend"><h1>받아쓰기 끝</h1><p>단어 ' + Q.total + "개 · 틀린 단어 " + Q.wrong.length + '개</p></div><div style="height:72px"></div><div class="endsheet"><span class="endpeek">' + peek(110, "happy") + "</span>" + btn("pbtn rbtn", "x", "닫기") + "</div>" +
-        (Q.wrong.length ? '<h3>다시 들을 단어</h3><ul class="wlist">' + Q.wrong.map(function (k) { var p = k.split("-"); return wordLi(+p[0], +p[1]) + "</li>"; }).join("") + "</ul>" : ""));
-      $("qview").scrollTop = 0;
-      return;
-    }
-    var x = Q.queue[0], w = diWord(x.w), c = cleanWord(w[0]), h, m, f;
+    var x = Q.queue[0], w = diWord(x.w), c = cleanWord(w[0]), h, m;
     if (!x.res) {
       h = '<div class="qcard"><div class="qbtns">' + btn("obtn", "d-say", "다시 듣기") + (x.hint ? "" : btn("obtn", "d-hint", "뜻 보기")) + "</div>" + (x.hint ? '<span class="fh">' + esc(w[2]) + "</span>" : "") + '<p class="qnote" id="dino" hidden>소리를 내지 못했습니다. 인터넷과 폰 소리 크기를 확인하고 "다시 듣기"를 누르세요.</p></div>' +
         '<input class="qtype" id="dtype" type="text" lang="en" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="들은 단어 쓰기" placeholder="들은 단어를 쓰세요"><div class="qbtns">' + btn("obtn", "d-idk", "모르겠어") + btn("pbtn", "d-check", "확인") + "</div>";
     } else {
       m = x.res === "no" && x.typed ? spMarks(c, x.typed) : null;
-      h = '<div class="qcard"><span class="qw ko">' + esc(w[2]) + "</span>" + pos(w) + '</div><div class="qfb v' + (x.res === "ok" ? "" : " no") + '" role="status">' + peek(52, x.res === "ok" ? "happy" : "oops") + '<div><b lang="en">' + (m ? m.right : esc(c)) + "</b>" + (m ? '<span lang="en">내 답: ' + m.mine + "</span>" : "") + "<span>" + (x.res === "ok" ? "맞았습니다" : "판 끝에 한 번 더 나옵니다") + '</span></div></div><div class="qbtns"><button type="button" class="spk" data-q="d-say" aria-label="발음 듣기">' + ICON_SPK + "</button>" + btn("pbtn", "d-next", "계속") + "</div>";
+      h = '<div class="qcard"><span class="qw ko">' + esc(w[2]) + "</span>" + pos(w) + "</div>" + foot(x, m ? m.right : esc(c), x.res === "ok" ? "맞았습니다" : (m ? '<span lang="en">내 답: ' + m.mine + "</span>" : "") + LATER, '<button type="button" class="spk" data-q="d-say" aria-label="발음 듣기">' + ICON_SPK + "</button>" + btn("pbtn", "r-next", Q.queue.length > 1 ? "계속" : "끝내기"), 1);
     }
-    frame(Q.ok / Q.total, "받아쓰기" + (x.re ? " · 한 번 더" : ""), Q.combo >= 3 ? "연속 정답 " + Q.combo : "", h);
+    frameR("받아쓰기", h);
     if (!x.said) { x.said = 1; diSay(x.w); }
-    f = x.res ? $("qin").querySelector('[data-q="d-next"]') : $("dtype");
-    if (f) f.focus({ preventScroll: !!x.res });
+    if ($("dtype")) $("dtype").focus({ preventScroll: false });
   }
   function diAnswer(t) {
     var x = Q.queue[0];
@@ -2611,24 +2683,14 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
     feel(x.res === "ok"); drawD();
     if (x.res === "no") diSay(x.w);
   }
-  function diNext() {
-    var x = Q.queue.shift(), ok = x.res === "ok";
-    if (!x.re) {
-      S.di.h[x.w] = 1; S.di.log[today] = (S.di.log[today] || 0) + 1;
-      if (ok) delete S.di.w[x.w]; else S.di.w[x.w] = addDays(today, 1);
-    }
-    if (ok) Q.ok++;
-    else { if (Q.wrong.indexOf(x.w) < 0) Q.wrong.push(x.w); Q.queue.push({ w: x.w, re: 1 }); }
-    if (Q.queue.length) S.di.t = { date: Q.date, queue: Q.queue.map(function (y) { return { w: y.w, re: y.re }; }), total: Q.total, ok: Q.ok, wrong: Q.wrong };
-    else { delete S.di.t; Q.end = 1; hush(); buzz(120); }
-    saveState(); drawD();
+  function diKeep(x, ok) {
+    S.di.h[x.w] = 1; S.di.log[today] = (S.di.log[today] || 0) + 1;
+    if (ok) delete S.di.w[x.w]; else S.di.w[x.w] = addDays(today, 1);
   }
   function clickD(a) {
-    if (a === "d-go" || a === "d-more") return diStart(a === "d-more");
     var x = Q && Q.mode === "dict" && !Q.end ? Q.queue[0] : null, v;
     if (!x) return;
     if (a === "d-say") { if ($("dino")) $("dino").hidden = true; diSay(x.w); if ($("dtype")) $("dtype").focus(); }
-    else if (a === "d-next" && x.res) diNext();
     else if (a === "d-idk") diAnswer("");
     else if (a === "d-hint" && !x.res) { v = $("dtype").value; x.hint = 1; drawD(); $("dtype").value = v; }
     else if (a === "d-check" && !x.res) { if ($("dtype").value.trim()) diAnswer($("dtype").value); else $("dtype").focus(); }
@@ -2636,16 +2698,10 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
   document.addEventListener("keydown", function (e) {
     if (Q && e.key === "Enter" && e.target.id === "dtype" && !e.isComposing) { e.preventDefault(); clickD("d-check"); }
   });
-  function dictRow() {
-    var held = diHeld(), l = S.di.log[today], done = !held && !!l;
-    return { id: "n-di", name: "받아쓰기", show: WORDS.length > 0, count: !!l || today > S.di.from, done: done,
-      sub: held ? held.queue.length + "개 남음" : done ? "단어 " + l + "개 들음" : "배운 단어 " + DI_DAY + "개 · 약 2분",
-      go: held ? ["d-go", "이어서"] : done ? ["d-more", "한 번 더"] : ["d-go", "시작"] };
-  }
 
   // ===== 요지 듣기 =====
-  // S.li = { from: 처음 켠 날, h: 들은 것 번호 → 날짜, w: 틀린 것 번호 → 다시 들을 날, log: 날짜별 개수, t: 하던 판, fast: 처음부터 1.25배 }
-  // 하루 3개(3분쯤). 1.0배로 듣고 요지를 고른 뒤 1.25배로 한 번 더 듣고 대본을 본다. 틀린 것은 3일 뒤에 다시 나온다.
+  // S.li = { from: 처음 켠 날, h: 들은 것 번호 → 날짜, w: 틀린 것 번호 → 다시 들을 날, log: 날짜별 개수, fast: 처음부터 1.25배 }
+  // 듣기 한 판에 3개. 1.0배로 듣고 요지를 고른 뒤, 더 하고 싶으면 1.25배로 한 번 더 듣거나 대본을 본다. 틀린 것은 3일 뒤에 다시 나온다.
   var LISTEN = window.LISTEN || [], LI_DAY = 3, LI_FAST = 1.25, LI_KIND = { 1: "대화", 2: "안내 방송", 3: "발표" };
   var liAudio = null, liUrl = {}, liNo = 0;
   // 순서가 늘 같아서 오늘 들을 음성을 미리 받아 둘 수 있다
@@ -2655,7 +2711,6 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
     rest.sort(function (a, b) { var x = S.li.h[a] || "", y = S.li.h[b] || ""; return x < y ? -1 : x > y ? 1 : a - b; });
     return due.concat(rest).slice(0, LI_DAY);
   }
-  function liHeld() { var t = S.li.t; return t && t.date === today && Array.isArray(t.queue) && t.queue.length && t.queue.every(function (x) { return LISTEN[x.i]; }) ? t : null; }
   function liLoad(i) {
     if (!liUrl[i]) {
       liUrl[i] = { p: fetch("audio/listen/" + ("00" + (i + 1)).slice(-3) + ".mp3").then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return liUrl[i].u = URL.createObjectURL(b); }) };
@@ -2677,16 +2732,6 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
     };
     if (l.u) go(l.u); else l.p.then(go, function () { note("음성을 받지 못했습니다. 인터넷을 확인하고 듣기 버튼을 다시 눌러 주세요."); });
   }
-  function liStart(more) {
-    var t = more ? null : liHeld(), ks;
-    if (!t) {
-      ks = liPick();
-      if (!ks.length) return;
-      t = { date: today, queue: ks.map(function (i) { return { i: i }; }), total: ks.length, ok: 0, wrong: [] };
-    }
-    var q = JSON.parse(JSON.stringify(t)); q.mode = "listen";
-    openQ(q);
-  }
   function liRate() { return S.li.fast ? LI_FAST : 1; }
   function liScript(d) {
     var who = "", talk = d[0] === 1;
@@ -2696,52 +2741,31 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
       return "<p>" + (talk && turn ? "<b>" + (who === "F" ? "W" : "M") + "</b> " : "") + (j === d[2] ? "<mark>" + esc(s) + "</mark>" : esc(s)) + "</p>";
     }).join("") + "</div>";
   }
+  function liKey(d) { return d[1].split("|")[d[2]].replace(/^[FM]: /, ""); }   // 요지가 담긴 문장
   function drawL() {
-    if (Q.end) {
-      frame(1, "", "", '<div class="qend"><h1>요지 듣기 끝</h1><p>' + Q.total + "개 가운데 " + (Q.total - Q.wrong.length) + "개 맞음" + (Q.wrong.length ? " · 틀린 것은 3일 뒤에 다시 나옵니다" : "") + '</p></div><div style="height:72px"></div><div class="endsheet"><span class="endpeek">' + peek(110, "happy") + "</span>" + btn("pbtn rbtn", "x", "닫기") + "</div>");
-      $("qview").scrollTop = 0;
-      return;
-    }
-    var x = Q.queue[0], d = LISTEN[x.i], h, f;
+    var x = Q.queue[0], d = LISTEN[x.i], h, nx;
     if (!x.opts) x.opts = shuffle([3, 4, 5]);
-    h = '<p class="qask">무슨 말이었나요?</p><div class="qbtns">' + btn("obtn", "l-say", x.res ? "1.25배로 듣기" : (S.li.fast ? "1.25배" : "1.0배") + "로 다시 듣기") + "</div>" + '<p class="qnote" id="lino" role="status" hidden></p>' +
+    h = '<p class="qask">무슨 말이었나요?</p><div class="qbtns">' + btn("obtn", "l-say", x.res ? "1.25배로 듣기" : (S.li.fast ? "1.25배" : "1.0배") + "로 다시 듣기") + (x.res && !x.open ? btn("obtn", "l-open", "대본 보기") : "") + "</div>" + '<p class="qnote" id="lino" role="status" hidden></p>' +
       '<div class="qopts">' + x.opts.map(function (j) {
         return '<button type="button" class="qopt' + (x.res ? (j === 3 ? " ok" : j === x.chose ? " no" : "") : "") + '" data-q="l-opt" data-j="' + j + '"' + (x.res ? " disabled" : "") + ">" + esc(d[j]) + "</button>";
       }).join("") + "</div>";
-    if (!x.res) h += btn("lbtn", "l-fast", S.li.fast ? "처음에는 1.0배로 듣기" : "처음부터 1.25배로 듣기");
-    else {
-      h += '<div class="qfb' + (x.res === "ok" ? "" : " no") + '" role="status">' + (x.res === "ok" ? "맞았습니다" : "검은 칸의 답이 맞습니다") + (x.open ? "<span>표시한 문장이 요지입니다</span>" : "<span>1.25배로 한 번 더 들으면 대본이 열립니다</span>") + "</div>" + (x.open ? liScript(d) : "") +
-        '<div class="qbtns sit">' + peek(52, x.res === "ok" ? "happy" : "oops") + (x.open ? btn("pbtn", "l-next", "계속") : btn("pbtn", "l-open", "대본 보기")) + "</div>";
-    }
-    frame((Q.total - Q.queue.length) / Q.total, "요지 듣기 · " + LI_KIND[d[0]], (Q.total - Q.queue.length + 1) + " / " + Q.total, h);
-    if (!x.said) { x.said = 1; liSay(x.i, liRate()); if (Q.queue[1]) liLoad(Q.queue[1].i); }
-    f = x.open ? $("qin").querySelector('[data-q="l-next"]') : null;
-    if (f) f.focus({ preventScroll: true });
+    if (!x.res) h += btn("lbtn", "l-fast", S.li.fast ? "처음에는 1.0배로 듣기" : "처음부터 1.25배로 듣기") + footIdk("l-idk");
+    else h += (x.open ? liScript(d) : "") + foot(x, x.res === "ok" ? "맞았습니다" : "검은 칸의 답이 맞습니다", x.open ? "표시한 문장이 요지입니다" : '<span lang="en">' + esc(liKey(d)) + "</span>");
+    frameR(LI_KIND[d[0]], h);
+    if (!x.said) { x.said = 1; liSay(x.i, liRate()); nx = Q.queue.slice(1).filter(function (y) { return y.m === "listen"; })[0]; if (nx) liLoad(nx.i).p.catch(function () {}); }
   }
-  function liNext() {
-    var x = Q.queue.shift();
+  function liKeep(x, ok) {
     liStop();
     S.li.h[x.i] = today; S.li.log[today] = (S.li.log[today] || 0) + 1;
-    if (x.res === "ok") { Q.ok++; delete S.li.w[x.i]; } else { Q.wrong.push(x.i); S.li.w[x.i] = addDays(today, 3); }
-    if (Q.queue.length) S.li.t = { date: Q.date, queue: Q.queue.map(function (y) { return { i: y.i }; }), total: Q.total, ok: Q.ok, wrong: Q.wrong };
-    else { delete S.li.t; Q.end = 1; buzz(120); }
-    saveState(); drawL(); $("qview").scrollTop = 0;
+    if (ok) delete S.li.w[x.i]; else S.li.w[x.i] = addDays(today, 3);
   }
   function clickL(a, b) {
-    if (a === "l-go" || a === "l-more") return liStart(a === "l-more");
     var x = Q && Q.mode === "listen" && !Q.end ? Q.queue[0] : null;
     if (!x) return;
     if (a === "l-say") { if (x.res) x.again = 1; liSay(x.i, x.res ? LI_FAST : liRate()); }
     else if (a === "l-fast" && !x.res) { S.li.fast = S.li.fast ? 0 : 1; saveState(); drawL(); liSay(x.i, liRate()); }
-    else if (a === "l-opt" && !x.res) { liStop(); x.chose = +b.dataset.j; x.res = x.chose === 3 ? "ok" : "no"; feel(x.res === "ok"); drawL(); }
-    else if (a === "l-open") { x.open = 1; drawL(); }
-    else if (a === "l-next" && x.res) liNext();
-  }
-  function listenRow() {
-    var held = liHeld(), l = S.li.log[today], done = !held && !!l;
-    return { id: "n-li", name: "요지 듣기", show: LISTEN.length > 0, count: !!l || today > S.li.from, done: done,
-      sub: held ? held.queue.length + "개 남음" : done ? l + "개 들음 · 모두 " + LISTEN.filter(function (_, i) { return S.li.h[i]; }).length + " / " + LISTEN.length : "짧은 말 " + LI_DAY + "개 · 약 3분",
-      go: held ? ["l-go", "이어서"] : done ? ["l-more", LI_DAY + "개 더"] : ["l-go", "시작"] };
+    else if ((a === "l-opt" || a === "l-idk") && !x.res) { liStop(); x.chose = a === "l-opt" ? +b.dataset.j : -1; x.res = x.chose === 3 ? "ok" : "no"; feel(x.res === "ok"); drawL(); }
+    else if (a === "l-open" && x.res) { x.open = 1; drawL(); }
   }
 
   // ===== 워크북 문제를 앱에서 풀기 =====
@@ -3456,7 +3480,7 @@ html:has(.timer:not([hidden])) .wrap:has(> .home:not([hidden])) { padding-bottom
     if (S.sw) keepAwake();
     var now = dayKey(new Date());
     if (now !== today) { today = now; dayOpen = false; wMore = 0; wFin = false; showDate(); }
-    render();  // 시간대(낮/밤 순서)도 다시 맞춘다
+    render();  // 지금 차례(낮/밤)도 다시 맞춘다
   });
 
   saveState();
